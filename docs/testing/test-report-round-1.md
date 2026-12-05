@@ -1,5 +1,5 @@
 # Báo cáo kiểm thử — Vòng 1 (Round 1)
-- **Ngày kiểm thử:** 05/12/2026
+- **Ngày kiểm thử:** 28/11/2026
 - **Nhánh / Commit đối chiếu:** `main` (`b72ef9f` — trước khi merge PR #7 và các phần code login liên quan)
 - **Người thực hiện:** Nguyen Xuan Hung
 - **Môi trường test:** Local / Dev
