@@ -22,4 +22,7 @@ public class AppDbContext : DbContext
 
     // Bảng chi tiết đơn hàng
     public DbSet<OrderItem> order_items { get; set; }
+
+    // Bảng mã giảm giá
+    public DbSet<Coupon> coupons { get; set; }
 }

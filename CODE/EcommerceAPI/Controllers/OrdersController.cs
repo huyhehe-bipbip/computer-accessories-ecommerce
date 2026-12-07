@@ -1,22 +1,52 @@
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
+using System.Data;
 
 [Route("api/[controller]")]
 [ApiController]
 public class OrdersController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private readonly ILogger<OrdersController> _logger;
 
-    public OrdersController(AppDbContext context)
+    private const decimal ShippingFee = 30000m;
+
+    private static readonly string[] AllowedStatuses =
+    {
+        "Pending",
+        "Processing",
+        "Shipping",
+        "Completed",
+        "Cancelled"
+    };
+
+    private static readonly string[] AllowedPaymentStatuses =
+    {
+        "Pending",
+        "Paid",
+        "Cancelled",
+        "Refunded"
+    };
+
+    private static readonly string[] AllowedPaymentMethods =
+    {
+        "COD",
+        "BANK_TRANSFER"
+    };
+
+    public OrdersController(
+        AppDbContext context,
+        ILogger<OrdersController> logger)
     {
         _context = context;
+        _logger = logger;
     }
 
     // ==========================================
-    // 1. GUEST / MEMBER TAO DON HANG
+    // 1. TAO DON HANG
+    // GIU CHUC NANG CHECKOUT HIEN TAI
     // POST: api/orders
     // ==========================================
 
@@ -47,7 +77,8 @@ public class OrdersController : ControllerBase
         }
 
         if (!System.Text.RegularExpressions.Regex.IsMatch(
-            request.phone_number.Trim(), @"^0[0-9]{9}$"))
+            request.phone_number.Trim(),
+            @"^0[0-9]{9}$"))
         {
             return BadRequest(new
             {
@@ -55,16 +86,20 @@ public class OrdersController : ControllerBase
             });
         }
 
-        if (request.items == null || request.items.Count == 0)
+        if (request.items == null ||
+            request.items.Count == 0 ||
+            request.items.Count > 100)
         {
             return BadRequest(new
             {
-                message = "Don hang khong co san pham."
+                message = "Gio hang khong hop le."
             });
         }
 
         if (request.items.Any(i =>
-            i.product_id < 1 || i.quantity < 1))
+            i == null ||
+            i.product_id <= 0 ||
+            i.quantity <= 0))
         {
             return BadRequest(new
             {
@@ -83,14 +118,17 @@ public class OrdersController : ControllerBase
         }
 
         await using var transaction =
-            await _context.Database.BeginTransactionAsync();
+            await _context.Database.BeginTransactionAsync(
+                IsolationLevel.Serializable);
 
         try
         {
             decimal subtotal = 0;
+
             var orderItems = new List<OrderItem>();
 
-            foreach (var item in request.items)
+            foreach (var item in request.items
+                .OrderBy(i => i.product_id))
             {
                 var product = await _context.products
                     .FirstOrDefaultAsync(p =>
@@ -100,19 +138,21 @@ public class OrdersController : ControllerBase
                 {
                     return NotFound(new
                     {
-                        message = $"Khong tim thay san pham ID {item.product_id}."
+                        message =
+                            $"Khong tim thay san pham ID {item.product_id}."
                     });
                 }
 
                 if (product.stock_quantity < item.quantity)
                 {
-                    return BadRequest(new
+                    return Conflict(new
                     {
-                        message = $"San pham {product.product_name} khong du ton kho."
+                        message =
+                            $"{product.product_name} khong du ton kho."
                     });
                 }
 
-                // Guest checkout: su dung gia guest_price.
+                // Giu gia Guest cua checkout hien tai.
                 decimal unitPrice = product.guest_price;
 
                 if (unitPrice < 0)
@@ -132,21 +172,28 @@ public class OrdersController : ControllerBase
                     unit_price = unitPrice
                 });
 
-                // Tru ton kho khi dat hang.
                 product.stock_quantity -= item.quantity;
             }
-
-            // Phi van chuyen: 30.000 VND.
-            decimal shippingFee = 30000m;
-            decimal totalAmount = subtotal + shippingFee;
 
             var order = new Order
             {
                 customer_name = request.customer_name.Trim(),
                 phone_number = request.phone_number.Trim(),
                 shipping_address = request.shipping_address.Trim(),
-                total_amount = totalAmount,
+
+                user_id = null,
+
+                shipping_fee = ShippingFee,
+                discount_amount = 0,
+                coupon_code = null,
+
+                total_amount = subtotal + ShippingFee,
+
                 order_status = "Pending",
+
+                payment_method = "COD",
+                payment_status = "Pending",
+
                 created_at = DateTime.Now
             };
 
@@ -167,24 +214,33 @@ public class OrdersController : ControllerBase
 
             return Ok(new
             {
+                message = "Tao don hang thanh cong.",
+
                 order_id = order.order_id,
                 customer_name = order.customer_name,
                 phone_number = order.phone_number,
                 shipping_address = order.shipping_address,
+
+                subtotal,
+                shipping_fee = order.shipping_fee,
+                discount_amount = order.discount_amount,
+
                 total_amount = order.total_amount,
                 order_status = order.order_status,
-                created_at = order.created_at,
-                message = "Tao don hang thanh cong."
+
+                payment_method = order.payment_method,
+                payment_status = order.payment_status,
+
+                created_at = order.created_at
             });
         }
         catch (Exception ex)
         {
-            await transaction.RollbackAsync();
+            _logger.LogError(ex, "Unable to create order.");
 
             return StatusCode(500, new
             {
-                message = "Khong the tao don hang.",
-                detail = ex.Message
+                message = "Khong the tao don hang."
             });
         }
     }
@@ -196,18 +252,143 @@ public class OrdersController : ControllerBase
 
     [HttpGet]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> GetOrders()
+    public async Task<IActionResult> GetOrders(
+        [FromQuery] string? search = null,
+        [FromQuery] string? status = null,
+        [FromQuery] string? payment_status = null,
+        [FromQuery] string? payment_method = null,
+        [FromQuery] string? customer_type = null)
     {
-        var orders = await _context.orders
+        var query = _context.orders
+            .AsNoTracking()
+            .AsQueryable();
+
+        // Tim kiem theo ID, ten, so dien thoai.
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var keyword = search.Trim();
+
+            bool isOrderId = int.TryParse(
+                keyword,
+                out int orderId);
+
+            query = query.Where(o =>
+                o.customer_name.Contains(keyword) ||
+                o.phone_number.Contains(keyword) ||
+                (isOrderId && o.order_id == orderId));
+        }
+
+        // Loc trang thai don hang.
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            var normalizedStatus =
+                NormalizeValue(status, AllowedStatuses);
+
+            if (normalizedStatus == null)
+            {
+                return BadRequest(new
+                {
+                    message = "Trang thai don hang khong hop le."
+                });
+            }
+
+            query = query.Where(o =>
+                (o.order_status ?? "Pending") == normalizedStatus);
+        }
+
+        // Loc trang thai thanh toan.
+        if (!string.IsNullOrWhiteSpace(payment_status))
+        {
+            var normalizedPaymentStatus =
+                NormalizeValue(
+                    payment_status,
+                    AllowedPaymentStatuses);
+
+            if (normalizedPaymentStatus == null)
+            {
+                return BadRequest(new
+                {
+                    message = "Trang thai thanh toan khong hop le."
+                });
+            }
+
+            query = query.Where(o =>
+                o.payment_status == normalizedPaymentStatus);
+        }
+
+        // Loc phuong thuc thanh toan.
+        if (!string.IsNullOrWhiteSpace(payment_method))
+        {
+            var normalizedPaymentMethod =
+                NormalizeValue(
+                    payment_method,
+                    AllowedPaymentMethods);
+
+            if (normalizedPaymentMethod == null)
+            {
+                return BadRequest(new
+                {
+                    message = "Phuong thuc thanh toan khong hop le."
+                });
+            }
+
+            query = query.Where(o =>
+                o.payment_method == normalizedPaymentMethod);
+        }
+
+        // Loc Guest hoac Member.
+        if (!string.IsNullOrWhiteSpace(customer_type))
+        {
+            var type = customer_type.Trim().ToLowerInvariant();
+
+            if (type == "guest")
+            {
+                query = query.Where(o => o.user_id == null);
+            }
+            else if (type == "member")
+            {
+                query = query.Where(o => o.user_id != null);
+            }
+            else
+            {
+                return BadRequest(new
+                {
+                    message = "Loai khach hang khong hop le."
+                });
+            }
+        }
+
+        var orders = await query
             .OrderByDescending(o => o.created_at)
+            .ThenByDescending(o => o.order_id)
             .Select(o => new
             {
                 order_id = o.order_id,
+                user_id = o.user_id,
+
+                customer_type = o.user_id == null
+                    ? "Guest"
+                    : "Member",
+
                 customer_name = o.customer_name,
                 phone_number = o.phone_number,
                 shipping_address = o.shipping_address,
+
+                subtotal = o.total_amount
+                    + o.discount_amount
+                    - o.shipping_fee,
+
+                discount_amount = o.discount_amount,
+                coupon_code = o.coupon_code,
+                shipping_fee = o.shipping_fee,
+
                 total_amount = o.total_amount,
-                order_status = o.order_status,
+
+                order_status = o.order_status ?? "Pending",
+
+                payment_method = o.payment_method,
+                payment_status = o.payment_status,
+
                 created_at = o.created_at
             })
             .ToListAsync();
@@ -220,20 +401,40 @@ public class OrdersController : ControllerBase
     // GET: api/orders/{id}
     // ==========================================
 
-    [HttpGet("{id}")]
+    [HttpGet("{id:int}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> GetOrderById(int id)
     {
         var order = await _context.orders
+            .AsNoTracking()
             .Where(o => o.order_id == id)
             .Select(o => new
             {
                 order_id = o.order_id,
+                user_id = o.user_id,
+
+                customer_type = o.user_id == null
+                    ? "Guest"
+                    : "Member",
+
                 customer_name = o.customer_name,
                 phone_number = o.phone_number,
                 shipping_address = o.shipping_address,
+
+                subtotal = o.total_amount
+                    + o.discount_amount
+                    - o.shipping_fee,
+
+                discount_amount = o.discount_amount,
+                coupon_code = o.coupon_code,
+                shipping_fee = o.shipping_fee,
                 total_amount = o.total_amount,
-                order_status = o.order_status,
+
+                order_status = o.order_status ?? "Pending",
+
+                payment_method = o.payment_method,
+                payment_status = o.payment_status,
+
                 created_at = o.created_at,
 
                 order_items = _context.order_items
@@ -241,15 +442,20 @@ public class OrdersController : ControllerBase
                     .Select(oi => new
                     {
                         order_item_id = oi.order_item_id,
+
                         product_id = oi.product_id,
 
                         product_name = _context.products
-                            .Where(p => p.product_id == oi.product_id)
+                            .Where(p =>
+                                p.product_id == oi.product_id)
                             .Select(p => p.product_name)
                             .FirstOrDefault(),
 
                         quantity = oi.quantity,
-                        unit_price = oi.unit_price
+                        unit_price = oi.unit_price,
+
+                        line_total =
+                            oi.quantity * oi.unit_price
                     })
                     .ToList()
             })
@@ -271,51 +477,38 @@ public class OrdersController : ControllerBase
     // PUT: api/orders/{id}/status
     // ==========================================
 
-    [HttpPut("{id}/status")]
+    [HttpPut("{id:int}/status")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> UpdateOrderStatus(
         int id,
         [FromBody] UpdateOrderStatusRequest request)
     {
-        if (request == null ||
-            string.IsNullOrWhiteSpace(request.order_status))
-        {
-            return BadRequest(new
-            {
-                message = "Vui long nhap trang thai don hang."
-            });
-        }
+        var newStatus = NormalizeValue(
+            request.order_status,
+            AllowedStatuses);
 
-        var allowedStatuses = new[]
-        {
-            "Pending",
-            "Processing",
-            "Shipping",
-            "Completed",
-            "Cancelled"
-        };
-
-        var newStatus = request.order_status.Trim();
-
-        if (!allowedStatuses.Contains(
-            newStatus,
-            StringComparer.OrdinalIgnoreCase))
+        if (newStatus == null)
         {
             return BadRequest(new
             {
                 message = "Trang thai don hang khong hop le.",
-                allowed_statuses = allowedStatuses
+                allowed_statuses = AllowedStatuses
             });
         }
 
-        newStatus = allowedStatuses.First(s =>
-            string.Equals(
-                s,
-                newStatus,
-                StringComparison.OrdinalIgnoreCase));
+        if (request.refund_confirmed &&
+            newStatus != "Cancelled")
+        {
+            return BadRequest(new
+            {
+                message =
+                    "Chi xac nhan hoan tien khi huy don hang."
+            });
+        }
 
         await using var transaction =
-            await _context.Database.BeginTransactionAsync();
+            await _context.Database.BeginTransactionAsync(
+                IsolationLevel.Serializable);
 
         try
         {
@@ -330,58 +523,89 @@ public class OrdersController : ControllerBase
                 });
             }
 
-            string currentStatus = order.order_status ?? "Pending";
+            var currentStatus = NormalizeValue(
+                order.order_status ?? "Pending",
+                AllowedStatuses);
 
-            // Don da huy: khong hoan kho lan thu hai.
-            if (string.Equals(
-                currentStatus,
-                "Cancelled",
-                StringComparison.OrdinalIgnoreCase))
+            var paymentStatus = NormalizeValue(
+                order.payment_status,
+                AllowedPaymentStatuses);
+
+            var paymentMethod = NormalizeValue(
+                order.payment_method,
+                AllowedPaymentMethods);
+
+            if (currentStatus == null ||
+                paymentStatus == null ||
+                paymentMethod == null)
             {
-                if (newStatus == "Cancelled")
+                return Conflict(new
                 {
-                    return Ok(new
-                    {
-                        message = "Don hang da duoc huy truoc do.",
-                        order_id = order.order_id,
-                        order_status = order.order_status
-                    });
-                }
-
-                return BadRequest(new
-                {
-                    message = "Don hang da huy, khong the cap nhat lai."
+                    message = "Du lieu trang thai don hang khong hop le."
                 });
             }
 
-            // Neu don da hoan thanh thi khong cho huy.
-            if (string.Equals(
-                currentStatus,
-                "Completed",
-                StringComparison.OrdinalIgnoreCase)
-                && newStatus == "Cancelled")
+            // Trang thai khong thay doi.
+            // Tranh huy don va hoan kho lan thu hai.
+            if (currentStatus == newStatus)
+            {
+                return Ok(new
+                {
+                    message = "Don hang da o trang thai nay.",
+                    order_id = order.order_id,
+                    order_status = order.order_status,
+                    payment_status = order.payment_status
+                });
+            }
+
+            // Kiem tra trinh tu xu ly don hang.
+            if (!CanChangeStatus(currentStatus, newStatus))
             {
                 return BadRequest(new
                 {
-                    message = "Don hang da hoan thanh, khong the huy."
+                    message =
+                        $"Khong the chuyen tu {currentStatus} sang {newStatus}."
                 });
             }
 
             // ==================================
-            // HOAN LAI TON KHO KHI HUY DON
+            // HUY DON VA HOAN LAI TON KHO
             // ==================================
 
             if (newStatus == "Cancelled")
             {
+                // Don da thanh toan phai hoan tien truoc.
+                if (paymentStatus == "Paid" &&
+                    !request.refund_confirmed)
+                {
+                    return Conflict(new
+                    {
+                        message =
+                            "Don hang da thanh toan. Can hoan tien va xac nhan truoc khi huy."
+                    });
+                }
+
+                if (request.refund_confirmed &&
+                    paymentStatus != "Paid")
+                {
+                    return BadRequest(new
+                    {
+                        message =
+                            "Don hang khong o trang thai da thanh toan."
+                    });
+                }
+
                 var orderItems = await _context.order_items
                     .Where(oi => oi.order_id == id)
+                    .OrderBy(oi => oi.product_id)
                     .ToListAsync();
 
                 if (orderItems.Count == 0)
                 {
                     return BadRequest(new
                     {
-                        message = "Don hang khong co chi tiet san pham."
+                        message =
+                            "Don hang khong co chi tiet san pham."
                     });
                 }
 
@@ -392,28 +616,72 @@ public class OrdersController : ControllerBase
                     {
                         return BadRequest(new
                         {
-                            message = "Chi tiet san pham trong don hang khong hop le."
+                            message =
+                                "Chi tiet san pham khong hop le."
                         });
                     }
 
                     var product = await _context.products
                         .FirstOrDefaultAsync(p =>
-                            p.product_id == item.product_id.Value);
+                            p.product_id ==
+                            item.product_id.Value);
 
                     if (product == null)
                     {
-                        return BadRequest(new
+                        return Conflict(new
                         {
-                            message = $"Khong tim thay san pham ID {item.product_id} de hoan kho."
+                            message =
+                                $"Khong tim thay san pham ID {item.product_id} de hoan kho."
                         });
                     }
 
-                    // Cong lai so luong da mua.
-                    product.stock_quantity += item.quantity;
+                    checked
+                    {
+                        product.stock_quantity += item.quantity;
+                    }
+                }
+
+                order.payment_status =
+                    paymentStatus == "Paid" ||
+                    paymentStatus == "Refunded"
+                        ? "Refunded"
+                        : "Cancelled";
+            }
+            else
+            {
+                // Don da huy thanh toan hoac hoan tien
+                // khong duoc tiep tuc xu ly.
+                if (paymentStatus == "Cancelled" ||
+                    paymentStatus == "Refunded")
+                {
+                    return Conflict(new
+                    {
+                        message =
+                            "Trang thai thanh toan khong cho phep xu ly don hang."
+                    });
+                }
+
+                // Don chuyen khoan phai duoc xac nhan
+                // thanh toan truoc khi xu ly.
+                if (paymentMethod == "BANK_TRANSFER" &&
+                    paymentStatus != "Paid")
+                {
+                    return Conflict(new
+                    {
+                        message =
+                            "Don hang chua duoc xac nhan thanh toan."
+                    });
+                }
+
+                // COD: hoan thanh dong nghia Admin
+                // da xac nhan giao hang va thu tien.
+                if (paymentMethod == "COD" &&
+                    newStatus == "Completed")
+                {
+                    order.payment_status = "Paid";
                 }
             }
 
-            // Cap nhat trang thai don hang.
             order.order_status = newStatus;
 
             await _context.SaveChangesAsync();
@@ -427,19 +695,221 @@ public class OrdersController : ControllerBase
                     : "Cap nhat trang thai don hang thanh cong.",
 
                 order_id = order.order_id,
-                order_status = order.order_status
+                order_status = order.order_status,
+
+                payment_method = order.payment_method,
+                payment_status = order.payment_status
             });
         }
         catch (Exception ex)
         {
-            await transaction.RollbackAsync();
+            _logger.LogError(
+                ex,
+                "Unable to update order {OrderId}.",
+                id);
 
             return StatusCode(500, new
             {
-                message = "Co loi xay ra khi cap nhat don hang.",
-                detail = ex.Message
+                message = "Co loi khi cap nhat don hang."
             });
         }
+    }
+
+    // ==========================================
+    // 5. ADMIN XAC NHAN THANH TOAN
+    // PUT: api/orders/{id}/payment-status
+    // ==========================================
+
+    [HttpPut("{id:int}/payment-status")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> UpdatePaymentStatus(
+        int id,
+        [FromBody] UpdateOrderPaymentRequest request)
+    {
+        if (!string.Equals(
+            request.payment_status?.Trim(),
+            "Paid",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest(new
+            {
+                message =
+                    "API nay chi dung de xac nhan da nhan thanh toan."
+            });
+        }
+
+        if (!request.received_amount.HasValue ||
+            request.received_amount.Value < 0)
+        {
+            return BadRequest(new
+            {
+                message = "So tien da nhan khong hop le."
+            });
+        }
+
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync(
+                IsolationLevel.Serializable);
+
+        try
+        {
+            var order = await _context.orders
+                .FirstOrDefaultAsync(o => o.order_id == id);
+
+            if (order == null)
+            {
+                return NotFound(new
+                {
+                    message = "Khong tim thay don hang."
+                });
+            }
+
+            var status = NormalizeValue(
+                order.order_status ?? "Pending",
+                AllowedStatuses);
+
+            var paymentStatus = NormalizeValue(
+                order.payment_status,
+                AllowedPaymentStatuses);
+
+            var paymentMethod = NormalizeValue(
+                order.payment_method,
+                AllowedPaymentMethods);
+
+            if (status == null ||
+                paymentStatus == null ||
+                paymentMethod == null)
+            {
+                return Conflict(new
+                {
+                    message = "Du lieu don hang khong hop le."
+                });
+            }
+
+            if (status == "Cancelled" ||
+                paymentStatus == "Cancelled" ||
+                paymentStatus == "Refunded")
+            {
+                return BadRequest(new
+                {
+                    message =
+                        "Don hang da huy hoac hoan tien."
+                });
+            }
+
+            // So tien Admin xac nhan phai bang tong don.
+            if (request.received_amount.Value !=
+                order.total_amount)
+            {
+                return BadRequest(new
+                {
+                    message =
+                        "So tien da nhan khong khop voi tong don hang.",
+
+                    expected_amount = order.total_amount
+                });
+            }
+
+            // COD chi xac nhan thanh toan khi da giao.
+            if (paymentMethod == "COD" &&
+                status != "Completed")
+            {
+                return Conflict(new
+                {
+                    message =
+                        "Don hang COD chua hoan thanh giao hang."
+                });
+            }
+
+            if (paymentStatus == "Paid")
+            {
+                return Ok(new
+                {
+                    message =
+                        "Don hang da duoc xac nhan thanh toan.",
+
+                    order_id = order.order_id,
+                    payment_status = order.payment_status
+                });
+            }
+
+            order.payment_status = "Paid";
+
+            await _context.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+
+            return Ok(new
+            {
+                message =
+                    "Xac nhan thanh toan thanh cong.",
+
+                order_id = order.order_id,
+                total_amount = order.total_amount,
+
+                payment_method = order.payment_method,
+                payment_status = order.payment_status
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "Unable to confirm payment for order {OrderId}.",
+                id);
+
+            return StatusCode(500, new
+            {
+                message =
+                    "Co loi khi xac nhan thanh toan."
+            });
+        }
+    }
+
+    // ==========================================
+    // 6. KIEM TRA CHUYEN TRANG THAI
+    // ==========================================
+
+    private static bool CanChangeStatus(
+        string currentStatus,
+        string newStatus)
+    {
+        return currentStatus switch
+        {
+            "Pending" =>
+                newStatus == "Processing" ||
+                newStatus == "Cancelled",
+
+            "Processing" =>
+                newStatus == "Shipping" ||
+                newStatus == "Cancelled",
+
+            "Shipping" =>
+                newStatus == "Completed" ||
+                newStatus == "Cancelled",
+
+            _ => false
+        };
+    }
+
+    // ==========================================
+    // 7. CHUAN HOA TRANG THAI
+    // ==========================================
+
+    private static string? NormalizeValue(
+        string? value,
+        string[] allowedValues)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        return allowedValues.FirstOrDefault(v =>
+            string.Equals(
+                v,
+                value.Trim(),
+                StringComparison.OrdinalIgnoreCase));
     }
 }
 
@@ -464,16 +934,34 @@ public class CreateOrderRequest
 
 public class CreateOrderItemRequest
 {
+    [Range(1, int.MaxValue)]
     public int product_id { get; set; }
 
+    [Range(1, int.MaxValue)]
     public int quantity { get; set; }
 }
 
 // ==========================================
-// REQUEST CAP NHAT TRANG THAI
+// REQUEST CAP NHAT TRANG THAI DON HANG
 // ==========================================
 
 public class UpdateOrderStatusRequest
 {
+    [Required]
     public string order_status { get; set; } = string.Empty;
+
+    public bool refund_confirmed { get; set; } = false;
+}
+
+// ==========================================
+// REQUEST XAC NHAN THANH TOAN
+// ==========================================
+
+public class UpdateOrderPaymentRequest
+{
+    [Required]
+    public string payment_status { get; set; } = string.Empty;
+
+    [Required]
+    public decimal? received_amount { get; set; }
 }

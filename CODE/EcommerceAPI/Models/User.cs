@@ -1,3 +1,4 @@
+
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -5,6 +6,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 public class User
 {
     [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int user_id { get; set; }
 
     [Required]
@@ -22,10 +24,14 @@ public class User
     [MaxLength(20)]
     public string? phone_number { get; set; }
 
+    [MaxLength(500)]
+    public string? address { get; set; }
+
     public DateTime? created_at { get; set; } = DateTime.Now;
 
-    // Phan quyen tai khoan
     [Required]
     [MaxLength(20)]
     public string role { get; set; } = "Member";
+
+    public bool is_active { get; set; } = true;
 }
