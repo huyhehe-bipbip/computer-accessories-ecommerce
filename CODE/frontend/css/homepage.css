@@ -1,0 +1,583 @@
+/* ==================================================
+   TECHGEAR - HOMEPAGE
+   Crimson Tech | Modern Bento
+   ================================================== */
+
+/* ==================== BENTO LAYOUT ==================== */
+
+.home-bento {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+    gap: 20px;
+    margin-top: 24px;
+}
+
+/* ==================== MAIN BANNER ==================== */
+
+.bento-main {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-height: 460px;
+    padding: 44px;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+
+    background:
+        radial-gradient(
+            ellipse at 90% 70%,
+            rgba(200, 30, 50, 0.25),
+            transparent 60%
+        ),
+        linear-gradient(
+            135deg,
+            #18181b,
+            #27272a
+        );
+
+    color: var(--white);
+}
+
+.bento-content {
+    position: relative;
+    z-index: 2;
+    max-width: 360px;
+}
+
+.bento-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+}
+
+.bento-main .bento-label {
+    color: var(--primary-soft);
+    margin-bottom: 18px;
+}
+
+.bento-main h1 {
+    color: var(--white);
+    font-size: clamp(38px, 4.2vw, 64px);
+    line-height: 1.08;
+    letter-spacing: -2.5px;
+    margin-bottom: 20px;
+}
+
+.bento-main h1 span {
+    color: var(--primary-soft);
+}
+
+.bento-content p {
+    max-width: 310px;
+    color: #d4d4d8;
+    font-size: 15px;
+    line-height: 1.8;
+    margin-bottom: 28px;
+}
+
+.bento-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.bento-actions .btn-primary {
+    min-height: 48px;
+    padding-inline: 24px;
+}
+
+/* Keyboard Illustration */
+
+.bento-keyboard {
+    position: absolute;
+    z-index: 1;
+    width: 54%;
+    height: auto;
+    right: -2%;
+    bottom: 3%;
+    pointer-events: none;
+
+    filter: drop-shadow(
+        0 20px 25px rgba(0, 0, 0, 0.4)
+    );
+
+    transition: transform 400ms ease;
+}
+
+.bento-main:hover .bento-keyboard {
+    transform: translateY(-8px);
+}
+
+/* Banner Tags */
+
+.bento-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 28px;
+}
+
+.bento-tags span {
+    padding: 5px 12px;
+    border: 1px solid #52525b;
+    border-radius: var(--radius-full);
+    color: #d4d4d8;
+    font-size: 11px;
+}
+
+/* ==================== SIDE BANNERS ==================== */
+
+.bento-side {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: 20px;
+    min-width: 0;
+}
+
+.bento-gaming,
+.bento-member {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-height: 220px;
+    padding: 28px;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+}
+
+.bento-small-content {
+    position: relative;
+    z-index: 2;
+    max-width: 75%;
+}
+
+.bento-small-content h2 {
+    font-size: clamp(22px, 2.2vw, 32px);
+    line-height: 1.2;
+    letter-spacing: -0.8px;
+    margin: 12px 0 18px;
+}
+
+.bento-link {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    transition: transform var(--transition);
+}
+
+.bento-gaming:hover .bento-link,
+.bento-member:hover .bento-link {
+    transform: translateX(4px);
+}
+
+/* Gaming Banner */
+
+.bento-gaming {
+    background: linear-gradient(
+        135deg,
+        #fff1f2,
+        #fecdd3
+    );
+}
+
+.bento-gaming .bento-label,
+.bento-gaming .bento-link {
+    color: var(--primary-hover);
+}
+
+.bento-gaming h2 {
+    color: var(--dark);
+}
+
+.bento-gaming img {
+    position: absolute;
+    z-index: 1;
+    width: 48%;
+    height: auto;
+    right: -5%;
+    bottom: -5%;
+    transition: transform 400ms ease;
+}
+
+.bento-gaming:hover img {
+    transform: rotate(-5deg) translateY(-5px);
+}
+
+/* Member Banner */
+
+.bento-member {
+    background: linear-gradient(
+        135deg,
+        #c81e32,
+        #9f1239
+    );
+    color: var(--white);
+}
+
+.bento-member .bento-label {
+    color: #fecdd3;
+}
+
+.bento-member h2,
+.bento-member .bento-link {
+    color: var(--white);
+}
+
+.bento-percent {
+    position: absolute;
+    right: -8px;
+    bottom: -65px;
+    z-index: 1;
+
+    color: rgba(255, 255, 255, 0.13);
+    font-size: 240px;
+    font-weight: 800;
+    line-height: 1;
+
+    transform: rotate(-15deg);
+    pointer-events: none;
+}
+
+/* ==================== HOMEPAGE SECTIONS ==================== */
+
+.home-bento ~ .section {
+    margin-block: 48px;
+}
+
+.home-bento ~ .section .section-title {
+    font-size: 28px;
+    letter-spacing: -0.8px;
+}
+
+.home-bento ~ .section .category-card {
+    border-radius: var(--radius-xl);
+    padding-block: 32px;
+}
+
+.home-bento ~ .section .product-card {
+    border-radius: var(--radius-lg);
+}
+
+/* ==================== RESPONSIVE ==================== */
+
+@media (max-width: 1200px) {
+    .bento-main {
+        padding: 32px;
+    }
+
+    .bento-keyboard {
+        width: 48%;
+        right: -3%;
+    }
+
+    .bento-gaming,
+    .bento-member {
+        padding: 24px;
+    }
+}
+
+@media (max-width: 900px) {
+    .home-bento {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .bento-main {
+        min-height: 380px;
+    }
+
+    .bento-keyboard {
+        width: 48%;
+        right: 0;
+    }
+
+    .bento-side {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto;
+        gap: 16px;
+    }
+}
+
+@media (max-width: 600px) {
+    .home-bento {
+        margin-top: 16px;
+        gap: 12px;
+    }
+
+    .bento-main {
+        align-items: flex-start;
+        min-height: 500px;
+        padding: 26px;
+    }
+
+    .bento-main h1 {
+        font-size: 42px;
+        letter-spacing: -1.5px;
+    }
+
+    .bento-content p {
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    .bento-keyboard {
+        width: 85%;
+        right: 7%;
+        bottom: 0;
+    }
+
+    .bento-tags {
+        margin-top: 18px;
+    }
+
+    .bento-side {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .bento-gaming,
+    .bento-member {
+        min-height: 190px;
+        padding: 24px;
+    }
+
+    .bento-gaming img {
+        width: 42%;
+        right: 0;
+    }
+
+    .bento-small-content h2 {
+        font-size: 26px;
+    }
+
+    .bento-percent {
+        font-size: 200px;
+        bottom: -45px;
+    }
+
+    .home-bento ~ .section {
+        margin-block: 32px;
+    }
+
+    .home-bento ~ .section .section-title {
+        font-size: 22px;
+    }
+
+    .home-bento ~ .section .category-card {
+        padding-block: 22px;
+    }
+}
+
+@media (max-width: 360px) {
+    .bento-main {
+        padding: 22px;
+        min-height: 500px;
+    }
+
+    .bento-main h1 {
+        font-size: 36px;
+    }
+
+    .bento-label {
+        font-size: 10px;
+    }
+}
+/* ==================== FEATURED PRODUCTS ==================== */
+
+.home-product-card {
+    position: relative;
+}
+
+.home-product-card .product-image {
+    height: 220px;
+    padding: 20px;
+    background: #fafafa;
+}
+
+.home-product-card .product-image img {
+    transition: transform 250ms ease;
+}
+
+.home-product-card:hover .product-image img {
+    transform: scale(1.05);
+}
+
+.product-placeholder {
+    color: var(--primary);
+    background: linear-gradient(
+        135deg,
+        #fafafa,
+        #fff1f2
+    ) !important;
+}
+
+/* Stock Status */
+
+.stock-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 5px 10px;
+    border-radius: var(--radius-full);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.stock-badge.in-stock {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.stock-badge.out-of-stock {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* Product Information */
+
+.home-product-card .product-name {
+    min-height: 44px;
+    margin-bottom: 16px;
+}
+
+.product-price-label {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.home-product-card .product-price {
+    margin-top: 4px;
+    margin-bottom: 18px;
+}
+
+.home-product-card .product-button {
+    min-height: 44px;
+}
+
+/* ==================== PRODUCT STATUS ==================== */
+
+.home-product-status {
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+.status-loading {
+    color: var(--text-muted);
+}
+
+.status-empty,
+.status-error {
+    padding: 24px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    text-align: center;
+}
+
+.status-error {
+    color: var(--primary-hover);
+}
+
+.retry-button {
+    display: flex;
+    width: fit-content;
+    margin: 16px auto 0;
+}
+
+/* ==================== LOADING SKELETON ==================== */
+
+.product-skeleton {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+}
+
+.skeleton-image {
+    height: 220px;
+}
+
+.skeleton-content {
+    padding: 20px;
+}
+
+.skeleton-line {
+    height: 14px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+}
+
+.skeleton-line.short {
+    width: 40%;
+}
+
+.skeleton-line.medium {
+    width: 65%;
+}
+
+.skeleton-button {
+    height: 44px;
+    border-radius: var(--radius-md);
+    margin-top: 20px;
+}
+
+.skeleton-image,
+.skeleton-line,
+.skeleton-button {
+    background: linear-gradient(
+        90deg,
+        #eeeeee 25%,
+        #fafafa 50%,
+        #eeeeee 75%
+    );
+
+    background-size: 200% 100%;
+
+    animation: skeleton-loading 1.5s infinite;
+}
+
+@keyframes skeleton-loading {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}
+
+/* ==================== MOBILE PRODUCTS ==================== */
+
+@media (max-width: 600px) {
+    .home-product-card .product-image,
+    .skeleton-image {
+        height: 150px;
+    }
+
+    .home-product-card .product-image {
+        padding: 12px;
+    }
+
+    .stock-badge {
+        top: 8px;
+        left: 8px;
+        font-size: 9px;
+        padding: 4px 7px;
+    }
+
+    .home-product-card .product-name {
+        min-height: 38px;
+    }
+
+    .product-placeholder svg {
+        width: 48px;
+        height: 48px;
+    }
+
+    .skeleton-content {
+        padding: 12px;
+    }
+}

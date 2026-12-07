@@ -1,17 +1,16 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <meta name="description"
-        content="TechGear - Computer Accessories Store">
+    <meta name="description" content="TechGear - Computer Accessories Store">
 
     <title>TechGear | Computer Accessories</title>
 
     <link rel="icon" href="images/favicon.svg">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/homepage.css">
 
     <script src="js/api.js" defer></script>
     <script src="js/auth.js" defer></script>
@@ -42,26 +41,20 @@
             <!-- Search -->
             <form class="search-box" id="search-form">
 
-                <svg class="search-icon"
-                    width="20" height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    aria-hidden="true">
+                <svg class="search-icon" width="20" height="20"
+                    viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" aria-hidden="true">
 
                     <circle cx="11" cy="11" r="7"></circle>
                     <path d="m20 20-4-4"></path>
                 </svg>
 
-                <input
-                    type="search"
+                <input type="search"
                     id="search-input"
                     placeholder="Search for products..."
                     aria-label="Search for products"
-                    required
-                >
+                    required>
 
                 <button type="submit">Search</button>
             </form>
@@ -69,14 +62,11 @@
             <!-- Header Actions -->
             <div class="header-actions">
 
-                <!-- Account -->
                 <div class="header-action">
 
                     <svg width="23" height="23"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
+                        viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8"
                         stroke-linecap="round"
                         stroke-linejoin="round"
                         aria-hidden="true">
@@ -90,17 +80,13 @@
                     </a>
                 </div>
 
-                <!-- Shopping Cart -->
-                <a href="cart.html"
-                    class="header-action cart-action">
+                <a href="cart.html" class="header-action cart-action">
 
                     <div class="cart-icon">
 
                         <svg width="24" height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
+                            viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.8"
                             stroke-linecap="round"
                             stroke-linejoin="round"
                             aria-hidden="true">
@@ -115,24 +101,21 @@
 
                     <span>Cart</span>
                 </a>
+
             </div>
 
             <!-- Mobile Menu -->
-            <button
-                class="menu-toggle"
+            <button class="menu-toggle"
                 id="menu-toggle"
                 type="button"
                 aria-label="Toggle menu"
                 aria-expanded="false"
-                aria-controls="nav-menu"
-            >
+                aria-controls="nav-menu">
+
                 <svg width="24" height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    aria-hidden="true">
+                    viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" aria-hidden="true">
 
                     <path d="M4 6h16M4 12h16M4 18h16"></path>
                 </svg>
@@ -143,12 +126,11 @@
 
     <!-- Navigation -->
     <nav class="navigation" aria-label="Main navigation">
+
         <ul class="container nav-menu" id="nav-menu">
 
             <li>
-                <a href="index.html"
-                    class="active"
-                    aria-current="page">
+                <a href="index.html" class="active" aria-current="page">
                     Home
                 </a>
             </li>
@@ -158,62 +140,121 @@
             </li>
 
             <li>
-                <a href="products.html?category=keyboard">
-                    Keyboards
-                </a>
+                <a href="products.html?category=keyboard">Keyboards</a>
             </li>
 
             <li>
-                <a href="products.html?category=mouse">
-                    Mice
-                </a>
+                <a href="products.html?category=mouse">Mice</a>
             </li>
 
             <li>
-                <a href="products.html?category=headset">
-                    Headsets
-                </a>
+                <a href="products.html?category=headset">Headsets</a>
             </li>
 
             <li>
-                <a href="products.html?category=accessory">
-                    Accessories
-                </a>
+                <a href="products.html?category=accessory">Accessories</a>
             </li>
 
         </ul>
+
     </nav>
 
     <!-- Main Content -->
     <main class="container">
 
-        <!-- Hero Banner -->
-        <section class="hero">
+        <!-- Modern Bento Hero -->
+        <section class="home-bento">
 
-            <div class="hero-content">
+            <div class="bento-main">
 
-                <span class="hero-label">
-                    UPGRADE YOUR SETUP
-                </span>
+                <div class="bento-content">
 
-                <h1>
-                    Gear Up.<br>
-                    Play Better.
-                </h1>
+                    <span class="bento-label">
+                        BUILT FOR YOUR SETUP
+                    </span>
 
-                <p>
-                    Discover premium computer accessories
-                    for work, gaming, and everyday use.
-                </p>
+                    <h1>
+                        Gear Up.<br>
+                        <span>Play Better.</span>
+                    </h1>
 
-                <a href="products.html" class="btn-primary">
-                    Shop Now &rarr;
-                </a>
+                    <p>
+                        Discover computer accessories designed
+                        for work, gaming, and everyday performance.
+                    </p>
+
+                    <div class="bento-actions">
+                        <a href="products.html" class="btn-primary">
+                            Explore Products &rarr;
+                        </a>
+                    </div>
+
+                    <div class="bento-tags">
+                        <span>Work</span>
+                        <span>Gaming</span>
+                        <span>Everyday</span>
+                    </div>
+
+                </div>
+
+                <img class="bento-keyboard"
+                    src="images/homepage/hero-keyboard.svg"
+                    alt="Mechanical keyboard illustration"
+                    width="640"
+                    height="400">
 
             </div>
 
-            <div class="hero-visual" aria-hidden="true">
-                &#9000;
+            <!-- Secondary Banners -->
+            <div class="bento-side">
+
+                <a href="products.html?category=mouse"
+                    class="bento-gaming">
+
+                    <div class="bento-small-content">
+
+                        <span class="bento-label">
+                            GAMING ESSENTIALS
+                        </span>
+
+                        <h2>Precision in<br>every move.</h2>
+
+                        <span class="bento-link">
+                            Explore Mice &rarr;
+                        </span>
+
+                    </div>
+
+                    <img src="images/homepage/hero-mouse.svg"
+                        alt="Gaming mouse illustration"
+                        width="320"
+                        height="300">
+
+                </a>
+
+                <a href="account.html?mode=register"
+                    class="bento-member">
+
+                    <div class="bento-small-content">
+
+                        <span class="bento-label">
+                            TECHGEAR MEMBERS
+                        </span>
+
+                        <h2>More gear.<br>Better prices.</h2>
+
+                        <span class="bento-link">
+                            Unlock Member Benefits &rarr;
+                        </span>
+
+                    </div>
+
+                    <span class="bento-percent" aria-hidden="true">
+                        %
+                    </span>
+
+                </a>
+
             </div>
 
         </section>
@@ -221,37 +262,90 @@
         <!-- Product Categories -->
         <section class="section">
 
-            <h2 class="section-title">
-                Shop by Category
-            </h2>
+            <h2 class="section-title">Shop by Category</h2>
 
             <div class="category-grid">
 
                 <a href="products.html?category=keyboard"
                     class="category-card">
 
-                    <span class="category-icon">&#9000;</span>
+                    <span class="category-icon">
+                        <svg width="48" height="48"
+                            viewBox="0 0 24 24"
+                            fill="none" stroke="#c81e32"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+
+                            <rect x="2" y="5" width="20" height="14" rx="2"/>
+                            <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01"/>
+                            <path d="M6 13h.01M10 13h.01M14 13h.01M18 13h.01"/>
+                            <path d="M8 16h8"/>
+                        </svg>
+                    </span>
+
                     <h3>Keyboards</h3>
                 </a>
 
                 <a href="products.html?category=mouse"
                     class="category-card">
 
-                    <span class="category-icon">&#128433;</span>
+                    <span class="category-icon">
+                        <svg width="48" height="48"
+                            viewBox="0 0 24 24"
+                            fill="none" stroke="#c81e32"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            aria-hidden="true">
+
+                            <rect x="6" y="2" width="12" height="20" rx="6"/>
+                            <path d="M12 6v4"/>
+                        </svg>
+                    </span>
+
                     <h3>Mice</h3>
                 </a>
 
                 <a href="products.html?category=headset"
                     class="category-card">
 
-                    <span class="category-icon">&#127911;</span>
+                    <span class="category-icon">
+                        <svg width="48" height="48"
+                            viewBox="0 0 24 24"
+                            fill="none" stroke="#c81e32"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+
+                            <path d="M3 14v-3a9 9 0 0 1 18 0v3"/>
+                            <rect x="3" y="12" width="5" height="9" rx="2"/>
+                            <rect x="16" y="12" width="5" height="9" rx="2"/>
+                        </svg>
+                    </span>
+
                     <h3>Headsets</h3>
                 </a>
 
                 <a href="products.html?category=accessory"
                     class="category-card">
 
-                    <span class="category-icon">&#128268;</span>
+                    <span class="category-icon">
+                        <svg width="48" height="48"
+                            viewBox="0 0 24 24"
+                            fill="none" stroke="#c81e32"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+
+                            <path d="M9 3v5M15 3v5"/>
+                            <path d="M7 8h10v4a5 5 0 0 1-10 0z"/>
+                            <path d="M12 17v4"/>
+                        </svg>
+                    </span>
+
                     <h3>Accessories</h3>
                 </a>
 
@@ -320,7 +414,6 @@
 
         <div class="container footer-grid">
 
-            <!-- Brand Information -->
             <div class="footer-brand">
 
                 <a href="index.html" class="footer-logo">
@@ -335,51 +428,29 @@
 
             </div>
 
-            <!-- Shop Links -->
             <div class="footer-column">
 
                 <h3>Shop</h3>
 
                 <a href="products.html">All Products</a>
-
-                <a href="products.html?category=keyboard">
-                    Keyboards
-                </a>
-
-                <a href="products.html?category=mouse">
-                    Mice
-                </a>
-
-                <a href="products.html?category=headset">
-                    Headsets
-                </a>
-
-                <a href="products.html?category=accessory">
-                    Accessories
-                </a>
+                <a href="products.html?category=keyboard">Keyboards</a>
+                <a href="products.html?category=mouse">Mice</a>
+                <a href="products.html?category=headset">Headsets</a>
+                <a href="products.html?category=accessory">Accessories</a>
 
             </div>
 
-            <!-- Customer Account -->
             <div class="footer-column">
 
                 <h3>My Account</h3>
 
                 <a href="account.html">Sign In</a>
-
-                <a href="account.html?mode=register">
-                    Create Account
-                </a>
-
+                <a href="account.html?mode=register">Create Account</a>
                 <a href="cart.html">Shopping Cart</a>
-
-                <a href="account.html?mode=register">
-                    Member Benefits
-                </a>
+                <a href="account.html?mode=register">Member Benefits</a>
 
             </div>
 
-            <!-- Store Information -->
             <div class="footer-column">
 
                 <h3>About TechGear</h3>
@@ -387,31 +458,26 @@
                 <div class="footer-contact">
 
                     <svg width="18" height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
+                        viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8"
                         stroke-linecap="round"
                         stroke-linejoin="round"
                         aria-hidden="true">
 
-                        <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path>
-                        <circle cx="12" cy="10" r="2.5"></circle>
+                        <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/>
+                        <circle cx="12" cy="10" r="2.5"/>
                     </svg>
 
                     <span>Ho Chi Minh City, Vietnam</span>
 
                 </div>
 
-                <p>
-                    Your destination for computer accessories.
-                </p>
+                <p>Your destination for computer accessories.</p>
 
             </div>
 
         </div>
 
-        <!-- Footer Bottom -->
         <div class="footer-bottom">
 
             <div class="container footer-bottom-content">
@@ -430,4 +496,5 @@
     </footer>
 
 </body>
+
 </html>

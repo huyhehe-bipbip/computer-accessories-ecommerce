@@ -1,101 +1,255 @@
-
 "use strict";
 
-// Format product price
+// ==================== FORMAT PRICE ====================
+
 function formatPrice(price) {
     return new Intl.NumberFormat("vi-VN", {
         style: "currency",
         currency: "VND"
-    }).format(price);
+    }).format(Number(price) || 0);
 }
 
-// Get product icon
+// ==================== CATEGORY HELPERS ====================
+
+function getCategoryType(category) {
+    const name = String(category || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d");
+
+    if (name.includes("ban phim") || name.includes("keyboard")) {
+        return "keyboard";
+    }
+
+    if (name.includes("chuot") || name.includes("mouse")) {
+        return "mouse";
+    }
+
+    if (
+        name.includes("tai nghe") ||
+        name.includes("headset") ||
+        name.includes("headphone")
+    ) {
+        return "headset";
+    }
+
+    return "accessory";
+}
+
+function getCategoryLabel(category) {
+    const labels = {
+        keyboard: "Keyboards",
+        mouse: "Mice",
+        headset: "Headsets",
+        accessory: "Accessories"
+    };
+
+    const type = getCategoryType(category);
+
+    return type === "accessory"
+        ? category || labels.accessory
+        : labels[type];
+}
+
+// ==================== PRODUCT FALLBACK ICON ====================
+
 function getProductIcon(category) {
-    const name = category.toLowerCase();
+    const icons = {
+        keyboard: `
+            <rect x="2" y="5" width="20" height="14" rx="2"/>
+            <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01"/>
+            <path d="M6 13h.01M10 13h.01M14 13h.01M18 13h.01"/>
+            <path d="M8 16h8"/>
+        `,
 
-    if (name.includes("bàn phím") || name.includes("keyboard")) {
-        return "⌨️";
-    }
+        mouse: `
+            <rect x="6" y="2" width="12" height="20" rx="6"/>
+            <path d="M12 6v4"/>
+        `,
 
-    if (name.includes("chuột") || name.includes("mouse")) {
-        return "🖱️";
-    }
+        headset: `
+            <path d="M3 14v-3a9 9 0 0 1 18 0v3"/>
+            <rect x="3" y="12" width="5" height="9" rx="2"/>
+            <rect x="16" y="12" width="5" height="9" rx="2"/>
+        `,
 
-    if (name.includes("tai nghe") || name.includes("headset")) {
-        return "🎧";
-    }
+        accessory: `
+            <path d="M9 3v5M15 3v5"/>
+            <path d="M7 8h10v4a5 5 0 0 1-10 0z"/>
+            <path d="M12 17v4"/>
+        `
+    };
 
-    return "🔌";
+    return `
+        <svg width="72" height="72"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+            ${icons[getCategoryType(category)]}
+        </svg>
+    `;
 }
 
-// Create product card
+// ==================== PRODUCT CARD ====================
+
 function createProductCard(product, categoryName) {
     const card = document.createElement("article");
-    card.className = "product-card";
 
-    const imageBox = document.createElement("div");
+    card.className = "product-card home-product-card";
+
+    const inStock = Number(product.stock) > 0;
+
+    const detailsUrl =
+        `product-details.html?id=${encodeURIComponent(product.id)}&source=api`;
+
+    // Product image
+
+    const imageBox = document.createElement("a");
+
     imageBox.className = "product-image";
+    imageBox.href = detailsUrl;
+    imageBox.setAttribute("aria-label", product.name);
 
     function showIcon() {
-        imageBox.textContent = getProductIcon(categoryName);
+        imageBox.classList.add("product-placeholder");
+
+        imageBox.innerHTML = getProductIcon(categoryName);
     }
 
     if (product.image && /^https?:\/\//i.test(product.image)) {
         const image = document.createElement("img");
 
-        image.src = product.image;
         image.alt = product.name;
         image.loading = "lazy";
 
-        image.style.width = "100%";
-        image.style.height = "100%";
-        image.style.objectFit = "contain";
-
-        image.addEventListener("error", showIcon);
+        image.addEventListener("error", showIcon, {
+            once: true
+        });
 
         imageBox.appendChild(image);
+
+        image.src = product.image;
     } else {
         showIcon();
     }
 
+    // Stock status
+
+    const stockBadge = document.createElement("span");
+
+    stockBadge.className = inStock
+        ? "stock-badge in-stock"
+        : "stock-badge out-of-stock";
+
+    stockBadge.textContent = inStock
+        ? "In Stock"
+        : "Out of Stock";
+
+    // Product information
+
     const info = document.createElement("div");
+
     info.className = "product-info";
 
     const category = document.createElement("p");
+
     category.className = "product-category";
-    category.textContent = categoryName;
+    category.textContent = getCategoryLabel(categoryName);
 
     const name = document.createElement("h3");
+
     name.className = "product-name";
     name.textContent = product.name;
 
+    const priceLabel = document.createElement("span");
+
+    priceLabel.className = "product-price-label";
+    priceLabel.textContent = "Price";
+
     const price = document.createElement("p");
+
     price.className = "product-price";
     price.textContent = formatPrice(product.displayPrice);
 
     const button = document.createElement("a");
-button.className = "product-button";
-button.textContent = "View Details";
-button.href = `product-details.html?id=${encodeURIComponent(product.id)}&source=api`;
 
-    info.append(category, name, price, button);
-    card.append(imageBox, info);
+    button.className = "product-button";
+    button.textContent = "View Details";
+    button.href = detailsUrl;
+
+    info.append(
+        category,
+        name,
+        priceLabel,
+        price,
+        button
+    );
+
+    card.append(imageBox, stockBadge, info);
 
     return card;
 }
 
-// Load products from backend API
-async function loadFeaturedProducts() {
-    const container = document.getElementById(
-        "featured-products"
-    );
+// ==================== PRODUCT STATUS ====================
 
-    const status = document.getElementById(
-        "product-status"
-    );
+function setProductStatus(message, type = "loading") {
+    const status = document.getElementById("product-status");
 
+    if (!status) return;
+
+    status.className = `home-product-status status-${type}`;
+
+    status.textContent = message;
+
+    status.hidden = !message;
+}
+
+// ==================== LOADING SKELETON ====================
+
+function showProductSkeleton(container) {
     container.replaceChildren();
-    status.textContent = "Loading products...";
+
+    for (let i = 0; i < 4; i++) {
+        const skeleton = document.createElement("div");
+
+        skeleton.className = "product-skeleton";
+
+        skeleton.setAttribute("aria-hidden", "true");
+
+        skeleton.innerHTML = `
+            <div class="skeleton-image"></div>
+
+            <div class="skeleton-content">
+                <div class="skeleton-line short"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line medium"></div>
+                <div class="skeleton-button"></div>
+            </div>
+        `;
+
+        container.appendChild(skeleton);
+    }
+}
+
+// ==================== LOAD PRODUCTS ====================
+
+async function loadFeaturedProducts() {
+    const container = document.getElementById("featured-products");
+
+    const status = document.getElementById("product-status");
+
+    if (!container || !status) return;
+
+    container.setAttribute("aria-busy", "true");
+
+    setProductStatus("Loading products...", "loading");
+
+    showProductSkeleton(container);
 
     try {
         const [products, categories] = await Promise.all([
@@ -104,80 +258,118 @@ async function loadFeaturedProducts() {
         ]);
 
         const categoryMap = new Map(
-            categories.map(category => [
-                category.id,
-                category.name
-            ])
-        );
+    categories.map(category => [
+        String(category.category_id ?? category.id),
+        category.category_name ?? category.name
+    ])
+);
+
+        container.replaceChildren();
 
         if (products.length === 0) {
-            status.textContent = "No products available.";
+            setProductStatus(
+                "No products available at the moment.",
+                "empty"
+            );
+
             return;
         }
 
-        const featuredProducts = products.slice(0, 4);
-
-        featuredProducts.forEach(product => {
+        products.slice(0, 4).forEach(product => {
             const categoryName =
-                categoryMap.get(product.categoryId)
+                categoryMap.get(String(product.categoryId))
                 || "Accessories";
 
-            const card = createProductCard(
-                product,
-                categoryName
+            container.appendChild(
+                createProductCard(product, categoryName)
             );
-
-            container.appendChild(card);
         });
 
-        status.textContent =
-            "Products loaded from database successfully.";
-
-        status.style.color = "#15803d";
+        setProductStatus("");
 
     } catch (error) {
         console.error("Failed to load products:", error);
 
-        status.textContent =
-            "Unable to connect to the product API.";
+        container.replaceChildren();
 
-        status.style.color = "#dc2626";
+        setProductStatus(
+            "Products are temporarily unavailable. Please try again.",
+            "error"
+        );
+
+        const retryButton = document.createElement("button");
+
+        retryButton.type = "button";
+        retryButton.className = "btn-outline retry-button";
+        retryButton.textContent = "Try Again";
+
+        retryButton.addEventListener(
+            "click",
+            loadFeaturedProducts
+        );
+
+        status.appendChild(retryButton);
+
+    } finally {
+        container.setAttribute("aria-busy", "false");
     }
 }
 
-// Mobile navigation
-const menuToggle = document.getElementById("menu-toggle");
-const navMenu = document.getElementById("nav-menu");
+// ==================== MOBILE MENU ====================
 
-menuToggle.addEventListener("click", function () {
-    const isOpen = navMenu.classList.toggle("show");
+function initializeMobileMenu() {
+    const menuToggle = document.getElementById("menu-toggle");
 
-    menuToggle.setAttribute(
-        "aria-expanded",
-        String(isOpen)
-    );
-});
+    const navMenu = document.getElementById("nav-menu");
 
-// Search form
-const searchForm = document.getElementById("search-form");
+    if (!menuToggle || !navMenu) return;
 
-searchForm.addEventListener("submit", function (event) {
-    event.preventDefault();
+    menuToggle.addEventListener("click", function () {
+        const isOpen = navMenu.classList.toggle("show");
 
-    const keyword = document
-        .getElementById("search-input")
-        .value.trim();
+        menuToggle.setAttribute(
+            "aria-expanded",
+            String(isOpen)
+        );
+    });
 
-    if (keyword) {
-        window.location.href =
-            "products.html?search=" +
-            encodeURIComponent(keyword);
-    }
-});
+    navMenu.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", function () {
+            navMenu.classList.remove("show");
 
-// Update shopping cart counter
+            menuToggle.setAttribute("aria-expanded", "false");
+        });
+    });
+}
+
+// ==================== SEARCH ====================
+
+function initializeSearch() {
+    const searchForm = document.getElementById("search-form");
+
+    const searchInput = document.getElementById("search-input");
+
+    if (!searchForm || !searchInput) return;
+
+    searchForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const keyword = searchInput.value.trim();
+
+        if (keyword) {
+            window.location.href =
+                "products.html?search=" +
+                encodeURIComponent(keyword);
+        }
+    });
+}
+
+// ==================== CART COUNTER ====================
+
 function updateCartCount() {
     const cartCount = document.getElementById("cart-count");
+
+    if (!cartCount) return;
 
     try {
         const cart = JSON.parse(
@@ -199,13 +391,39 @@ function updateCartCount() {
     }
 }
 
-// Update footer year
-document.getElementById("current-year").textContent =
-    new Date().getFullYear();
+// ==================== FOOTER ====================
 
-// Initialize homepage
-updateCartCount();
-loadFeaturedProducts();
+function updateFooterYear() {
+    const currentYear = document.getElementById("current-year");
+
+    if (currentYear) {
+        currentYear.textContent = new Date().getFullYear();
+    }
+}
+
+// ==================== INITIALIZATION ====================
+
+function initializeHomepage() {
+    initializeMobileMenu();
+
+    initializeSearch();
+
+    updateCartCount();
+
+    updateFooterYear();
+
+    loadFeaturedProducts();
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeHomepage
+    );
+} else {
+    initializeHomepage();
+}
 
 window.addEventListener("pageshow", updateCartCount);
+
 window.addEventListener("storage", updateCartCount);
