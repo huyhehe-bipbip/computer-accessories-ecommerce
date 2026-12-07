@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,32 +15,37 @@ public class CategoriesController : ControllerBase
     }
 
     // ==========================================
-    // 1. LAY DANH SACH DANH MUC
+    // 1. GET ALL CATEGORIES
     // GET: api/categories
-    // Guest, Member, Admin deu duoc xem
     // ==========================================
     [HttpGet]
     public async Task<IActionResult> GetCategories()
     {
-        var categories = await _context.categories.ToListAsync();
+        var categories = await _context.categories
+            .AsNoTracking()
+            .OrderBy(c => c.category_name)
+            .ThenBy(c => c.category_id)
+            .ToListAsync();
 
         return Ok(categories);
     }
 
     // ==========================================
-    // 2. LAY DANH MUC THEO ID
+    // 2. GET CATEGORY BY ID
     // GET: api/categories/{id}
     // ==========================================
     [HttpGet("{id}")]
     public async Task<IActionResult> GetCategory(int id)
     {
-        var category = await _context.categories.FindAsync(id);
+        var category = await _context.categories
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.category_id == id);
 
         if (category == null)
         {
             return NotFound(new
             {
-                message = "Khong tim thay danh muc."
+                message = "Category not found."
             });
         }
 
@@ -47,9 +53,8 @@ public class CategoriesController : ControllerBase
     }
 
     // ==========================================
-    // 3. THEM DANH MUC
+    // 3. CREATE CATEGORY - ADMIN
     // POST: api/categories
-    // CHI ADMIN DUOC THUC HIEN
     // ==========================================
     [HttpPost]
     [Authorize(Roles = "Admin")]
@@ -61,12 +66,28 @@ public class CategoriesController : ControllerBase
         {
             return BadRequest(new
             {
-                message = "Ten danh muc khong duoc de trong."
+                message = "Category name is required."
+            });
+        }
+
+        string categoryName = category.category_name.Trim();
+        string normalizedName = categoryName.ToLower();
+
+        // Prevent duplicate category names.
+        bool categoryExists = await _context.categories
+            .AnyAsync(c =>
+                c.category_name.Trim().ToLower() == normalizedName);
+
+        if (categoryExists)
+        {
+            return Conflict(new
+            {
+                message = "Category name already exists."
             });
         }
 
         category.category_id = 0;
-        category.category_name = category.category_name.Trim();
+        category.category_name = categoryName;
 
         _context.categories.Add(category);
 
@@ -80,9 +101,8 @@ public class CategoriesController : ControllerBase
     }
 
     // ==========================================
-    // 4. CAP NHAT DANH MUC
+    // 4. UPDATE CATEGORY - ADMIN
     // PUT: api/categories/{id}
-    // CHI ADMIN DUOC THUC HIEN
     // ==========================================
     [HttpPut("{id}")]
     [Authorize(Roles = "Admin")]
@@ -91,54 +111,76 @@ public class CategoriesController : ControllerBase
         [FromBody] Category updatedCategory)
     {
         if (updatedCategory == null ||
-            string.IsNullOrWhiteSpace(updatedCategory.category_name))
+            string.IsNullOrWhiteSpace(
+                updatedCategory.category_name))
         {
             return BadRequest(new
             {
-                message = "Ten danh muc khong duoc de trong."
+                message = "Category name is required."
             });
         }
 
-        var category = await _context.categories.FindAsync(id);
+        var category = await _context.categories
+            .FindAsync(id);
 
         if (category == null)
         {
             return NotFound(new
             {
-                message = "Khong tim thay danh muc."
+                message = "Category not found."
             });
         }
 
-        category.category_name = updatedCategory.category_name.Trim();
+        string categoryName =
+            updatedCategory.category_name.Trim();
+
+        string normalizedName = categoryName.ToLower();
+
+        // Exclude the current category from duplicate checking.
+        bool categoryExists = await _context.categories
+            .AnyAsync(c =>
+                c.category_id != id &&
+                c.category_name.Trim().ToLower() == normalizedName);
+
+        if (categoryExists)
+        {
+            return Conflict(new
+            {
+                message = "Category name already exists."
+            });
+        }
+
+        category.category_name = categoryName;
 
         await _context.SaveChangesAsync();
 
         return Ok(new
         {
-            message = "Cap nhat danh muc thanh cong.",
+            message = "Category updated successfully.",
             category
         });
     }
 
     // ==========================================
-    // 5. XOA DANH MUC
+    // 5. DELETE CATEGORY - ADMIN
     // DELETE: api/categories/{id}
-    // CHI ADMIN DUOC THUC HIEN
     // ==========================================
     [HttpDelete("{id}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteCategory(int id)
     {
-        var category = await _context.categories.FindAsync(id);
+        var category = await _context.categories
+            .FindAsync(id);
 
         if (category == null)
         {
             return NotFound(new
             {
-                message = "Khong tim thay danh muc."
+                message = "Category not found."
             });
         }
 
+        // Prevent deletion of categories containing products.
         bool hasProducts = await _context.products
             .AnyAsync(p => p.category_id == id);
 
@@ -146,17 +188,27 @@ public class CategoriesController : ControllerBase
         {
             return BadRequest(new
             {
-                message = "Khong the xoa danh muc dang co san pham."
+                message = "Cannot delete a category that contains products."
             });
         }
 
         _context.categories.Remove(category);
 
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return BadRequest(new
+            {
+                message = "The category cannot be deleted because it is currently in use."
+            });
+        }
 
         return Ok(new
         {
-            message = "Xoa danh muc thanh cong.",
+            message = "Category deleted successfully.",
             category_id = id
         });
     }
