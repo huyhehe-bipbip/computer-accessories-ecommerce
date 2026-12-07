@@ -1,8 +1,10 @@
-﻿
 using Microsoft.EntityFrameworkCore;
 
 public class AppDbContext : DbContext
 {
+    // Bang ma giam gia
+    public DbSet<Coupon> coupons { get; set; }
+
     public AppDbContext(DbContextOptions<AppDbContext> options)
         : base(options)
     {
@@ -23,6 +25,6 @@ public class AppDbContext : DbContext
     // Bảng chi tiết đơn hàng
     public DbSet<OrderItem> order_items { get; set; }
 
-    // Bảng mã giảm giá
-    public DbSet<Coupon> coupons { get; set; }
+    // Bảng giỏ hàng Guest và Member
+    public DbSet<CartItem> cart_items { get; set; }
 }

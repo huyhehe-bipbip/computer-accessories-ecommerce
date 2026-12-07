@@ -85,6 +85,14 @@ public class CheckoutController : ControllerBase
                     });
                 }
 
+                if (!product.is_active)
+                {
+                    return Conflict(new
+                    {
+                        message = "San pham da ngung kinh doanh."
+                    });
+                }
+
                 if (item.quantity > product.stock_quantity)
                 {
                     return Conflict(new

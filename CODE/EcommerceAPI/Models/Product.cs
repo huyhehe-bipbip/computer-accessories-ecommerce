@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 [Table("products")]
@@ -25,4 +26,7 @@ public class Product
     public int stock_quantity { get; set; }
 
     public int category_id { get; set; }
+
+    // Indicates whether the product is available for sale.
+    public bool is_active { get; set; } = true;
 }

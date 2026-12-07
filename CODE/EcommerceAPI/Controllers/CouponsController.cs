@@ -356,6 +356,14 @@ public class CouponsController : ControllerBase
                 });
             }
 
+            if (!product.is_active)
+            {
+                return Conflict(new
+                {
+                    message = "San pham da ngung kinh doanh."
+                });
+            }
+
             if (product.stock_quantity < item.quantity)
             {
                 return Conflict(new
