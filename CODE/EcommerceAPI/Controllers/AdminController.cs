@@ -24,7 +24,13 @@ public class AdminController : ControllerBase
             .Where(o => o.order_status != cancelledStatus)
             .SumAsync(o => (decimal?)o.total_amount) ?? 0;
 
+        var completedRevenue = await _context.orders
+            .Where(o => o.order_status == "Completed")
+            .SumAsync(o => (decimal?)o.total_amount) ?? 0;
+
         var totalOrders = await _context.orders.CountAsync();
+        var completedOrders = await _context.orders.CountAsync(o => o.order_status == "Completed");
+        var pendingOrders = await _context.orders.CountAsync(o => o.order_status == "Pending");
 
         var totalProducts = await _context.products.CountAsync();
 
@@ -43,7 +49,10 @@ public class AdminController : ControllerBase
         return Ok(new
         {
             total_revenue = totalRevenue,
+            completed_revenue = completedRevenue,
             total_orders = totalOrders,
+            completed_orders = completedOrders,
+            pending_orders = pendingOrders,
             total_products = totalProducts,
             low_stock_products = lowStockProducts,
             products_by_category = productsByCategory
