@@ -1,5 +1,4 @@
-﻿
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 
 public class AppDbContext : DbContext
 {
@@ -22,4 +21,7 @@ public class AppDbContext : DbContext
 
     // Bảng chi tiết đơn hàng
     public DbSet<OrderItem> order_items { get; set; }
+
+    // Bảng giỏ hàng Guest và Member
+    public DbSet<CartItem> cart_items { get; set; }
 }
