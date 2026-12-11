@@ -1,0 +1,24 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 300">
+  <defs>
+    <linearGradient id="shell">
+      <stop stop-color="#52525b"/>
+      <stop offset=".5" stop-color="#27272a"/>
+      <stop offset="1" stop-color="#18181b"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="160" cy="260" rx="85" ry="18" fill="#18181b" opacity=".15"/>
+  <g transform="rotate(-18 160 150)">
+    <rect x="91" y="30" width="138" height="235" rx="69"
+      fill="url(#shell)" stroke="#71717a" stroke-width="2"/>
+    <path d="M160 31V130M92 130H228"
+      stroke="#09090b" stroke-width="3"/>
+    <rect x="151" y="57" width="18" height="40" rx="9"
+      fill="#09090b" stroke="#71717a"/>
+    <rect x="156" y="63" width="8" height="28" rx="4"
+      fill="#c81e32"/>
+    <path d="M106 190Q160 290 214 190"
+      fill="none" stroke="#c81e32" stroke-width="4"/>
+    <path d="M146 175L160 160L174 175L160 190Z"
+      fill="#c81e32"/>
+  </g>
+</svg>

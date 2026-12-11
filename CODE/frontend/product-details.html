@@ -1,238 +1,970 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Discover gaming accessories and exclusive member prices at TechGear.">
 
     <title>Product Details | TechGear</title>
 
-    <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+    <link rel="icon"
+          href="images/favicon.svg"
+          type="image/svg+xml">
+
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/products.css">
     <link rel="stylesheet" href="css/product-details.css">
 
     <script src="js/api.js" defer></script>
-<script src="js/product-details.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/product-details.js" defer></script>
 </head>
-<body>
 
-    <!-- Top Bar -->
-    <div class="pd-topbar">
-        Welcome to TechGear - Your Computer Accessories Store
-    </div>
+<body class="products-page product-details-page">
 
-    <!-- Header -->
-    <header class="pd-header">
-        <div class="pd-container pd-header-inner">
+    <!-- HEADER WRAPPER -->
+    <div class="catalog-header-wrapper">
 
-            <a href="index.html" class="pd-logo">
-                Tech<span>Gear</span>
-            </a>
+        <!-- TOP BAR -->
+        <div class="catalog-topbar">
+            <div class="catalog-container catalog-topbar-inner">
 
-            <form id="detailSearchForm" class="pd-search">
-                <input
-                    type="search"
-                    id="detailSearchInput"
-                    placeholder="Search for products..."
-                    aria-label="Search products"
-                >
-                <button type="submit">Search</button>
-            </form>
+                <span>TechGear - Elevate Your Setup</span>
 
-            <div class="pd-header-actions">
-    <a href="login.html">Account</a>
-    <a href="cart.html">
-        <span id="cartCount">Cart (0)</span>
-    </a>
-</div>
+                <a href="account.html">
+                    Explore Member Benefits &rarr;
+                </a>
 
-        </div>
-    </header>
-
-    <!-- Navigation -->
-    <nav class="pd-navigation">
-        <div class="pd-container pd-nav-inner">
-            <a href="index.html">Home</a>
-            <a href="products.html" class="active">Products</a>
-            <a href="products.html?category=Keyboards">Keyboards</a>
-            <a href="products.html?category=Mice">Mice</a>
-            <a href="products.html?category=Headsets">Headsets</a>
-            <a href="products.html?category=Accessories">Accessories</a>
-        </div>
-    </nav>
-
-    <!-- Main Content -->
-    <main class="pd-container pd-main">
-
-        <!-- Breadcrumb -->
-        <div class="pd-breadcrumb">
-            <a href="index.html">Home</a>
-            <span>/</span>
-            <a href="products.html">Products</a>
-            <span>/</span>
-            <span id="breadcrumbName">Product Details</span>
+            </div>
         </div>
 
-        <!-- Product Not Found -->
-        <section id="notFound" class="pd-not-found" hidden>
-            <h1>Product Not Found</h1>
-            <p>The requested product does not exist.</p>
-            <a href="products.html" class="pd-primary-button">
-                Browse Products
-            </a>
-        </section>
+        <!-- HEADER -->
+        <header class="catalog-header">
+            <div class="catalog-container catalog-header-inner">
 
-        <!-- Product Details -->
-        <section id="productDetails" class="pd-detail-card" hidden>
+                <a href="index.html" class="catalog-logo">
+                    Tech<span>Gear.</span>
+                </a>
 
-            <div class="pd-gallery">
-                <div id="productImage" class="pd-product-image"></div>
-                <p class="pd-image-note">Sample product illustration</p>
+                <!-- SEARCH -->
+                <form id="detailSearchForm"
+                      class="catalog-search">
+
+                    <svg class="catalog-search-icon"
+                         width="20"
+                         height="20"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         aria-hidden="true">
+
+                        <circle cx="11" cy="11" r="7"/>
+                        <path d="m20 20-4-4"/>
+
+                    </svg>
+
+                    <input type="search"
+                           id="detailSearchInput"
+                           placeholder="Search for gaming accessories..."
+                           aria-label="Search products">
+
+                    <button type="submit">Search</button>
+
+                </form>
+
+                <!-- HEADER ACTIONS -->
+                <div class="catalog-actions">
+
+                    <a href="account.html"
+                       class="catalog-action"
+                       aria-label="My account">
+
+                        <svg width="24"
+                             height="24"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7"
+                             aria-hidden="true">
+
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+
+                        </svg>
+
+                        <span id="catalogAccountName">
+                            Account
+                        </span>
+
+                    </a>
+
+                    <a href="cart.html"
+                       class="catalog-action catalog-cart"
+                       aria-label="Shopping cart">
+
+                        <span class="catalog-cart-icon">
+
+                            <svg width="24"
+                                 height="24"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.7"
+                                 aria-hidden="true">
+
+                                <path d="M2 3h3l3 13h11l3-10H6"/>
+                                <circle cx="9" cy="21" r="1"/>
+                                <circle cx="19" cy="21" r="1"/>
+
+                            </svg>
+
+                            <span id="cartCount"
+                                  class="catalog-cart-count">
+                                0
+                            </span>
+
+                        </span>
+
+                        <span>Cart</span>
+
+                    </a>
+
+                    <button type="button"
+                            id="menuToggle"
+                            class="catalog-menu-toggle"
+                            aria-label="Toggle navigation"
+                            aria-controls="catalogNav"
+                            aria-expanded="false">
+
+                        <svg width="24"
+                             height="24"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             aria-hidden="true">
+
+                            <path d="M4 6h16M4 12h16M4 18h16"/>
+
+                        </svg>
+
+                    </button>
+
+                </div>
+
+            </div>
+        </header>
+
+        <!-- NAVIGATION -->
+        <nav id="catalogNav" class="catalog-nav">
+
+            <div class="catalog-container catalog-nav-inner">
+
+                <a href="index.html">Home</a>
+
+                <a href="products.html" class="active">
+                    All Products
+                </a>
+
+                <a href="products.html?category=keyboards">
+                    Keyboards
+                </a>
+
+                <a href="products.html?category=mice">
+                    Gaming Mice
+                </a>
+
+                <a href="products.html?category=headsets">
+                    Headsets
+                </a>
+
+                <a href="products.html?category=accessories">
+                    Accessories
+                </a>
+
             </div>
 
-            <div class="pd-information">
+        </nav>
 
-                <p id="productCategory" class="pd-category"></p>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="catalog-container pd-main">
+
+        <!-- BREADCRUMB -->
+        <div class="pd-breadcrumb">
+
+            <a href="index.html">Home</a>
+
+            <span>/</span>
+
+            <a href="products.html">All Products</a>
+
+            <span>/</span>
+
+            <span id="breadcrumbName">
+                Product Details
+            </span>
+
+        </div>
+
+        <!-- LOADING STATE -->
+        <section id="loadingState"
+                 class="catalog-loading"
+                 role="status"
+                 aria-live="polite">
+
+            <div class="catalog-spinner"></div>
+
+            <p>Loading product details...</p>
+
+        </section>
+
+        <!-- NOT FOUND -->
+        <section id="notFound"
+                 class="pd-not-found"
+                 hidden>
+
+            <svg width="64"
+                 height="64"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.4"
+                 aria-hidden="true">
+
+                <circle cx="10.5" cy="10.5" r="6.5"/>
+                <path d="m16 16 5 5"/>
+                <path d="M8 10.5h5"/>
+
+            </svg>
+
+            <h1>Product Not Found</h1>
+
+            <p>
+                This product does not exist
+                or is currently unavailable.
+            </p>
+
+            <a href="products.html"
+               class="pd-primary-button">
+
+                Browse Products
+
+            </a>
+
+        </section>
+
+        <!-- ERROR STATE -->
+        <section id="errorState"
+                 class="catalog-error-state"
+                 hidden>
+
+            <svg width="56"
+                 height="56"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.5"
+                 aria-hidden="true">
+
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v6M12 16v1"/>
+
+            </svg>
+
+            <h2>Unable to load product</h2>
+
+            <p>
+                Product details are temporarily unavailable.
+                Please try again.
+            </p>
+
+            <button type="button" id="retryProduct">
+                Try Again
+            </button>
+
+        </section>
+
+        <!-- PRODUCT DETAILS -->
+        <section id="productDetails"
+                 class="pd-detail-card"
+                 hidden>
+
+            <!-- FULL WIDTH PRODUCT HEADING -->
+            <div class="pd-product-heading">
+
+                <p id="productCategory"
+                   class="pd-category">
+                </p>
 
                 <h1 id="productName"></h1>
 
-                <p id="stockStatus" class="pd-stock"></p>
+                <div class="pd-product-meta">
 
-                <!-- Guest Price -->
-                <div class="pd-guest-price">
-                    <span>Guest Price</span>
-                    <strong id="guestPrice"></strong>
+                    <p id="stockStatus"
+                       class="pd-stock">
+                    </p>
+
+                    <span id="productSku"
+                          class="pd-sku">
+                    </span>
+
                 </div>
 
-                <!-- Member Price -->
+            </div>
+
+            <!-- LEFT COLUMN -->
+            <div class="pd-gallery">
+
+                <!-- MAIN PRODUCT IMAGE -->
+                <div class="pd-gallery-main">
+
+                    <div id="productImage"
+                         class="pd-product-image">
+                    </div>
+
+                    <span id="imageStockBadge"
+                          class="pd-image-stock">
+                    </span>
+
+                </div>
+
+                <p id="imageNote"
+                   class="pd-image-note"
+                   hidden>
+
+                    Product image is currently unavailable.
+
+                </p>
+
+                <!-- SHOPPING BENEFITS -->
+                <div class="pd-gallery-benefits">
+
+                    <div>
+
+                        <svg width="24"
+                             height="24"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7"
+                             aria-hidden="true">
+
+                            <path d="M3 7l9-5 9 5-9 5z"/>
+                            <path d="M3 7v10l9 5 9-5V7"/>
+                            <path d="M12 12v10"/>
+
+                        </svg>
+
+                        <span>Product Information</span>
+
+                    </div>
+
+                    <div>
+
+                        <svg width="24"
+                             height="24"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7"
+                             aria-hidden="true">
+
+                            <path d="M2 3h3l3 13h11l3-10H6"/>
+                            <circle cx="9" cy="21" r="1"/>
+                            <circle cx="19" cy="21" r="1"/>
+
+                        </svg>
+
+                        <span>Guest Shopping</span>
+
+                    </div>
+
+                    <div>
+
+                        <svg width="24"
+                             height="24"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7"
+                             aria-hidden="true">
+
+                            <path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>
+
+                        </svg>
+
+                        <span>Member Benefits</span>
+
+                    </div>
+
+                </div>
+
+                <!-- PRODUCT DESCRIPTION -->
+                <div class="pd-description">
+
+                    <h2>Product Description</h2>
+
+                    <p id="productDescription"></p>
+
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="pd-information">
+
+                <!-- PURCHASE HEADING -->
+                <div class="pd-purchase-heading">
+
+                    <span>TECHGEAR STORE</span>
+
+                    <h2>Purchase Options</h2>
+
+                </div>
+
+                <!-- CURRENT PRICE -->
+                <div class="pd-current-price-box">
+
+                    <span id="currentPriceLabel"
+                          class="pd-price-label">
+
+                        Guest Price
+
+                    </span>
+
+                    <strong id="currentPrice"
+                            class="pd-current-price">
+                    </strong>
+
+                    <p id="currentPriceNote"
+                       class="pd-price-note">
+                    </p>
+
+                </div>
+
+                <!-- REGULAR GUEST PRICE -->
+                <div class="pd-guest-price">
+
+                    <span>Regular Guest Price</span>
+
+                    <strong id="guestPrice"></strong>
+
+                </div>
+
+                <!-- MEMBER PRICE -->
                 <div class="pd-member-box">
+
                     <div class="pd-member-heading">
+
                         <span>Member Price</span>
-                        <span id="savingBadge" class="pd-saving"></span>
+
+                        <span id="savingBadge"
+                              class="pd-saving">
+                        </span>
+
                     </div>
 
                     <strong id="memberPrice"></strong>
 
-                    <p>Exclusive pricing for registered members.</p>
+                    <p id="memberPriceNote">
+                        Exclusive pricing for registered members.
+                    </p>
+
+                    <a href="account.html"
+                       id="memberJoinLink"
+                       class="pd-member-link">
+
+                        Become a Member &rarr;
+
+                    </a>
+
                 </div>
 
-                <!-- Description -->
-                <div class="pd-description">
-                    <h2>Product Description</h2>
-                    <p id="productDescription"></p>
-                </div>
-
-                <!-- Quantity -->
+                <!-- QUANTITY -->
                 <div class="pd-quantity-section">
 
                     <label for="quantity">Quantity</label>
 
-                    <div class="pd-quantity-control">
+                    <div class="pd-quantity-row">
 
-                        <button
-                            type="button"
-                            id="decreaseQuantity"
-                            aria-label="Decrease quantity"
-                        >−</button>
+                        <div class="pd-quantity-control">
 
-                        <input
-                            type="number"
-                            id="quantity"
-                            value="1"
-                            min="1"
-                            step="1"
-                        >
+                            <button type="button"
+                                    id="decreaseQuantity"
+                                    aria-label="Decrease quantity">
 
-                        <button
-                            type="button"
-                            id="increaseQuantity"
-                            aria-label="Increase quantity"
-                        >+</button>
+                                &minus;
+
+                            </button>
+
+                            <input type="number"
+                                   id="quantity"
+                                   value="1"
+                                   min="1"
+                                   step="1"
+                                   aria-label="Product quantity">
+
+                            <button type="button"
+                                    id="increaseQuantity"
+                                    aria-label="Increase quantity">
+
+                                +
+
+                            </button>
+
+                        </div>
+
+                        <span id="availableQuantity"></span>
 
                     </div>
 
-                    <span id="availableQuantity"></span>
+                    <p id="quantityError"
+                       class="pd-quantity-error"
+                       role="alert">
+                    </p>
 
                 </div>
 
-                <!-- Total Price -->
+                <!-- SUBTOTAL -->
                 <div class="pd-total">
-                    <span>Guest Subtotal:</span>
+
+                    <div>
+
+                        <span id="subtotalLabel">
+                            Subtotal
+                        </span>
+
+                        <p>Before delivery and discounts</p>
+
+                    </div>
+
                     <strong id="totalPrice"></strong>
+
                 </div>
 
-                <!-- Add to Cart -->
-                <button id="addToCart" class="pd-add-button">
-                    Add to Cart
-                </button>
+                <!-- PURCHASE BUTTONS -->
+                <div class="pd-purchase-actions">
 
-                <p id="cartMessage" class="pd-message" role="status"></p>
+                    <button type="button"
+                            id="buyNow"
+                            class="pd-buy-button">
 
-                <div class="pd-guest-note">
-                    Guest shopping available. No account required
-                    to add products to your cart.
+                        Buy Now
+
+                    </button>
+
+                    <button type="button"
+                            id="addToCart"
+                            class="pd-add-button">
+
+                        <svg width="21"
+                             height="21"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             aria-hidden="true">
+
+                            <path d="M2 3h3l3 13h11l3-10H6"/>
+                            <circle cx="9" cy="21" r="1"/>
+                            <circle cx="19" cy="21" r="1"/>
+
+                        </svg>
+
+                        <span>Add to Cart</span>
+
+                    </button>
+
+                </div>
+
+                <!-- CART FEEDBACK -->
+                <p id="cartMessage"
+                   class="pd-message"
+                   role="status"
+                   aria-live="polite">
+                </p>
+
+                <a href="cart.html"
+                   id="viewCartLink"
+                   class="pd-view-cart-link"
+                   hidden>
+
+                    View Shopping Cart &rarr;
+
+                </a>
+
+                <!-- CUSTOMER NOTE -->
+                <div id="customerNote"
+                     class="pd-guest-note">
+
+                    <svg width="22"
+                         height="22"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7"
+                         aria-hidden="true">
+
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 11v6M12 7v1"/>
+
+                    </svg>
+
+                    <p id="customerNoteText">
+
+                        Guest shopping available.
+                        No account required to purchase products.
+
+                    </p>
+
+                </div>
+
+                <!-- SHOPPING INFORMATION -->
+                <div class="pd-shopping-info">
+
+                    <h3>Shopping at TechGear</h3>
+
+                    <div class="pd-shopping-item">
+
+                        <svg width="22"
+                             height="22"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7"
+                             aria-hidden="true">
+
+                            <rect x="3" y="3" width="18"
+                                  height="18" rx="3"/>
+                            <path d="m7 12 3 3 7-7"/>
+
+                        </svg>
+
+                        <div>
+                            <strong>Stock Availability</strong>
+                            <p>View current product availability.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="pd-shopping-item">
+
+                        <svg width="22"
+                             height="22"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7"
+                             aria-hidden="true">
+
+                            <rect x="2" y="5" width="20"
+                                  height="14" rx="2"/>
+                            <path d="M2 10h20M6 15h4"/>
+
+                        </svg>
+
+                        <div>
+                            <strong>Order Summary</strong>
+                            <p>Review your total before checkout.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="pd-shopping-item">
+
+                        <svg width="22"
+                             height="22"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7"
+                             aria-hidden="true">
+
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+
+                        </svg>
+
+                        <div>
+                            <strong>Member Benefits</strong>
+                            <p>Access exclusive member pricing.</p>
+                        </div>
+
+                    </div>
+
                 </div>
 
             </div>
-        </section>
-
-        <!-- Product Specifications -->
-        <section id="specifications" class="pd-section" hidden>
-
-            <h2>Product Information</h2>
-
-            <table class="pd-spec-table">
-                <tbody>
-                    <tr>
-                        <th>Product ID</th>
-                        <td id="specId"></td>
-                    </tr>
-                    <tr>
-                        <th>Product Name</th>
-                        <td id="specName"></td>
-                    </tr>
-                    <tr>
-                        <th>Category</th>
-                        <td id="specCategory"></td>
-                    </tr>
-                    <tr>
-                        <th>Availability</th>
-                        <td id="specStock"></td>
-                    </tr>
-                    <tr>
-                        <th>Pricing</th>
-                        <td>Guest Price / Member Price</td>
-                    </tr>
-                </tbody>
-            </table>
 
         </section>
 
-        <!-- Related Products -->
-        <section id="relatedSection" class="pd-related" hidden>
+        <!-- PRODUCT INFORMATION -->
+        <section id="specifications"
+                 class="pd-section"
+                 hidden>
 
             <div class="pd-section-heading">
-                <h2>Related Products</h2>
-                <a href="products.html">View All →</a>
+
+                <div>
+
+                    <span class="pd-section-eyebrow">
+                        PRODUCT OVERVIEW
+                    </span>
+
+                    <h2>Product Information</h2>
+
+                </div>
+
             </div>
 
-            <div id="relatedProducts" class="pd-related-grid"></div>
+            <div class="pd-table-wrapper">
+
+                <table class="pd-spec-table">
+
+                    <tbody>
+
+                        <tr>
+                            <th scope="row">Product ID</th>
+                            <td id="specId"></td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">Product Name</th>
+                            <td id="specName"></td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">Category</th>
+                            <td id="specCategory"></td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">Availability</th>
+                            <td id="specStock"></td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">Pricing</th>
+                            <td>Guest Price / Member Price</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- RELATED PRODUCTS -->
+        <section id="relatedSection"
+                 class="pd-related"
+                 hidden>
+
+            <div class="pd-section-heading">
+
+                <div>
+
+                    <span class="pd-section-eyebrow">
+                        COMPLETE YOUR SETUP
+                    </span>
+
+                    <h2 id="relatedHeading">
+                        Related Products
+                    </h2>
+
+                    <p id="relatedDescription">
+                        Explore more products for your setup.
+                    </p>
+
+                </div>
+
+                <a href="products.html">
+                    View All Products &rarr;
+                </a>
+
+            </div>
+
+            <div id="relatedProducts"
+                 class="pd-related-grid">
+            </div>
+
+        </section>
+
+        <!-- STORE BENEFITS -->
+        <section class="catalog-benefits"
+                 aria-label="Shopping benefits">
+
+            <div>
+                <h3>Convenient Shopping</h3>
+                <p>Browse and order products online.</p>
+            </div>
+
+            <div>
+                <h3>Computer Accessories</h3>
+                <p>Discover products for your setup.</p>
+            </div>
+
+            <div>
+                <h3>Member Benefits</h3>
+                <p>Access exclusive member prices.</p>
+            </div>
+
+            <div>
+                <h3>Guest Checkout</h3>
+                <p>Shop without creating an account.</p>
+            </div>
 
         </section>
 
     </main>
 
-    <!-- Footer -->
-    <footer class="pd-footer">
-        <div class="pd-container">
-            <h2>TechGear</h2>
-            <p>Your Computer Accessories Store</p>
-            <p>
-                &copy; <span id="detailYear"></span>
-                TechGear. All rights reserved.
-            </p>
+    <!-- FOOTER -->
+    <footer class="catalog-footer">
+
+        <div class="catalog-container catalog-footer-grid">
+
+            <div class="catalog-footer-brand">
+
+                <a href="index.html"
+                   class="catalog-footer-logo">
+
+                    Tech<span>Gear.</span>
+
+                </a>
+
+                <p>
+                    Computer accessories designed for
+                    work, gaming, and everyday performance.
+                </p>
+
+            </div>
+
+            <div>
+
+                <h3>Shop</h3>
+
+                <a href="products.html">All Products</a>
+
+                <a href="products.html?category=keyboards">
+                    Keyboards
+                </a>
+
+                <a href="products.html?category=mice">
+                    Gaming Mice
+                </a>
+
+                <a href="products.html?category=headsets">
+                    Headsets
+                </a>
+
+                <a href="products.html?category=accessories">
+                    Accessories
+                </a>
+
+            </div>
+
+            <div>
+
+                <h3>My Account</h3>
+
+                <a href="account.html">Sign In</a>
+
+                <a href="account.html">Create Account</a>
+
+                <a href="cart.html">Shopping Cart</a>
+
+                <a href="account.html">Member Benefits</a>
+
+            </div>
+
+            <div>
+
+                <h3>About TechGear</h3>
+
+                <p>Your destination for computer accessories.</p>
+
+                <p>Ho Chi Minh City, Vietnam</p>
+
+            </div>
+
         </div>
+
+        <div class="catalog-footer-bottom">
+
+            <div class="catalog-container catalog-footer-bottom-inner">
+
+                <p>
+                    &copy; <span id="detailYear">2026</span>
+                    TechGear. All rights reserved.
+                </p>
+
+                <p>Designed for your everyday setup.</p>
+
+            </div>
+
+        </div>
+
     </footer>
+
+    <!-- STICKY PURCHASE BAR -->
+    <div id="stickyPurchaseBar"
+         class="pd-sticky-purchase"
+         hidden>
+
+        <div class="pd-sticky-inner">
+
+            <div class="pd-sticky-info">
+
+                <span id="stickyProductName"></span>
+
+                <strong id="stickyProductPrice"></strong>
+
+            </div>
+
+            <div class="pd-sticky-actions">
+
+                <button type="button"
+                        id="stickyBuyNow">
+
+                    Buy Now
+
+                </button>
+
+                <button type="button"
+                        id="stickyAddToCart"
+                        aria-label="Add to cart">
+
+                    <svg width="22"
+                         height="22"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         aria-hidden="true">
+
+                        <path d="M3 3h2l2.5 12h12l2-8H6"/>
+                        <circle cx="9" cy="20" r="1"/>
+                        <circle cx="18" cy="20" r="1"/>
+
+                    </svg>
+
+                    <span>Add to Cart</span>
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
 
 </body>
 </html>

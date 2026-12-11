@@ -97,6 +97,10 @@ const Auth = {
             JSON.stringify(user)
         );
 
+        if (String(user.role).toLowerCase() === "member" && window.TechGearAPI) {
+            try { await window.TechGearAPI.mergeCart(); }
+            catch (error) { user.cartMergeWarning = "Guest cart was preserved. Merge failed: " + error.message; }
+        }
         // Thông báo cập nhật giao diện
         window.dispatchEvent(new Event("authChanged"));
 
@@ -281,8 +285,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 const user = await Auth.login(email, password);
 
                 showMessage(
-                    "Đăng nhập thành công!",
-                    "success"
+                    user.cartMergeWarning || "Đăng nhập thành công!",
+                    user.cartMergeWarning ? "error" : "success"
                 );
 
                 renderProfile(user);

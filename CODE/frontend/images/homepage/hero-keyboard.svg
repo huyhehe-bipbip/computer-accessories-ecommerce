@@ -1,0 +1,33 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <defs>
+    <linearGradient id="body" x2="0" y2="1">
+      <stop stop-color="#52525b"/>
+      <stop offset="1" stop-color="#18181b"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#c81e32" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#c81e32" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="keys" width="43" height="43" patternUnits="userSpaceOnUse">
+      <rect x="3" y="3" width="36" height="36" rx="6"
+        fill="#27272a" stroke="#71717a"/>
+      <rect x="11" y="11" width="10" height="2" rx="1"
+        fill="#fda4af"/>
+    </pattern>
+  </defs>
+  <ellipse cx="320" cy="220" rx="310" ry="180" fill="url(#glow)"/>
+  <g transform="translate(58 95) rotate(-12 260 100)">
+    <rect x="0" y="12" width="530" height="232" rx="20"
+      fill="#09090b" opacity=".7"/>
+    <rect width="530" height="232" rx="18"
+      fill="url(#body)" stroke="#71717a" stroke-width="2"/>
+    <rect x="12" y="12" width="506" height="172" rx="8"
+      fill="url(#keys)"/>
+    <rect x="15" y="190" width="55" height="30" rx="6" fill="#27272a"/>
+    <rect x="78" y="190" width="55" height="30" rx="6" fill="#27272a"/>
+    <rect x="141" y="190" width="245" height="30" rx="6" fill="#3f3f46"/>
+    <rect x="394" y="190" width="55" height="30" rx="6" fill="#27272a"/>
+    <rect x="457" y="190" width="55" height="30" rx="6" fill="#c81e32"/>
+    <rect x="20" y="229" width="490" height="4" rx="2" fill="#c81e32"/>
+  </g>
+</svg>

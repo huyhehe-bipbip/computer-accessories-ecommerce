@@ -1,39 +1,65 @@
+"use strict";
 
 const TechGearAPI = (() => {
     const BASE_URL = "http://localhost:5262/api";
     const IMAGE_BASE_URL = "http://localhost:5262";
 
     // =========================================
+    // AUTHENTICATION TOKEN
+    // =========================================
+
+    function getToken() {
+        return localStorage.getItem("techgear_token");
+    }
+
+    // =========================================
     // API REQUEST
     // =========================================
 
     async function request(endpoint, options = {}) {
-        const headers = {
-            Accept: "application/json",
-            ...options.headers
-        };
+        const headers = new Headers(options.headers || {});
+
+        headers.set("Accept", "application/json");
+
+        const token = getToken();
+
+        if (token && !headers.has("Authorization")) {
+            headers.set(
+                "Authorization",
+                `Bearer ${token}`
+            );
+        }
 
         if (
             options.body !== undefined &&
             !(options.body instanceof FormData)
         ) {
-            headers["Content-Type"] = "application/json";
+            headers.set(
+                "Content-Type",
+                "application/json"
+            );
         }
 
-        const response = await fetch(`${BASE_URL}${endpoint}`, {
-            ...options,
-            method: options.method || "GET",
-            headers
-        });
+        const response = await fetch(
+            `${BASE_URL}${endpoint}`,
+            {
+                ...options,
+                method: options.method || "GET",
+                headers
+            }
+        );
 
         const data = await response.json().catch(() => null);
 
         if (!response.ok) {
-            throw new Error(
+            const error = new Error(
                 data?.message ||
                 data?.title ||
                 `API error: ${response.status}`
             );
+            error.status = response.status;
+            error.data = data;
+            throw error;
         }
 
         return data;
@@ -54,18 +80,19 @@ const TechGearAPI = (() => {
             return "";
         }
 
-        // Giu nguyen URL day du.
         if (/^(https?:\/\/|data:|blob:)/i.test(path)) {
             return path;
         }
 
         let cleanPath = path.replace(/\\/g, "/");
 
-        // Loai bo wwwroot neu co.
-        cleanPath = cleanPath.replace(/^.*?wwwroot\//i, "");
+        cleanPath = cleanPath.replace(
+            /^.*?wwwroot\//i,
+            ""
+        );
 
-        // Chuan hoa duong dan.
         cleanPath = cleanPath.replace(/^\.?\//, "");
+
         cleanPath = cleanPath.replace(/^\/+/, "");
 
         return `${IMAGE_BASE_URL}/${cleanPath}`;
@@ -78,17 +105,46 @@ const TechGearAPI = (() => {
     function normalizeProduct(product) {
         return {
             id: product.product_id,
+
             name: product.product_name,
+
             description: product.description || "",
 
-            // Chuyen image_url thanh URL day du.
-            image: normalizeImageUrl(product.image_url),
+            image: normalizeImageUrl(
+                product.image_url
+            ),
 
-            guestPrice: product.guest_price,
-            memberPrice: product.member_price,
-            displayPrice: product.display_price,
-            stock: product.stock_quantity,
-            categoryId: product.category_id
+            guestPrice: Number(
+                product.guest_price
+            ),
+
+            memberPrice: Number(
+                product.member_price
+            ),
+
+            displayPrice: Number(
+                product.display_price ??
+                product.guest_price
+            ),
+
+            stock: Number(
+                product.stock_quantity
+            ),
+
+            categoryId: product.category_id,
+
+            isActive: product.is_active ?? true,
+
+            status: product.product_status || (
+                Number(product.stock_quantity) > 0
+                    ? "Active"
+                    : "Out of Stock"
+            ),
+
+            isAvailable: product.is_available ?? (
+                (product.is_active ?? true) &&
+                Number(product.stock_quantity) > 0
+            )
         };
     }
 
@@ -139,7 +195,45 @@ const TechGearAPI = (() => {
     // EXPORT
     // =========================================
 
+    const SESSION_KEY = "techgear_cart_session";
+    let sessionPromise;
+    async function guestSession() {
+        const existing = localStorage.getItem(SESSION_KEY);
+        if (/^[a-f0-9]{64}$/i.test(existing || "")) return existing;
+        if (!sessionPromise) sessionPromise = request("/cart/session", {method:"POST"})
+            .then(data => {
+                const id = data.session_id ?? data.sessionId;
+                if (!/^[a-f0-9]{64}$/i.test(id || "")) throw new Error("Invalid cart session.");
+                localStorage.setItem(SESSION_KEY, id);
+                return id;
+            }).finally(() => { sessionPromise = null; });
+        return sessionPromise;
+    }
+    async function cartRequest(path = "", method = "GET", body) {
+        const headers = {};
+        if (!getToken()) headers["X-Cart-Session"] = await guestSession();
+        return request("/cart" + path, {method, headers, ...(body === undefined ? {} : {body:JSON.stringify(body)})});
+    }
+    const getCart = () => cartRequest();
+    function notifyCart() { window.dispatchEvent(new Event("cartChanged")); }
+    async function mutateCart(path, method, body) {
+        const result = await cartRequest(path, method, body);
+        notifyCart();
+        return result;
+    }
+    const addCartItem = (productId, quantity) => mutateCart("/items", "POST", {product_id:productId, quantity});
+    const updateCartItem = (id, quantity) => mutateCart(`/items/${id}`, "PUT", {quantity});
+    const removeCartItem = id => mutateCart(`/items/${id}`, "DELETE");
+    async function mergeCart() {
+        const session = localStorage.getItem(SESSION_KEY);
+        if (!session) return;
+        await request("/cart/merge", {method:"POST", headers:{"X-Cart-Session":session}});
+        localStorage.removeItem(SESSION_KEY);
+        notifyCart();
+    }
+
     return {
+        getCart, addCartItem, updateCartItem, removeCartItem, mergeCart,
         getProducts,
         getProductById,
         getCategories,
@@ -150,5 +244,4 @@ const TechGearAPI = (() => {
 
 })();
 
-// Cho phep cac file JavaScript khac su dung API.
 window.TechGearAPI = TechGearAPI;
