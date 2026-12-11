@@ -52,11 +52,14 @@ const TechGearAPI = (() => {
         const data = await response.json().catch(() => null);
 
         if (!response.ok) {
-            throw new Error(
+            const error = new Error(
                 data?.message ||
                 data?.title ||
                 `API error: ${response.status}`
             );
+            error.status = response.status;
+            error.data = data;
+            throw error;
         }
 
         return data;
@@ -192,7 +195,45 @@ const TechGearAPI = (() => {
     // EXPORT
     // =========================================
 
+    const SESSION_KEY = "techgear_cart_session";
+    let sessionPromise;
+    async function guestSession() {
+        const existing = localStorage.getItem(SESSION_KEY);
+        if (/^[a-f0-9]{64}$/i.test(existing || "")) return existing;
+        if (!sessionPromise) sessionPromise = request("/cart/session", {method:"POST"})
+            .then(data => {
+                const id = data.session_id ?? data.sessionId;
+                if (!/^[a-f0-9]{64}$/i.test(id || "")) throw new Error("Invalid cart session.");
+                localStorage.setItem(SESSION_KEY, id);
+                return id;
+            }).finally(() => { sessionPromise = null; });
+        return sessionPromise;
+    }
+    async function cartRequest(path = "", method = "GET", body) {
+        const headers = {};
+        if (!getToken()) headers["X-Cart-Session"] = await guestSession();
+        return request("/cart" + path, {method, headers, ...(body === undefined ? {} : {body:JSON.stringify(body)})});
+    }
+    const getCart = () => cartRequest();
+    function notifyCart() { window.dispatchEvent(new Event("cartChanged")); }
+    async function mutateCart(path, method, body) {
+        const result = await cartRequest(path, method, body);
+        notifyCart();
+        return result;
+    }
+    const addCartItem = (productId, quantity) => mutateCart("/items", "POST", {product_id:productId, quantity});
+    const updateCartItem = (id, quantity) => mutateCart(`/items/${id}`, "PUT", {quantity});
+    const removeCartItem = id => mutateCart(`/items/${id}`, "DELETE");
+    async function mergeCart() {
+        const session = localStorage.getItem(SESSION_KEY);
+        if (!session) return;
+        await request("/cart/merge", {method:"POST", headers:{"X-Cart-Session":session}});
+        localStorage.removeItem(SESSION_KEY);
+        notifyCart();
+    }
+
     return {
+        getCart, addCartItem, updateCartItem, removeCartItem, mergeCart,
         getProducts,
         getProductById,
         getCategories,

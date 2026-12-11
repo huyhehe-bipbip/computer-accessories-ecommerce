@@ -1,478 +1,570 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="TechGear - Computer Accessories Store">
 
-    <title>TechGear | Computer Accessories</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="TechGear - Premium gaming and computer accessories.">
+
+    <title>TechGear | Premium Gaming Accessories</title>
 
     <link rel="icon" href="images/favicon.svg">
+
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/homepage.css">
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"
+            defer></script>
 
     <script src="js/api.js" defer></script>
     <script src="js/auth.js" defer></script>
     <script src="js/main.js" defer></script>
 </head>
 
-<body>
+<body class="gaming-home">
 
-    <!-- Top Bar -->
-    <div class="top-bar">
-        <div class="container top-bar-content">
-            <span>TechGear - Elevate Your Setup</span>
+    <!-- HEADER & HERO -->
+    <section class="gaming-hero">
 
-            <a href="account.html?mode=register">
-                Explore Member Benefits &rarr;
-            </a>
-        </div>
-    </div>
+        <header class="gaming-header">
+            <div class="gaming-container header-inner">
 
-    <!-- Header -->
-    <header class="header">
-        <div class="container header-content">
+                <a href="index.html" class="gaming-logo">
+                    <span class="logo-symbol">T</span>
+                    Tech<span>Gear</span>
+                </a>
 
-            <a href="index.html" class="logo">
-                Tech<span>Gear.</span>
-            </a>
+                <nav class="gaming-nav" id="gamingNav">
 
-            <!-- Search -->
-            <form class="search-box" id="search-form">
-
-                <svg class="search-icon" width="20" height="20"
-                    viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="1.8"
-                    stroke-linecap="round" aria-hidden="true">
-
-                    <circle cx="11" cy="11" r="7"></circle>
-                    <path d="m20 20-4-4"></path>
-                </svg>
-
-                <input type="search"
-                    id="search-input"
-                    placeholder="Search for products..."
-                    aria-label="Search for products"
-                    required>
-
-                <button type="submit">Search</button>
-            </form>
-
-            <!-- Header Actions -->
-            <div class="header-actions">
-
-                <div class="header-action">
-
-                    <svg width="23" height="23"
-                        viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true">
-
-                        <circle cx="12" cy="7" r="4"></circle>
-                        <path d="M4 21v-2a8 8 0 0 1 16 0v2"></path>
-                    </svg>
-
-                    <a href="account.html" id="account-link">
-                        Account
+                    <a href="index.html" class="active">
+                        Home
                     </a>
+
+                    <a href="products.html">
+                        Shop
+                    </a>
+
+                    <a href="#categories">
+                        Categories
+                    </a>
+
+                    <a href="#featured">
+                        Products
+                    </a>
+
+                    <a href="#footer">
+                        Contact
+                    </a>
+
+                </nav>
+
+                <div class="header-actions">
+
+                    <form class="gaming-search" id="searchForm">
+
+                        <input
+                            type="search"
+                            id="searchInput"
+                            placeholder="Search products..."
+                            aria-label="Search products">
+
+                        <button type="submit"
+                                aria-label="Search">
+                            <i data-lucide="search"></i>
+                        </button>
+
+                    </form>
+
+                    <a href="account.html"
+                       class="header-icon"
+                       id="account-link"
+                       aria-label="My account">
+
+                        <i data-lucide="user-round"></i>
+
+                    </a>
+
+                    <a href="cart.html"
+                       class="header-icon cart-icon"
+                       aria-label="Shopping cart">
+
+                        <i data-lucide="shopping-bag"></i>
+
+                        <span id="cartCount"
+                              class="cart-count">0</span>
+
+                    </a>
+
+                    <button class="gaming-menu-toggle"
+                            id="menuToggle"
+                            type="button"
+                            aria-label="Toggle menu"
+                            aria-controls="gamingNav"
+                            aria-expanded="false">
+
+                        <i data-lucide="menu"></i>
+
+                    </button>
+
                 </div>
 
-                <a href="cart.html" class="header-action cart-action">
+            </div>
+        </header>
 
-                    <div class="cart-icon">
+        <!-- HERO CONTENT -->
+        <div class="gaming-container hero-inner">
 
-                        <svg width="24" height="24"
-                            viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.8"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true">
+            <div class="hero-content">
 
-                            <path d="M3 3h2l3 12h11l3-9H6"></path>
-                            <circle cx="9" cy="20" r="1.5"></circle>
-                            <circle cx="18" cy="20" r="1.5"></circle>
-                        </svg>
+                <p class="hero-eyebrow">
+                    Premium Gaming. Better Performance.
+                </p>
 
-                        <span id="cart-count">0</span>
-                    </div>
+                <h1>
+                    GEAR UP.
+                    <br>
+                    <span>GAME ON.</span>
+                </h1>
 
-                    <span>Cart</span>
+                <div class="hero-offer">
+                    EXCLUSIVE
+                    <strong>MEMBER</strong>
+                    PRICES
+                </div>
+
+                <p class="hero-description">
+                    Discover premium accessories built
+                    for your ultimate gaming setup.
+                </p>
+
+                <a href="products.html"
+                   class="gaming-button">
+                    Shop Now
+                    <i data-lucide="arrow-right"></i>
                 </a>
 
             </div>
 
-            <!-- Mobile Menu -->
-            <button class="menu-toggle"
-                id="menu-toggle"
-                type="button"
-                aria-label="Toggle menu"
-                aria-expanded="false"
-                aria-controls="nav-menu">
-
-                <svg width="24" height="24"
-                    viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" aria-hidden="true">
-
-                    <path d="M4 6h16M4 12h16M4 18h16"></path>
-                </svg>
-            </button>
-
         </div>
-    </header>
 
-    <!-- Navigation -->
-    <nav class="navigation" aria-label="Main navigation">
+        <div class="hero-curve"></div>
 
-        <ul class="container nav-menu" id="nav-menu">
+    </section>
 
-            <li>
-                <a href="index.html" class="active" aria-current="page">
-                    Home
-                </a>
-            </li>
+    <main>
 
-            <li>
-                <a href="products.html">All Products</a>
-            </li>
+        <!-- PRODUCT CATEGORIES -->
+        <section class="gaming-categories" id="categories">
 
-            <li>
-                <a href="products.html?category=keyboard">Keyboards</a>
-            </li>
+            <div class="gaming-container">
 
-            <li>
-                <a href="products.html?category=mouse">Mice</a>
-            </li>
+                <div class="category-list">
 
-            <li>
-                <a href="products.html?category=headset">Headsets</a>
-            </li>
+                    <a href="products.html?category=keyboard"
+                       class="gaming-category">
 
-            <li>
-                <a href="products.html?category=accessory">Accessories</a>
-            </li>
+                        <div class="category-picture category-keyboard">
+                        </div>
 
-        </ul>
+                        <h3>Keyboards</h3>
 
-    </nav>
+                    </a>
 
-    <!-- Main Content -->
-    <main class="container">
+                    <a href="products.html?category=mouse"
+                       class="gaming-category">
 
-        <!-- Modern Bento Hero -->
-        <section class="home-bento">
+                        <div class="category-picture category-mouse">
+                        </div>
 
-            <div class="bento-main">
+                        <h3>Gaming Mice</h3>
 
-                <div class="bento-content">
+                    </a>
 
-                    <span class="bento-label">
-                        BUILT FOR YOUR SETUP
+                    <a href="products.html?category=headset"
+                       class="gaming-category">
+
+                        <div class="category-picture category-headset">
+                        </div>
+
+                        <h3>Headsets</h3>
+
+                    </a>
+
+                    <a href="products.html?category=accessory"
+                       class="gaming-category">
+
+                        <div class="category-picture category-accessories">
+                        </div>
+
+                        <h3>Accessories</h3>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- PROMOTIONAL BANNERS -->
+        <section class="gaming-promotions">
+
+            <div class="gaming-container promotion-grid">
+
+                <article class="promotion-banner keyboard-banner">
+
+                    <div class="promotion-content">
+
+                        <p>Upgrade Your Setup</p>
+
+                        <h2>
+                            MECHANICAL
+                            <br>
+                            KEYBOARDS
+                        </h2>
+
+                        <a href="products.html?category=keyboard"
+                           class="gaming-button">
+                            Shop Now
+                        </a>
+
+                    </div>
+
+                </article>
+
+                <article class="promotion-banner accessories-banner">
+
+                    <div class="promotion-content">
+
+                        <p>Built For Performance</p>
+
+                        <h2>
+                            GAMING
+                            <br>
+                            ACCESSORIES
+                        </h2>
+
+                        <a href="products.html"
+                           class="gaming-button">
+                            Shop Now
+                        </a>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- FEATURED PRODUCTS -->
+        <section class="gaming-featured" id="featured">
+
+            <div class="gaming-container">
+
+                <div class="gaming-section-heading">
+
+                    <span class="section-eyebrow">
+                        THE TECHGEAR COLLECTION
                     </span>
 
-                    <h1>
-                        Gear Up.<br>
-                        <span>Play Better.</span>
-                    </h1>
+                    <h2>EXPLORE OUR FEATURED PRODUCTS</h2>
 
                     <p>
-                        Discover computer accessories designed
-                        for work, gaming, and everyday performance.
+                        Discover the perfect gear for your setup.
                     </p>
-
-                    <div class="bento-actions">
-                        <a href="products.html" class="btn-primary">
-                            Explore Products &rarr;
-                        </a>
-                    </div>
-
-                    <div class="bento-tags">
-                        <span>Work</span>
-                        <span>Gaming</span>
-                        <span>Everyday</span>
-                    </div>
 
                 </div>
 
-                <img class="bento-keyboard"
-                    src="images/homepage/hero-keyboard.svg"
-                    alt="Mechanical keyboard illustration"
-                    width="640"
-                    height="400">
+                <!-- CATEGORY FILTER TABS -->
+                <div class="featured-tabs"
+                     id="featuredTabs">
+
+                    <button type="button"
+                            class="featured-tab active"
+                            data-category="all">
+                        All Products
+                    </button>
+
+                    <button type="button"
+                            class="featured-tab"
+                            data-category="keyboard">
+                        Keyboards
+                    </button>
+
+                    <button type="button"
+                            class="featured-tab"
+                            data-category="mouse">
+                        Gaming Mice
+                    </button>
+
+                    <button type="button"
+                            class="featured-tab"
+                            data-category="headset">
+                        Headsets
+                    </button>
+
+                    <button type="button"
+                            class="featured-tab"
+                            data-category="accessory">
+                        Accessories
+                    </button>
+
+                </div>
+
+                <!-- LOADING STATE -->
+                <div class="gaming-loading"
+                     id="loadingState">
+
+                    <div class="gaming-spinner"></div>
+
+                    <p>Loading products...</p>
+
+                </div>
+
+                <!-- API PRODUCT GRID -->
+                <div class="gaming-product-grid"
+                     id="featuredProducts"
+                     hidden>
+                </div>
+
+                <!-- EMPTY STATE -->
+                <div class="gaming-state"
+                     id="emptyState"
+                     hidden>
+
+                    <i data-lucide="package-open"></i>
+
+                    <h3>No products found</h3>
+
+                    <p>
+                        Products in this category
+                        will appear here.
+                    </p>
+
+                </div>
+
+                <!-- ERROR STATE -->
+                <div class="gaming-state"
+                     id="errorState"
+                     hidden>
+
+                    <i data-lucide="alert-circle"></i>
+
+                    <h3>Unable to load products</h3>
+
+                    <p>
+                        Please check your connection
+                        and try again.
+                    </p>
+
+                    <button type="button"
+                            class="gaming-button"
+                            id="retryProducts">
+                        Try Again
+                    </button>
+
+                </div>
+
+                <div class="view-all-wrapper">
+
+                    <a href="products.html"
+                       class="gaming-outline-button">
+
+                        View All Products
+
+                        <i data-lucide="arrow-right"></i>
+
+                    </a>
+
+                </div>
 
             </div>
 
-            <!-- Secondary Banners -->
-            <div class="bento-side">
+        </section>
 
-                <a href="products.html?category=mouse"
-                    class="bento-gaming">
+        <!-- MEMBER PROMOTION -->
+        <section class="gaming-member-section">
 
-                    <div class="bento-small-content">
+            <div class="gaming-container member-inner">
 
-                        <span class="bento-label">
-                            GAMING ESSENTIALS
-                        </span>
+                <div>
 
-                        <h2>Precision in<br>every move.</h2>
+                    <span class="member-eyebrow">
+                        TECHGEAR MEMBERSHIP
+                    </span>
 
-                        <span class="bento-link">
-                            Explore Mice &rarr;
-                        </span>
+                    <h2>
+                        BETTER GEAR.
+                        <br>
+                        BETTER PRICES.
+                    </h2>
 
+                    <p>
+                        Join TechGear and unlock exclusive
+                        member prices on your favorite products.
+                    </p>
+
+                </div>
+
+                <a href="account.html"
+                   class="gaming-button"
+                   id="memberAction">
+
+                    Become a Member
+
+                    <i data-lucide="arrow-right"></i>
+
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- STORE BENEFITS -->
+        <section class="gaming-benefits">
+
+            <div class="gaming-container benefits-grid">
+
+                <article class="gaming-benefit">
+
+                    <i data-lucide="truck"></i>
+
+                    <div>
+                        <h3>Delivery Service</h3>
+                        <p>Convenient order delivery</p>
                     </div>
 
-                    <img src="images/homepage/hero-mouse.svg"
-                        alt="Gaming mouse illustration"
-                        width="320"
-                        height="300">
+                </article>
 
-                </a>
+                <article class="gaming-benefit">
 
-                <a href="account.html?mode=register"
-                    class="bento-member">
+                    <i data-lucide="shield-check"></i>
 
-                    <div class="bento-small-content">
-
-                        <span class="bento-label">
-                            TECHGEAR MEMBERS
-                        </span>
-
-                        <h2>More gear.<br>Better prices.</h2>
-
-                        <span class="bento-link">
-                            Unlock Member Benefits &rarr;
-                        </span>
-
+                    <div>
+                        <h3>Secure Shopping</h3>
+                        <p>Protected member accounts</p>
                     </div>
 
-                    <span class="bento-percent" aria-hidden="true">
-                        %
-                    </span>
+                </article>
 
-                </a>
+                <article class="gaming-benefit">
 
-            </div>
+                    <i data-lucide="badge-percent"></i>
 
-        </section>
+                    <div>
+                        <h3>Member Prices</h3>
+                        <p>Exclusive member benefits</p>
+                    </div>
 
-        <!-- Product Categories -->
-        <section class="section">
+                </article>
 
-            <h2 class="section-title">Shop by Category</h2>
+                <article class="gaming-benefit">
 
-            <div class="category-grid">
+                    <i data-lucide="package-check"></i>
 
-                <a href="products.html?category=keyboard"
-                    class="category-card">
+                    <div>
+                        <h3>Order Tracking</h3>
+                        <p>Track your purchase</p>
+                    </div>
 
-                    <span class="category-icon">
-                        <svg width="48" height="48"
-                            viewBox="0 0 24 24"
-                            fill="none" stroke="#c81e32"
-                            stroke-width="1.5"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true">
+                </article>
 
-                            <rect x="2" y="5" width="20" height="14" rx="2"/>
-                            <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01"/>
-                            <path d="M6 13h.01M10 13h.01M14 13h.01M18 13h.01"/>
-                            <path d="M8 16h8"/>
-                        </svg>
-                    </span>
-
-                    <h3>Keyboards</h3>
-                </a>
-
-                <a href="products.html?category=mouse"
-                    class="category-card">
-
-                    <span class="category-icon">
-                        <svg width="48" height="48"
-                            viewBox="0 0 24 24"
-                            fill="none" stroke="#c81e32"
-                            stroke-width="1.5"
-                            stroke-linecap="round"
-                            aria-hidden="true">
-
-                            <rect x="6" y="2" width="12" height="20" rx="6"/>
-                            <path d="M12 6v4"/>
-                        </svg>
-                    </span>
-
-                    <h3>Mice</h3>
-                </a>
-
-                <a href="products.html?category=headset"
-                    class="category-card">
-
-                    <span class="category-icon">
-                        <svg width="48" height="48"
-                            viewBox="0 0 24 24"
-                            fill="none" stroke="#c81e32"
-                            stroke-width="1.5"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true">
-
-                            <path d="M3 14v-3a9 9 0 0 1 18 0v3"/>
-                            <rect x="3" y="12" width="5" height="9" rx="2"/>
-                            <rect x="16" y="12" width="5" height="9" rx="2"/>
-                        </svg>
-                    </span>
-
-                    <h3>Headsets</h3>
-                </a>
-
-                <a href="products.html?category=accessory"
-                    class="category-card">
-
-                    <span class="category-icon">
-                        <svg width="48" height="48"
-                            viewBox="0 0 24 24"
-                            fill="none" stroke="#c81e32"
-                            stroke-width="1.5"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true">
-
-                            <path d="M9 3v5M15 3v5"/>
-                            <path d="M7 8h10v4a5 5 0 0 1-10 0z"/>
-                            <path d="M12 17v4"/>
-                        </svg>
-                    </span>
-
-                    <h3>Accessories</h3>
-                </a>
-
-            </div>
-
-        </section>
-
-        <!-- Featured Products -->
-        <section class="section">
-
-            <div class="section-heading">
-
-                <h2 class="section-title">
-                    Featured Products
-                </h2>
-
-                <a href="products.html">
-                    View All &rarr;
-                </a>
-
-            </div>
-
-            <p class="demo-note"
-                id="product-status"
-                role="status"
-                aria-live="polite">
-
-                Loading products...
-            </p>
-
-            <div class="product-grid" id="featured-products">
-                <!-- Products loaded from API -->
-            </div>
-
-        </section>
-
-        <!-- Store Benefits -->
-        <section class="benefits" aria-label="Store benefits">
-
-            <div>
-                <h3>Convenient Shopping</h3>
-                <p>Browse and order products online.</p>
-            </div>
-
-            <div>
-                <h3>Computer Accessories</h3>
-                <p>Discover products for your setup.</p>
-            </div>
-
-            <div>
-                <h3>Member Benefits</h3>
-                <p>Access exclusive member prices.</p>
-            </div>
-
-            <div>
-                <h3>Guest Checkout</h3>
-                <p>Shop without creating an account.</p>
             </div>
 
         </section>
 
     </main>
 
-    <!-- Footer -->
-    <footer class="footer">
+    <!-- FOOTER -->
+    <footer class="gaming-footer" id="footer">
 
-        <div class="container footer-grid">
+        <div class="gaming-container footer-grid">
 
             <div class="footer-brand">
 
-                <a href="index.html" class="footer-logo">
-                    Tech<span>Gear.</span>
+                <a href="index.html"
+                   class="gaming-logo">
+
+                    <span class="logo-symbol">T</span>
+                    Tech<span>Gear</span>
+
                 </a>
 
                 <p>
-                    Elevate your everyday setup with quality
-                    computer accessories for work, gaming,
-                    and everyday life.
+                    Your destination for gaming gear
+                    and computer accessories.
+                    Upgrade your setup with TechGear.
                 </p>
 
             </div>
 
             <div class="footer-column">
 
-                <h3>Shop</h3>
+                <h3>SHOP</h3>
 
-                <a href="products.html">All Products</a>
-                <a href="products.html?category=keyboard">Keyboards</a>
-                <a href="products.html?category=mouse">Mice</a>
-                <a href="products.html?category=headset">Headsets</a>
-                <a href="products.html?category=accessory">Accessories</a>
+                <a href="products.html">
+                    All Products
+                </a>
+
+                <a href="products.html?category=keyboard">
+                    Keyboards
+                </a>
+
+                <a href="products.html?category=mouse">
+                    Gaming Mice
+                </a>
+
+                <a href="products.html?category=headset">
+                    Headsets
+                </a>
+
+                <a href="products.html?category=accessory">
+                    Accessories
+                </a>
 
             </div>
 
             <div class="footer-column">
 
-                <h3>My Account</h3>
+                <h3>MY ACCOUNT</h3>
 
-                <a href="account.html">Sign In</a>
-                <a href="account.html?mode=register">Create Account</a>
-                <a href="cart.html">Shopping Cart</a>
-                <a href="account.html?mode=register">Member Benefits</a>
+                <a href="account.html">
+                    Login / Register
+                </a>
+
+                <a href="account.html">
+                    My Profile
+                </a>
+
+                <a href="cart.html">
+                    Shopping Cart
+                </a>
+
+                <a href="checkout.html">
+                    Checkout
+                </a>
 
             </div>
 
             <div class="footer-column">
 
-                <h3>About TechGear</h3>
+                <h3>ABOUT TECHGEAR</h3>
 
-                <div class="footer-contact">
+                <p>
+                    Computer Accessories E-commerce
+                </p>
 
-                    <svg width="18" height="18"
-                        viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true">
+                <p>
+                    Web Programming Project
+                </p>
 
-                        <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/>
-                        <circle cx="12" cy="10" r="2.5"/>
-                    </svg>
-
-                    <span>Ho Chi Minh City, Vietnam</span>
-
-                </div>
-
-                <p>Your destination for computer accessories.</p>
+                <p>
+                    Ho Chi Minh City, Vietnam
+                </p>
 
             </div>
 
@@ -480,14 +572,20 @@
 
         <div class="footer-bottom">
 
-            <div class="container footer-bottom-content">
+            <div class="gaming-container footer-bottom-inner">
 
                 <p>
-                    &copy; <span id="current-year"></span>
+                    &copy; <span id="current-year">2026</span>
                     TechGear. All rights reserved.
                 </p>
 
-                <p>Designed for your everyday setup.</p>
+                <div class="footer-payments">
+
+                    <span>COD</span>
+
+                    <span>Bank Transfer</span>
+
+                </div>
 
             </div>
 
@@ -496,5 +594,4 @@
     </footer>
 
 </body>
-
 </html>

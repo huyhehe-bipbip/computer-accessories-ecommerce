@@ -1,13 +1,13 @@
 
 :root {
-    --primary: #2563eb;
-    --primary-dark: #1d4ed8;
-    --dark: #0f172a;
-    --nav: #1e293b;
-    --background: #f3f6f9;
+    --primary: #df142d;
+    --primary-dark: #b90f24;
+    --dark: #171717;
+    --nav: #222222;
+    --background: #f5f5f7;
     --white: #ffffff;
-    --border: #dbe3ed;
-    --muted: #64748b;
+    --border: #e4e4e7;
+    --muted: #71717a;
     --danger: #dc2626;
     --success: #15803d;
 }
@@ -23,7 +23,7 @@
 }
 
 body {
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: Inter, "Segoe UI", sans-serif;
     background: var(--background);
     color: var(--dark);
     line-height: 1.6;
@@ -137,7 +137,7 @@ button:disabled {
 }
 
 .nav-inner a:hover {
-    color: #93c5fd;
+    color: #ff8795;
 }
 
 /* Main content */
@@ -220,7 +220,7 @@ button:disabled {
 }
 
 .cart-table th {
-    background: #f1f5f9;
+    background: #f7f7f8;
     text-align: left;
     padding: 12px 8px;
     white-space: nowrap;
@@ -242,7 +242,7 @@ button:disabled {
     width: 70px;
     height: 70px;
     flex-shrink: 0;
-    background: #edf2f7;
+    background: #f5f5f5;
     border-radius: 8px;
     display: flex;
     align-items: center;
@@ -288,12 +288,12 @@ button:disabled {
     width: 30px;
     height: 34px;
     border: none;
-    background: #f1f5f9;
+    background: #f7f7f8;
     color: var(--dark);
 }
 
 .quantity-control button:hover:not(:disabled) {
-    background: #dbeafe;
+    background: #ffe4e6;
 }
 
 .quantity-control span {
@@ -381,8 +381,8 @@ button:disabled {
 }
 
 .member-notice {
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
     color: var(--primary-dark);
     border-radius: 6px;
     padding: 14px;
@@ -572,3 +572,28 @@ button:disabled {
         font-size: 20px;
     }
 }
+
+/* FE05 - TechGear cart redesign */
+.header { background: #171717; color: white; }
+.top-bar { background: #090909; font-size: 12px; }
+.header-inner { padding: 16px 0; }
+.logo { font-weight: 850; letter-spacing: -1px; }
+.search-form input { background: white; color: #18181b; }
+.header-actions .active { color: white; }
+#cartCount { color: #ff8795; }
+.nav-inner { justify-content: center; padding: 12px 0; }
+.container { max-width: 1320px; }
+.cart-steps { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+.cart-steps > * { flex: 1 1 140px; padding: 12px 16px; background: white; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--muted); }
+.cart-steps strong { border-color: var(--primary); color: var(--primary); background: #fff1f2; }
+.cart-panel, .summary-panel { border-radius: 12px; box-shadow: 0 4px 18px #00000005; }
+.page-heading h1 { font-weight: 800; letter-spacing: -.6px; }
+.cart-table th { font-size: 12px; color: var(--muted); }
+.product-image { border: 1px solid var(--border); }
+.primary-button { padding: 14px 20px; }
+.summary-panel { position: sticky; top: 20px; }
+.summary-total { flex-wrap: wrap; }
+.summary-total strong { font-size: 25px; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+@media (max-width: 1100px) { .cart-layout { grid-template-columns: 1fr; } .summary-panel { position: static; } }
+@media (max-width: 700px) { .cart-table, .cart-table tbody, .cart-table tr, .cart-table td { display: block; width: 100%; } .cart-table thead { display: none; } .cart-table tr { border-bottom: 1px solid var(--border); padding: 12px 0; } .cart-table td { border: none; padding: 7px 0; } .cart-table td[data-label] { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .cart-table td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: 13px; } .cart-steps { gap: 6px; } .cart-steps > * { flex: 1 1 85px; padding: 8px; font-size: 11px; } .nav-inner { justify-content: flex-start; } }

@@ -365,58 +365,13 @@
        Temporary until FE05
        ========================================= */
 
-    function getCart() {
-
-        const storedCart = localStorage.getItem(
-            CART_STORAGE_KEY
-        );
-
-        if (!storedCart) {
-            return [];
-        }
-
-        const cart = JSON.parse(storedCart);
-
-        if (
-            !Array.isArray(cart) ||
-            !cart.every(item =>
-                item &&
-                Number.isSafeInteger(item.productId) &&
-                item.productId > 0 &&
-                Number.isSafeInteger(item.quantity) &&
-                item.quantity > 0
-            )
-        ) {
-            throw new Error("Invalid cart data.");
-        }
-
-        return cart;
-    }
-
-    function saveCart(cart) {
-        localStorage.setItem(
-            CART_STORAGE_KEY,
-            JSON.stringify(cart)
-        );
-    }
-
-    function updateCartCount() {
-
+    let cartCountVersion = 0;
+    async function updateCartCount() {
+        const version = ++cartCountVersion;
         try {
-
-            const total = getCart().reduce(
-                (sum, item) => sum + item.quantity,
-                0
-            );
-
-            $("cartCount").textContent = total;
-
-        } catch (error) {
-
-            console.error("Cart count error:", error);
-
-            $("cartCount").textContent = "?";
-        }
+            const cart = await window.TechGearAPI.getCart();
+            if (version === cartCountVersion) $("cartCount").textContent = cart.total_items;
+        } catch { if (version === cartCountVersion) $("cartCount").textContent = "?"; }
     }
 
     /* =========================================
@@ -758,10 +713,10 @@
             quantity >= currentProduct.stock;
 
         addToCartButton.disabled =
-            !valid || isAdmin();
+            !valid || isAdmin() || purchasePending;
 
         buyNowButton.disabled =
-            !valid || isAdmin();
+            !valid || isAdmin() || purchasePending;
 
         $("totalPrice").textContent = valid
             ? formatPrice(
@@ -849,186 +804,22 @@
        ADD TO CART
        ========================================= */
 
-    function addToCart(redirectToCart = false) {
-
-        if (!currentProduct) {
-            return false;
-        }
-
-        if (isAdmin()) {
-
-            showMessage(
-                "Please use a customer account to purchase products.",
-                "error"
-            );
-
-            return false;
-        }
-
-        if (!isAvailable(currentProduct)) {
-
-            showMessage(
-                "This product is currently unavailable.",
-                "error"
-            );
-
-            return false;
-        }
-
-        if (!updateQuantity()) {
-
-            showMessage(
-                "Please enter a valid product quantity.",
-                "error"
-            );
-
-            return false;
-        }
-
-        const quantity = Number(quantityInput.value);
-
+    let purchasePending = false;
+    async function addToCart(redirectToCart = false) {
+        if (purchasePending || !currentProduct || isAdmin() || !updateQuantity()) return;
+        purchasePending = true;
+        addToCartButton.disabled = buyNowButton.disabled = true;
         try {
-
-            const cart = getCart();
-
-            // Prevent mixing sample and API products.
-
-            if (
-                cart.some(item => item.source !== "api")
-            ) {
-
-                showMessage(
-                    "Please remove sample products from your cart first.",
-                    "error"
-                );
-
-                return false;
-            }
-
-            const existingQuantity = cart
-                .filter(item =>
-                    item.productId === currentProduct.id
-                )
-                .reduce(
-                    (total, item) =>
-                        total + item.quantity,
-                    0
-                );
-
-            const newQuantity =
-                existingQuantity + quantity;
-
-            if (newQuantity > currentProduct.stock) {
-
-                const remaining = Math.max(
-                    0,
-                    currentProduct.stock -
-                    existingQuantity
-                );
-
-                showMessage(
-                    `You already have ${existingQuantity} item(s) in your cart. You can add ${remaining} more.`,
-                    "error"
-                );
-
-                return false;
-            }
-
-            /*
-               Preserve the existing cart schema.
-
-               price = guest price
-               memberPrice = member price
-
-               displayPrice is additional information.
-               FE05 will replace local cart pricing
-               with backend-calculated pricing.
-            */
-
-            const cartItem = {
-
-                productId: currentProduct.id,
-
-                name: currentProduct.name,
-
-                category: currentProduct.category,
-
-                price: currentProduct.price,
-
-                memberPrice: currentProduct.memberPrice,
-
-                displayPrice:
-                    getCurrentPrice(currentProduct),
-
-                stock: currentProduct.stock,
-
-                icon: currentProduct.icon,
-
-                image: currentProduct.image,
-
-                source: "api",
-
-                quantity: newQuantity
-            };
-
-            const existingIndex = cart.findIndex(
-                item =>
-                    item.productId === currentProduct.id
-            );
-
-            if (existingIndex >= 0) {
-
-                cart[existingIndex] = {
-                    ...cart[existingIndex],
-                    ...cartItem
-                };
-
-                // Remove duplicate rows for this product.
-
-                for (
-                    let index = cart.length - 1;
-                    index > existingIndex;
-                    index--
-                ) {
-
-                    if (
-                        cart[index].productId ===
-                        currentProduct.id
-                    ) {
-                        cart.splice(index, 1);
-                    }
-                }
-
-            } else {
-
-                cart.push(cartItem);
-            }
-
-            saveCart(cart);
-
-            updateCartCount();
-
-            showMessage(
-                `${quantity} item(s) added to your cart successfully.`,
-                "success"
-            );
-
-            if (redirectToCart) {
-                window.location.href = "cart.html";
-            }
-
-            return true;
-
+            const quantity = Number(quantityInput.value);
+            await window.TechGearAPI.addCartItem(currentProduct.id, quantity);
+            await updateCartCount();
+            showMessage(`${quantity} item(s) added to your cart successfully.`, "success");
+            if (redirectToCart) window.location.href = "cart.html";
         } catch (error) {
-
-            console.error("Cart error:", error);
-
-            showMessage(
-                "Unable to save your cart. Please check your browser storage.",
-                "error"
-            );
-
-            return false;
+            showMessage(error.status === 401 ? "Please sign in again." : error.message, "error");
+        } finally {
+            purchasePending = false;
+            updateQuantity();
         }
     }
 
@@ -1560,5 +1351,225 @@
     }
 
     initialize();
+
+})();
+// ==========================================
+// STICKY PURCHASE BAR
+// ==========================================
+
+(() => {
+    "use strict";
+
+    function initializeStickyPurchase() {
+        const stickyBar = document.getElementById(
+            "stickyPurchaseBar"
+        );
+
+        const stickyName = document.getElementById(
+            "stickyProductName"
+        );
+
+        const stickyPrice = document.getElementById(
+            "stickyProductPrice"
+        );
+
+        const stickyBuyNow = document.getElementById(
+            "stickyBuyNow"
+        );
+
+        const stickyAddToCart = document.getElementById(
+            "stickyAddToCart"
+        );
+
+        const productName = document.getElementById(
+            "productName"
+        );
+
+        const currentPrice = document.getElementById(
+            "currentPrice"
+        );
+
+        const totalPrice = document.getElementById(
+            "totalPrice"
+        );
+
+        const productDetails = document.getElementById(
+            "productDetails"
+        );
+
+        const buyNow = document.getElementById(
+            "buyNow"
+        );
+
+        const addToCart = document.getElementById(
+            "addToCart"
+        );
+
+        if (
+            !stickyBar ||
+            !stickyName ||
+            !stickyPrice ||
+            !stickyBuyNow ||
+            !stickyAddToCart ||
+            !productName ||
+            !currentPrice ||
+            !productDetails ||
+            !buyNow ||
+            !addToCart
+        ) {
+            console.warn(
+                "Sticky purchase bar: Missing elements."
+            );
+
+            return;
+        }
+
+        const originalPadding =
+            document.body.style.paddingBottom;
+
+        // Synchronize product information.
+
+        function synchronizeProduct() {
+            stickyName.textContent =
+                productName.textContent.trim();
+
+            stickyPrice.textContent =
+                totalPrice?.textContent.trim() ||
+                currentPrice.textContent.trim();
+
+            stickyBuyNow.disabled = buyNow.disabled;
+
+            stickyAddToCart.disabled =
+                addToCart.disabled;
+        }
+
+        // Show the bar after scrolling past
+        // the original purchase buttons.
+
+        function updateVisibility() {
+            const buttonPosition =
+                buyNow.getBoundingClientRect();
+
+            const header = document.querySelector(
+                ".catalog-header-wrapper"
+            );
+
+            const headerBottom = header
+                ? Math.max(
+                    0,
+                    header.getBoundingClientRect().bottom
+                )
+                : 0;
+
+            const productLoaded =
+                !productDetails.hidden &&
+                productDetails.getClientRects().length > 0 &&
+                productName.textContent.trim() !== "";
+
+            const shouldShow =
+                productLoaded &&
+                buttonPosition.bottom <= headerBottom;
+
+            stickyBar.hidden = !shouldShow;
+
+            document.body.style.paddingBottom =
+                shouldShow
+                    ? `${stickyBar.offsetHeight + 35}px`
+                    : originalPadding;
+        }
+
+        function updateStickyBar() {
+            synchronizeProduct();
+            updateVisibility();
+        }
+
+        // Reuse the original Buy Now function.
+
+        stickyBuyNow.addEventListener("click", () => {
+            if (!buyNow.disabled) {
+                buyNow.click();
+            }
+        });
+
+        // Reuse the original Add to Cart function.
+
+        stickyAddToCart.addEventListener("click", () => {
+            if (!addToCart.disabled) {
+                addToCart.click();
+
+                const message = document.getElementById(
+                    "cartMessage"
+                );
+
+                if (message && !message.hidden) {
+                    message.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center"
+                    });
+                }
+            }
+        });
+
+        // Monitor dynamic product information.
+
+        const observer = new MutationObserver(
+            updateStickyBar
+        );
+
+        const observedElements = [
+            productName,
+            currentPrice,
+            totalPrice,
+            productDetails,
+            buyNow,
+            addToCart
+        ].filter(Boolean);
+
+        observedElements.forEach(element => {
+            observer.observe(element, {
+                attributes: true,
+                attributeFilter: [
+                    "hidden",
+                    "disabled",
+                    "class"
+                ],
+                childList: true,
+                characterData: true,
+                subtree: true
+            });
+        });
+
+        window.addEventListener(
+            "scroll",
+            updateVisibility,
+            { passive: true }
+        );
+
+        window.addEventListener(
+            "resize",
+            updateStickyBar
+        );
+
+        window.addEventListener(
+            "pageshow",
+            updateStickyBar
+        );
+
+        window.addEventListener(
+            "load",
+            updateStickyBar
+        );
+
+        updateStickyBar();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeStickyPurchase
+        );
+    } else {
+        initializeStickyPurchase();
+    }
 
 })();

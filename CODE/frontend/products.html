@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,12 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta name="description"
-          content="Discover computer accessories at TechGear.">
+          content="Explore premium gaming accessories at TechGear.">
 
     <title>Products | TechGear</title>
 
-    <link rel="icon" type="image/svg+xml"
-          href="images/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/products.css">
@@ -25,65 +25,54 @@
     <!-- TOP BAR -->
     <div class="catalog-topbar">
         <div class="catalog-container catalog-topbar-inner">
-            <span>TechGear - Elevate Your Setup</span>
+            <span>Premium Gaming. Better Performance.</span>
 
             <a href="account.html">
-                Explore Member Benefits &rarr;
+                Exclusive Member Prices &rarr;
             </a>
         </div>
     </div>
 
     <!-- HEADER -->
-    <header class="catalog-header">
-        <div class="catalog-container catalog-header-inner">
+    <div class="catalog-header-wrapper">
 
-            <a href="index.html" class="catalog-logo">
-                Tech<span>Gear.</span>
-            </a>
+        <header class="catalog-header">
+            <div class="catalog-container catalog-header-inner">
 
-            <form id="searchForm" class="catalog-search">
+                <a href="index.html" class="catalog-logo">
+                    <span class="catalog-logo-mark">T</span>
+                    <span class="catalog-logo-text">
+                        Tech<span>Gear</span>
+                    </span>
+                </a>
 
-                <svg class="catalog-search-icon"
-                     width="20" height="20"
-                     viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-width="1.8"
-                     aria-hidden="true">
-                    <circle cx="11" cy="11" r="7"></circle>
-                    <path d="m20 20-4-4"></path>
-                </svg>
+                <form id="searchForm" class="catalog-search">
 
-                <input type="search"
-                       id="searchInput"
-                       placeholder="Search for products..."
-                       aria-label="Search products">
-
-                <button type="submit">Search</button>
-            </form>
-
-            <div class="catalog-actions">
-
-                <a href="account.html"
-                   class="catalog-action">
-
-                    <svg width="24" height="24"
+                    <svg class="catalog-search-icon"
+                         width="20" height="20"
                          viewBox="0 0 24 24"
                          fill="none"
                          stroke="currentColor"
-                         stroke-width="1.7"
+                         stroke-width="1.8"
                          aria-hidden="true">
-                        <circle cx="12" cy="8" r="4"></circle>
-                        <path d="M4 21v-2a8 8 0 0 1 16 0v2"></path>
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <path d="m20 20-4-4"></path>
                     </svg>
 
-                    <span id="catalogAccountName">Account</span>
-                </a>
+                    <input type="search"
+                           id="searchInput"
+                           placeholder="Search gaming accessories..."
+                           aria-label="Search products">
 
-                <a href="cart.html"
-                   class="catalog-action catalog-cart">
+                    <button type="submit">Search</button>
 
-                    <span class="catalog-cart-icon">
+                </form>
+
+                <div class="catalog-actions">
+
+                    <a href="account.html"
+                       class="catalog-action"
+                       aria-label="My account">
 
                         <svg width="24" height="24"
                              viewBox="0 0 24 24"
@@ -91,74 +80,101 @@
                              stroke="currentColor"
                              stroke-width="1.7"
                              aria-hidden="true">
-                            <path d="M2 3h3l3 13h11l3-10H6"></path>
-                            <circle cx="9" cy="21" r="1"></circle>
-                            <circle cx="19" cy="21" r="1"></circle>
+                            <circle cx="12" cy="8" r="4"></circle>
+                            <path d="M4 21v-2a8 8 0 0 1 16 0v2"></path>
                         </svg>
 
-                        <span id="cartCount"
-                              class="catalog-cart-count">0</span>
+                        <span id="catalogAccountName">Account</span>
 
-                    </span>
+                    </a>
 
-                    <span>Cart</span>
+                    <a href="cart.html"
+                       class="catalog-action catalog-cart"
+                       aria-label="Shopping cart">
+
+                        <span class="catalog-cart-icon">
+
+                            <svg width="24" height="24"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.7"
+                                 aria-hidden="true">
+                                <path d="M2 3h3l3 13h11l3-10H6"></path>
+                                <circle cx="9" cy="21" r="1"></circle>
+                                <circle cx="19" cy="21" r="1"></circle>
+                            </svg>
+
+                            <span id="cartCount"
+                                  class="catalog-cart-count">0</span>
+
+                        </span>
+
+                        <span>Cart</span>
+
+                    </a>
+
+                    <button type="button"
+                            id="menuToggle"
+                            class="catalog-menu-toggle"
+                            aria-label="Toggle navigation"
+                            aria-controls="catalogNav"
+                            aria-expanded="false">
+
+                        <svg width="24" height="24"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             aria-hidden="true">
+                            <path d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+
+                    </button>
+
+                </div>
+
+            </div>
+        </header>
+
+        <!-- NAVIGATION -->
+        <nav id="catalogNav" class="catalog-nav">
+
+            <div class="catalog-container catalog-nav-inner">
+
+                <a href="index.html">Home</a>
+
+                <a href="products.html"
+                   class="active"
+                   aria-current="page">
+                    All Products
                 </a>
 
-                <button type="button"
-                        id="menuToggle"
-                        class="catalog-menu-toggle"
-                        aria-label="Toggle navigation"
-                        aria-controls="catalogNav"
-                        aria-expanded="false">
+                <a href="products.html?category=keyboard">
+                    Keyboards
+                </a>
 
-                    <svg width="24" height="24"
-                         viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="2"
-                         aria-hidden="true">
-                        <path d="M4 6h16M4 12h16M4 18h16"></path>
-                    </svg>
+                <a href="products.html?category=mouse">
+                    Gaming Mice
+                </a>
 
-                </button>
+                <a href="products.html?category=headset">
+                    Headsets
+                </a>
+
+                <a href="products.html?category=accessory">
+                    Accessories
+                </a>
+
+                <a href="account.html">
+                    Member Benefits
+                </a>
 
             </div>
 
-        </div>
-    </header>
+        </nav>
 
-    <!-- NAVIGATION -->
-    <nav id="catalogNav" class="catalog-nav">
-
-        <div class="catalog-container catalog-nav-inner">
-
-            <a href="index.html">Home</a>
-
-            <a href="products.html"
-               class="active"
-               aria-current="page">
-                All Products
-            </a>
-
-            <a href="products.html?category=keyboard">
-                Keyboards
-            </a>
-
-            <a href="products.html?category=mouse">
-                Mice
-            </a>
-
-            <a href="products.html?category=headset">
-                Headsets
-            </a>
-
-            <a href="products.html?category=accessory">
-                Accessories
-            </a>
-
-        </div>
-
-    </nav>
+    </div>
 
     <!-- MAIN CONTENT -->
     <main class="catalog-container catalog-page">
@@ -170,340 +186,547 @@
             <span>All Products</span>
         </div>
 
-        <!-- CATALOG BANNER -->
+        <!-- SHOP BANNER -->
         <section class="catalog-heading">
 
             <div class="catalog-heading-content">
 
                 <span class="catalog-eyebrow">
-                    EXPLORE THE COLLECTION
+                    THE TECHGEAR COLLECTION
                 </span>
 
-                <h1>Find your next <span>upgrade.</span></h1>
+                <h1>
+                    UPGRADE YOUR <span>SETUP.</span>
+                </h1>
 
                 <p>
-                    Discover computer accessories designed
-                    for work, gaming, and everyday performance.
+                    Discover premium gaming gear and exclusive
+                    member prices.
                 </p>
 
-            </div>
+                <a href="#catalogCollection"
+                   class="catalog-banner-button">
+                    Explore Products &rarr;
+                </a>
 
-            <div class="catalog-heading-tags">
-                <span>Work</span>
-                <span>Gaming</span>
-                <span>Everyday</span>
             </div>
 
         </section>
 
-        <!-- CATALOG LAYOUT -->
-        <div class="catalog-layout">
+        <!-- CATEGORY SHORTCUTS -->
+        <section class="catalog-category-section"
+                 aria-label="Shop by category">
 
-            <!-- FILTER SIDEBAR -->
-            <aside class="catalog-filters">
+            <div class="catalog-section-heading">
+                <div>
+                    <span>FIND YOUR GEAR</span>
+                    <h2>SHOP BY CATEGORY</h2>
+                </div>
 
-                <div class="filter-heading">
+                <a href="products.html">
+                    View All &rarr;
+                </a>
+            </div>
 
-                    <h2>
-                        <svg width="20" height="20"
+            <div class="catalog-category-grid"
+                 id="categoryShortcuts">
+
+                <a href="products.html"
+                   class="catalog-category-card">
+
+                    <div class="catalog-category-image">
+
+                        <svg width="40" height="40"
                              viewBox="0 0 24 24"
                              fill="none"
                              stroke="currentColor"
-                             stroke-width="1.8"
+                             stroke-width="1.5"
                              aria-hidden="true">
-                            <path d="M4 7h16M7 12h10M10 17h4"></path>
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
                         </svg>
 
-                        Filters
-                    </h2>
+                    </div>
 
-                    <button type="button" id="resetFilters">
-                        Reset
-                    </button>
+                    <span>All Products</span>
 
-                </div>
+                </a>
 
-                <!-- CATEGORY FILTER -->
-                <div class="filter-group"
-                     id="categoryFilters">
+                <a href="products.html?category=keyboard"
+                   class="catalog-category-card">
 
-                    <h3>Categories</h3>
+                    <div class="catalog-category-image">
 
-                    <label>
-                        <input type="radio"
-                               name="category"
-                               value="all"
-                               checked>
-                        All Products
-                    </label>
-
-                    <label>
-                        <input type="radio"
-                               name="category"
-                               value="Keyboards">
-                        Keyboards
-                    </label>
-
-                    <label>
-                        <input type="radio"
-                               name="category"
-                               value="Mice">
-                        Mice
-                    </label>
-
-                    <label>
-                        <input type="radio"
-                               name="category"
-                               value="Headsets">
-                        Headsets
-                    </label>
-
-                    <label>
-                        <input type="radio"
-                               name="category"
-                               value="Accessories">
-                        Accessories
-                    </label>
-
-                </div>
-
-                <!-- PRICE FILTER -->
-                <div class="filter-group">
-
-                    <h3>Price Range (VND)</h3>
-
-                    <div class="price-inputs">
-
-                        <div>
-                            <label for="minPrice">Minimum</label>
-
-                            <input type="number"
-                                   id="minPrice"
-                                   placeholder="0"
-                                   min="0">
-                        </div>
-
-                        <div>
-                            <label for="maxPrice">Maximum</label>
-
-                            <input type="number"
-                                   id="maxPrice"
-                                   placeholder="Any"
-                                   min="0">
-                        </div>
+                        <svg width="40" height="40"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.5"
+                             aria-hidden="true">
+                            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                            <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01"></path>
+                            <path d="M6 13h.01M10 13h.01M14 13h.01M18 13h.01"></path>
+                            <path d="M7 16h10"></path>
+                        </svg>
 
                     </div>
 
-                </div>
+                    <span>Keyboards</span>
 
-                <!-- AVAILABILITY FILTER -->
-                <div class="filter-group">
+                </a>
 
-                    <h3>Availability</h3>
+                <a href="products.html?category=mouse"
+                   class="catalog-category-card">
 
-                    <label>
-                        <input type="checkbox"
-                               id="inStockOnly">
-                        In stock only
-                    </label>
+                    <div class="catalog-category-image">
 
-                </div>
-
-                <p id="filterError"
-                   class="filter-error"
-                   role="alert"></p>
-
-                <button type="button"
-                        id="applyFilters"
-                        class="apply-filter-btn">
-                    Apply Filters
-                </button>
-
-                <!-- MEMBER PROMOTION -->
-                <div class="catalog-member-promo">
-
-                    <span>TECHGEAR MEMBERS</span>
-
-                    <h3>More gear.<br>Better prices.</h3>
-
-                    <p>
-                        Access exclusive member prices
-                        on computer accessories.
-                    </p>
-
-                    <a href="account.html">
-                        Explore Benefits &rarr;
-                    </a>
-
-                </div>
-
-            </aside>
-
-            <!-- PRODUCT RESULTS -->
-            <section class="catalog-results"
-                     aria-label="Product results">
-
-                <div class="catalog-toolbar">
-
-                    <div class="catalog-result-info">
-
-                        <h2>All Products</h2>
-
-                        <p id="productCount"
-                           aria-live="polite">
-                            Loading products...
-                        </p>
+                        <svg width="40" height="40"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.5"
+                             aria-hidden="true">
+                            <rect x="6" y="2" width="12" height="20" rx="6"></rect>
+                            <path d="M12 2v7M6 9h12"></path>
+                        </svg>
 
                     </div>
 
-                    <div class="sort-control">
+                    <span>Gaming Mice</span>
 
-                        <label for="sortProducts">
-                            Sort by:
+                </a>
+
+                <a href="products.html?category=headset"
+                   class="catalog-category-card">
+
+                    <div class="catalog-category-image">
+
+                        <svg width="40" height="40"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.5"
+                             aria-hidden="true">
+                            <path d="M3 14v-3a9 9 0 0 1 18 0v3"></path>
+                            <rect x="3" y="12" width="5" height="9" rx="2"></rect>
+                            <rect x="16" y="12" width="5" height="9" rx="2"></rect>
+                        </svg>
+
+                    </div>
+
+                    <span>Headsets</span>
+
+                </a>
+
+                <a href="products.html?category=accessory"
+                   class="catalog-category-card">
+
+                    <div class="catalog-category-image">
+
+                        <svg width="40" height="40"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.5"
+                             aria-hidden="true">
+                            <rect x="3" y="6" width="18" height="12" rx="4"></rect>
+                            <path d="M7 10v4M5 12h4M15 11h.01M18 13h.01"></path>
+                        </svg>
+
+                    </div>
+
+                    <span>Accessories</span>
+
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- PRODUCT COLLECTION -->
+        <section id="catalogCollection"
+                 class="catalog-collection">
+
+            <div class="catalog-section-heading">
+
+                <div>
+                    <span>EXPLORE THE COLLECTION</span>
+                    <h2>ALL GAMING PRODUCTS</h2>
+                </div>
+
+            </div>
+
+            <div class="catalog-layout">
+
+                <!-- FILTERS -->
+                <aside class="catalog-filters">
+
+                    <div class="filter-heading">
+
+                        <h2>
+                            <svg width="20" height="20"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8"
+                                 aria-hidden="true">
+                                <path d="M4 7h16M7 12h10M10 17h4"></path>
+                            </svg>
+
+                            Filters
+                        </h2>
+
+                        <button type="button" id="resetFilters">
+                            Reset All
+                        </button>
+
+                    </div>
+
+                    <!-- CATEGORY FILTER -->
+                    <div class="filter-group"
+                         id="categoryFilters">
+
+                        <h3>Categories</h3>
+
+                        <label>
+                            <input type="radio"
+                                   name="category"
+                                   value="all"
+                                   checked>
+                            All Products
                         </label>
 
-                        <select id="sortProducts">
+                        <label>
+                            <input type="radio"
+                                   name="category"
+                                   value="Keyboards">
+                            Keyboards
+                        </label>
 
-                            <option value="default">
-                                Default
-                            </option>
+                        <label>
+                            <input type="radio"
+                                   name="category"
+                                   value="Mice">
+                            Gaming Mice
+                        </label>
 
-                            <option value="price-asc">
-                                Price: Low to High
-                            </option>
+                        <label>
+                            <input type="radio"
+                                   name="category"
+                                   value="Headsets">
+                            Headsets
+                        </label>
 
-                            <option value="price-desc">
-                                Price: High to Low
-                            </option>
-
-                            <option value="name-asc">
-                                Name: A - Z
-                            </option>
-
-                            <option value="name-desc">
-                                Name: Z - A
-                            </option>
-
-                        </select>
+                        <label>
+                            <input type="radio"
+                                   name="category"
+                                   value="Accessories">
+                            Accessories
+                        </label>
 
                     </div>
 
-                </div>
+                    <!-- PRICE FILTER -->
+                    <div class="filter-group">
 
-                <!-- ACTIVE FILTERS -->
-                <div id="activeFilters"
-                     class="catalog-active-filters"
-                     hidden>
-                </div>
+                        <h3>Price Range (VND)</h3>
 
-                <!-- DATA STATUS -->
-                <p id="dataStatus"
-                   class="catalog-status"
-                   role="status"
-                   aria-live="polite">
+                        <div class="price-inputs">
+
+                            <div>
+                                <label for="minPrice">Minimum</label>
+
+                                <input type="number"
+                                       id="minPrice"
+                                       placeholder="0"
+                                       min="0">
+                            </div>
+
+                            <div>
+                                <label for="maxPrice">Maximum</label>
+
+                                <input type="number"
+                                       id="maxPrice"
+                                       placeholder="Any"
+                                       min="0">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- AVAILABILITY -->
+                    <div class="filter-group">
+
+                        <h3>Availability</h3>
+
+                        <label>
+                            <input type="checkbox"
+                                   id="inStockOnly">
+                            In stock only
+                        </label>
+
+                    </div>
+
+                    <p id="filterError"
+                       class="filter-error"
+                       role="alert"></p>
+
+                    <button type="button"
+                            id="applyFilters"
+                            class="apply-filter-btn">
+                        Apply Filters
+                    </button>
+
+                </aside>
+
+                <!-- RESULTS -->
+                <section class="catalog-results"
+                         aria-label="Product results">
+
+                    <div class="catalog-toolbar">
+
+                        <div class="catalog-result-info">
+
+                            <h2>All Products</h2>
+
+                            <p id="productCount"
+                               aria-live="polite">
+                                Loading products...
+                            </p>
+
+                        </div>
+
+                        <div class="sort-control">
+
+                            <label for="sortProducts">
+                                Sort by:
+                            </label>
+
+                            <select id="sortProducts">
+
+                                <option value="default">
+                                    Default
+                                </option>
+
+                                <option value="price-asc">
+                                    Price: Low to High
+                                </option>
+
+                                <option value="price-desc">
+                                    Price: High to Low
+                                </option>
+
+                                <option value="name-asc">
+                                    Name: A - Z
+                                </option>
+
+                                <option value="name-desc">
+                                    Name: Z - A
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ACTIVE FILTERS -->
+                    <div id="activeFilters"
+                         class="catalog-active-filters"
+                         hidden>
+                    </div>
+
+                    <!-- DATA STATUS -->
+                    <p id="dataStatus"
+                       class="catalog-status"
+                       role="status"
+                       aria-live="polite">
+                    </p>
+
+                    <!-- LOADING -->
+                    <div id="loadingState"
+                         class="catalog-loading"
+                         hidden>
+
+                        <div class="catalog-spinner"></div>
+
+                        <p>Loading products...</p>
+
+                    </div>
+
+                    <!-- DYNAMIC PRODUCTS -->
+                    <div id="productGrid"
+                         class="catalog-grid">
+                    </div>
+
+                    <!-- PAGINATION -->
+                    <nav id="productPagination"
+                         class="catalog-pagination"
+                         aria-label="Product pages"
+                         hidden>
+                    </nav>
+
+                    <!-- EMPTY STATE -->
+                    <div id="emptyState"
+                         class="catalog-empty"
+                         hidden>
+
+                        <svg width="56" height="56"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.4"
+                             aria-hidden="true">
+                            <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                            <path d="m16 16 5 5"></path>
+                            <path d="M8 10.5h5"></path>
+                        </svg>
+
+                        <h3>No products found</h3>
+
+                        <p>
+                            Try changing your search
+                            or adjusting your filters.
+                        </p>
+
+                        <button type="button"
+                                id="clearEmptyFilters">
+                            Clear Filters
+                        </button>
+
+                    </div>
+
+                    <!-- ERROR STATE -->
+                    <div id="errorState"
+                         class="catalog-error-state"
+                         hidden>
+
+                        <svg width="48" height="48"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.5"
+                             aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <path d="M12 7v6M12 16v1"></path>
+                        </svg>
+
+                        <h3>Unable to load products</h3>
+
+                        <p>
+                            Products are temporarily unavailable.
+                            Please try again.
+                        </p>
+
+                        <button type="button"
+                                id="retryProducts">
+                            Try Again
+                        </button>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </section>
+
+        <!-- MEMBER BANNER -->
+        <section class="catalog-member-promo">
+
+            <div class="catalog-member-content">
+
+                <span>JOIN THE TECHGEAR COMMUNITY</span>
+
+                <h2>MORE GEAR. BETTER PRICES.</h2>
+
+                <p>
+                    Create your TechGear account and unlock
+                    exclusive member prices on gaming accessories.
                 </p>
 
-                <!-- LOADING STATE -->
-                <div id="loadingState"
-                     class="catalog-loading"
-                     hidden>
+                <a href="account.html">
+                    Become a Member &rarr;
+                </a>
 
-                    <div class="catalog-spinner"></div>
+            </div>
 
-                    <p>Loading products...</p>
-
-                </div>
-
-                <!-- PRODUCT GRID -->
-                <div id="productGrid"
-                     class="catalog-grid">
-                </div>
-
-                <!-- EMPTY STATE -->
-                <div id="emptyState"
-                     class="catalog-empty"
-                     hidden>
-
-                    <svg width="56" height="56"
-                         viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.4"
-                         aria-hidden="true">
-                        <circle cx="10.5" cy="10.5" r="6.5"></circle>
-                        <path d="m16 16 5 5"></path>
-                        <path d="M8 10.5h5"></path>
-                    </svg>
-
-                    <h3>No products found</h3>
-
-                    <p>
-                        Try changing your search
-                        or adjusting your filters.
-                    </p>
-
-                    <button type="button"
-                            id="clearEmptyFilters">
-                        Clear Filters
-                    </button>
-
-                </div>
-
-                <!-- ERROR STATE -->
-                <div id="errorState"
-                     class="catalog-error-state"
-                     hidden>
-
-                    <svg width="48" height="48"
-                         viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.5"
-                         aria-hidden="true">
-                        <circle cx="12" cy="12" r="9"></circle>
-                        <path d="M12 7v6M12 16v1"></path>
-                    </svg>
-
-                    <h3>Unable to load products</h3>
-
-                    <p>
-                        Products are temporarily unavailable.
-                        Please try again.
-                    </p>
-
-                    <button type="button"
-                            id="retryProducts">
-                        Try Again
-                    </button>
-
-                </div>
-
-            </section>
-
-        </div>
+        </section>
 
         <!-- STORE BENEFITS -->
         <section class="catalog-benefits"
                  aria-label="Shopping benefits">
 
             <div>
+
+                <svg width="32" height="32"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.5"
+                     aria-hidden="true">
+                    <path d="M3 3h2l3 13h11l3-10H6"></path>
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="19" cy="21" r="1"></circle>
+                </svg>
+
                 <h3>Convenient Shopping</h3>
                 <p>Browse and order products online.</p>
+
             </div>
 
             <div>
-                <h3>Computer Accessories</h3>
-                <p>Discover products for your setup.</p>
+
+                <svg width="32" height="32"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.5"
+                     aria-hidden="true">
+                    <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                    <path d="M12 17v4M8 21h8"></path>
+                </svg>
+
+                <h3>Gaming Accessories</h3>
+                <p>Find the right gear for your setup.</p>
+
             </div>
 
             <div>
+
+                <svg width="32" height="32"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.5"
+                     aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M4 21v-2a8 8 0 0 1 16 0v2"></path>
+                </svg>
+
                 <h3>Member Benefits</h3>
                 <p>Access exclusive member prices.</p>
+
             </div>
 
             <div>
+
+                <svg width="32" height="32"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.5"
+                     aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                    <path d="M3 10h18M7 15h4"></path>
+                </svg>
+
                 <h3>Guest Checkout</h3>
                 <p>Shop without creating an account.</p>
+
             </div>
 
         </section>
@@ -519,13 +742,21 @@
 
                 <a href="index.html"
                    class="catalog-footer-logo">
-                    Tech<span>Gear.</span>
+
+                    <span class="catalog-logo-mark">T</span>
+
+                    <span class="catalog-logo-text">
+                        Tech<span>Gear</span>
+                    </span>
+
                 </a>
 
                 <p>
-                    Computer accessories designed for
+                    Premium gaming accessories designed for
                     work, gaming, and everyday performance.
                 </p>
+
+                <p>GEAR UP. GAME ON.</p>
 
             </div>
 
@@ -533,16 +764,14 @@
 
                 <h3>Shop</h3>
 
-                <a href="products.html">
-                    All Products
-                </a>
+                <a href="products.html">All Products</a>
 
                 <a href="products.html?category=keyboard">
                     Keyboards
                 </a>
 
                 <a href="products.html?category=mouse">
-                    Mice
+                    Gaming Mice
                 </a>
 
                 <a href="products.html?category=headset">
@@ -560,11 +789,8 @@
                 <h3>My Account</h3>
 
                 <a href="account.html">Sign In</a>
-
                 <a href="account.html">Create Account</a>
-
                 <a href="cart.html">Shopping Cart</a>
-
                 <a href="account.html">Member Benefits</a>
 
             </div>
@@ -574,12 +800,11 @@
                 <h3>About TechGear</h3>
 
                 <p>
-                    Your destination for computer accessories.
+                    Your destination for premium
+                    computer accessories.
                 </p>
 
-                <p>
-                    Ho Chi Minh City, Vietnam
-                </p>
+                <p>Ho Chi Minh City, Vietnam</p>
 
             </div>
 
@@ -594,13 +819,31 @@
                     TechGear. All rights reserved.
                 </p>
 
-                <p>Designed for your everyday setup.</p>
+                <p>Premium Gaming. Better Performance.</p>
 
             </div>
 
         </div>
 
     </footer>
+
+    <!-- BACK TO TOP -->
+    <button type="button"
+            id="backToTop"
+            class="catalog-back-to-top"
+            aria-label="Back to top"
+            hidden>
+
+        <svg width="22" height="22"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             aria-hidden="true">
+            <path d="m6 15 6-6 6 6"></path>
+        </svg>
+
+    </button>
 
 </body>
 </html>

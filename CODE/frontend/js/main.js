@@ -1,429 +1,1263 @@
-"use strict";
+﻿"use strict";
 
-// ==================== FORMAT PRICE ====================
+(() => {
 
-function formatPrice(price) {
-    return new Intl.NumberFormat("vi-VN", {
-        style: "currency",
-        currency: "VND"
-    }).format(Number(price) || 0);
-}
+    /* =========================================
+       1. CONFIGURATION & STATE
+    ========================================= */
 
-// ==================== CATEGORY HELPERS ====================
+    const CART_STORAGE_KEY = "techgear_cart";
+    const MAX_FEATURED_PRODUCTS = 8;
 
-function getCategoryType(category) {
-    const name = String(category || "")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/đ/g, "d");
+    let products = [];
+    let categories = [];
 
-    if (name.includes("ban phim") || name.includes("keyboard")) {
-        return "keyboard";
+    let selectedCategory = "all";
+    let isLoading = false;
+    let loadFailed = false;
+    let requestVersion = 0;
+
+    const elements = {};
+
+    /* =========================================
+       2. DOM ELEMENTS
+    ========================================= */
+
+    function initializeElements() {
+
+        elements.productGrid =
+            document.getElementById("featuredProducts");
+
+        elements.loadingState =
+            document.getElementById("loadingState");
+
+        elements.emptyState =
+            document.getElementById("emptyState");
+
+        elements.errorState =
+            document.getElementById("errorState");
+
+        elements.retryProducts =
+            document.getElementById("retryProducts");
+
+        elements.featuredTabs =
+            document.getElementById("featuredTabs");
+
+        elements.searchForm =
+            document.getElementById("searchForm");
+
+        elements.searchInput =
+            document.getElementById("searchInput");
+
+        elements.menuToggle =
+            document.getElementById("menuToggle");
+
+        elements.gamingNav =
+            document.getElementById("gamingNav");
+
+        elements.cartCount =
+            document.getElementById("cartCount");
+
+        elements.accountLink =
+            document.getElementById("account-link");
+
+        elements.memberAction =
+            document.getElementById("memberAction");
+
+        elements.currentYear =
+            document.getElementById("current-year");
     }
 
-    if (name.includes("chuot") || name.includes("mouse")) {
-        return "mouse";
+    /* =========================================
+       3. HELPER FUNCTIONS
+    ========================================= */
+
+    function createElement(tag, className, text) {
+
+        const element = document.createElement(tag);
+
+        if (className) {
+            element.className = className;
+        }
+
+        if (text !== undefined && text !== null) {
+            element.textContent = text;
+        }
+
+        return element;
     }
 
-    if (
-        name.includes("tai nghe") ||
-        name.includes("headset") ||
-        name.includes("headphone")
-    ) {
-        return "headset";
+    function createIcon(name) {
+
+        const icon = document.createElement("i");
+
+        icon.setAttribute("data-lucide", name);
+        icon.setAttribute("aria-hidden", "true");
+
+        return icon;
     }
 
-    return "accessory";
-}
+    function refreshIcons() {
 
-function getCategoryLabel(category) {
-    const labels = {
-        keyboard: "Keyboards",
-        mouse: "Mice",
-        headset: "Headsets",
-        accessory: "Accessories"
-    };
+        if (window.lucide &&
+            typeof window.lucide.createIcons === "function") {
 
-    const type = getCategoryType(category);
-
-    return type === "accessory"
-        ? category || labels.accessory
-        : labels[type];
-}
-
-// ==================== PRODUCT FALLBACK ICON ====================
-
-function getProductIcon(category) {
-    const icons = {
-        keyboard: `
-            <rect x="2" y="5" width="20" height="14" rx="2"/>
-            <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01"/>
-            <path d="M6 13h.01M10 13h.01M14 13h.01M18 13h.01"/>
-            <path d="M8 16h8"/>
-        `,
-
-        mouse: `
-            <rect x="6" y="2" width="12" height="20" rx="6"/>
-            <path d="M12 6v4"/>
-        `,
-
-        headset: `
-            <path d="M3 14v-3a9 9 0 0 1 18 0v3"/>
-            <rect x="3" y="12" width="5" height="9" rx="2"/>
-            <rect x="16" y="12" width="5" height="9" rx="2"/>
-        `,
-
-        accessory: `
-            <path d="M9 3v5M15 3v5"/>
-            <path d="M7 8h10v4a5 5 0 0 1-10 0z"/>
-            <path d="M12 17v4"/>
-        `
-    };
-
-    return `
-        <svg width="72" height="72"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.3"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true">
-            ${icons[getCategoryType(category)]}
-        </svg>
-    `;
-}
-
-// ==================== PRODUCT CARD ====================
-
-function createProductCard(product, categoryName) {
-    const card = document.createElement("article");
-
-    card.className = "product-card home-product-card";
-
-    const inStock = Number(product.stock) > 0;
-
-    const detailsUrl =
-        `product-details.html?id=${encodeURIComponent(product.id)}&source=api`;
-
-    // Product image
-
-    const imageBox = document.createElement("a");
-
-    imageBox.className = "product-image";
-    imageBox.href = detailsUrl;
-    imageBox.setAttribute("aria-label", product.name);
-
-    function showIcon() {
-        imageBox.classList.add("product-placeholder");
-
-        imageBox.innerHTML = getProductIcon(categoryName);
+            window.lucide.createIcons();
+        }
     }
 
-    if (product.image && /^https?:\/\//i.test(product.image)) {
-        const image = document.createElement("img");
+    function formatPrice(value) {
 
-        image.alt = product.name;
-        image.loading = "lazy";
+        const price = Number(value);
 
-        image.addEventListener("error", showIcon, {
-            once: true
-        });
+        if (!Number.isFinite(price)) {
+            return "Contact us";
+        }
 
-        imageBox.appendChild(image);
-
-        image.src = product.image;
-    } else {
-        showIcon();
+        return new Intl.NumberFormat("vi-VN", {
+            style: "currency",
+            currency: "VND",
+            maximumFractionDigits: 0
+        }).format(price);
     }
 
-    // Stock status
+    function normalizeText(value) {
 
-    const stockBadge = document.createElement("span");
-
-    stockBadge.className = inStock
-        ? "stock-badge in-stock"
-        : "stock-badge out-of-stock";
-
-    stockBadge.textContent = inStock
-        ? "In Stock"
-        : "Out of Stock";
-
-    // Product information
-
-    const info = document.createElement("div");
-
-    info.className = "product-info";
-
-    const category = document.createElement("p");
-
-    category.className = "product-category";
-    category.textContent = getCategoryLabel(categoryName);
-
-    const name = document.createElement("h3");
-
-    name.className = "product-name";
-    name.textContent = product.name;
-
-    const priceLabel = document.createElement("span");
-
-    priceLabel.className = "product-price-label";
-    priceLabel.textContent = "Price";
-
-    const price = document.createElement("p");
-
-    price.className = "product-price";
-    price.textContent = formatPrice(product.displayPrice);
-
-    const button = document.createElement("a");
-
-    button.className = "product-button";
-    button.textContent = "View Details";
-    button.href = detailsUrl;
-
-    info.append(
-        category,
-        name,
-        priceLabel,
-        price,
-        button
-    );
-
-    card.append(imageBox, stockBadge, info);
-
-    return card;
-}
-
-// ==================== PRODUCT STATUS ====================
-
-function setProductStatus(message, type = "loading") {
-    const status = document.getElementById("product-status");
-
-    if (!status) return;
-
-    status.className = `home-product-status status-${type}`;
-
-    status.textContent = message;
-
-    status.hidden = !message;
-}
-
-// ==================== LOADING SKELETON ====================
-
-function showProductSkeleton(container) {
-    container.replaceChildren();
-
-    for (let i = 0; i < 4; i++) {
-        const skeleton = document.createElement("div");
-
-        skeleton.className = "product-skeleton";
-
-        skeleton.setAttribute("aria-hidden", "true");
-
-        skeleton.innerHTML = `
-            <div class="skeleton-image"></div>
-
-            <div class="skeleton-content">
-                <div class="skeleton-line short"></div>
-                <div class="skeleton-line"></div>
-                <div class="skeleton-line medium"></div>
-                <div class="skeleton-button"></div>
-            </div>
-        `;
-
-        container.appendChild(skeleton);
+        return String(value || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d")
+            .replace(/Đ/g, "D")
+            .toLowerCase()
+            .trim();
     }
-}
 
-// ==================== LOAD PRODUCTS ====================
+    /* =========================================
+       4. AUTHENTICATION
+    ========================================= */
 
-async function loadFeaturedProducts() {
-    const container = document.getElementById("featured-products");
+    function getCurrentUser() {
 
-    const status = document.getElementById("product-status");
+        if (!window.Auth) {
+            return null;
+        }
 
-    if (!container || !status) return;
+        return window.Auth.getUser();
+    }
 
-    container.setAttribute("aria-busy", "true");
+    function isLoggedIn() {
 
-    setProductStatus("Loading products...", "loading");
+        return Boolean(
+            window.Auth &&
+            window.Auth.isLoggedIn()
+        );
+    }
 
-    showProductSkeleton(container);
+    function isMember() {
 
-    try {
-        const [products, categories] = await Promise.all([
-            TechGearAPI.getProducts(),
-            TechGearAPI.getCategories()
-        ]);
+        const user = getCurrentUser();
 
-        const categoryMap = new Map(
-    categories.map(category => [
-        String(category.category_id ?? category.id),
-        category.category_name ?? category.name
-    ])
-);
+        return isLoggedIn() &&
+            normalizeText(user?.role) === "member";
+    }
 
-        container.replaceChildren();
+    function isAdmin() {
 
-        if (products.length === 0) {
-            setProductStatus(
-                "No products available at the moment.",
-                "empty"
+        const user = getCurrentUser();
+
+        return isLoggedIn() &&
+            normalizeText(user?.role) === "admin";
+    }
+
+    function updateAccountDisplay() {
+
+        const user = getCurrentUser();
+
+        if (elements.accountLink) {
+
+            const name = user?.full_name ||
+                user?.fullName ||
+                "My Account";
+
+            elements.accountLink.replaceChildren(
+                createIcon("user-round")
             );
 
+            elements.accountLink.href = "account.html";
+
+            elements.accountLink.title =
+                isLoggedIn() ? name : "Login / Register";
+
+            elements.accountLink.setAttribute(
+                "aria-label",
+                isLoggedIn() ? name : "Login / Register"
+            );
+        }
+
+        if (elements.memberAction) {
+
+            let label = "Become a Member";
+
+            if (isMember()) {
+                label = "My Account";
+            } else if (isAdmin()) {
+                label = "Admin Dashboard";
+            }
+
+            elements.memberAction.href =
+                isAdmin() ? "admin.html" : "account.html";
+
+            elements.memberAction.replaceChildren(
+                document.createTextNode(label),
+                createIcon("arrow-right")
+            );
+        }
+
+        refreshIcons();
+    }
+
+    /* =========================================
+       5. CATEGORY MAPPING
+    ========================================= */
+
+    function getCategoryKey(categoryName) {
+
+        const name = normalizeText(categoryName);
+
+        if (
+            name.includes("keyboard") ||
+            name.includes("ban phim")
+        ) {
+            return "keyboard";
+        }
+
+        if (
+            name.includes("mouse") ||
+            name.includes("chuot") ||
+            name.includes("mice")
+        ) {
+            return "mouse";
+        }
+
+        if (
+            name.includes("headset") ||
+            name.includes("headphone") ||
+            name.includes("tai nghe")
+        ) {
+            return "headset";
+        }
+
+        return "accessory";
+    }
+
+    function getCategoryLabel(key) {
+
+        const labels = {
+            keyboard: "Keyboards",
+            mouse: "Gaming Mice",
+            headset: "Headsets",
+            accessory: "Accessories"
+        };
+
+        return labels[key] || "Accessories";
+    }
+
+    function findCategory(categoryId) {
+
+        return categories.find(category =>
+
+            Number(
+                category.category_id ??
+                category.id
+            ) === Number(categoryId)
+
+        );
+    }
+
+    function mapProduct(product) {
+
+        const category = findCategory(
+            product.categoryId
+        );
+
+        const categoryName =
+            category?.category_name ||
+            category?.name ||
+            "";
+
+        const categoryKey =
+            getCategoryKey(categoryName);
+
+        const guestPrice =
+            Number(product.guestPrice);
+
+        const memberPrice =
+            Number(product.memberPrice);
+
+        const displayPrice =
+            Number(product.displayPrice ?? guestPrice);
+
+        const stock =
+            Math.max(
+                0,
+                Math.floor(Number(product.stock) || 0)
+            );
+
+        return {
+
+            id: Number(product.id),
+
+            name: product.name || "Unnamed Product",
+
+            description: product.description || "",
+
+            category: categoryKey,
+
+            categoryLabel:
+                getCategoryLabel(categoryKey),
+
+            guestPrice,
+
+            memberPrice,
+
+            displayPrice,
+
+            stock,
+
+            image: product.image || "",
+
+            isActive: product.isActive !== false,
+
+            isAvailable:
+                product.isActive !== false &&
+                stock > 0 &&
+                product.isAvailable !== false
+        };
+    }
+
+    /* =========================================
+       6. SHOPPING CART COUNTER
+    ========================================= */
+
+    function getCart() {
+
+        try {
+
+            const rawCart = localStorage.getItem(
+                CART_STORAGE_KEY
+            );
+
+            if (!rawCart) {
+                return [];
+            }
+
+            const cart = JSON.parse(rawCart);
+
+            return Array.isArray(cart) ? cart : [];
+
+        } catch (error) {
+
+            console.error(
+                "Unable to read shopping cart:",
+                error
+            );
+
+            return [];
+        }
+    }
+
+    async function updateCartCount() {
+        const element = document.getElementById("cartCount");
+
+        if (!element) return;
+
+        try {
+            const cart = await window.TechGearAPI.getCart();
+            const count = Number(cart.total_items);
+
+            if (!Number.isSafeInteger(count) || count < 0) {
+                throw new Error("Invalid cart count");
+            }
+
+            element.textContent = count > 99
+                ? "99+"
+                : String(count);
+
+            element.closest("a")?.setAttribute(
+                "aria-label",
+                `Shopping cart, ${count} items`
+            );
+
+        } catch (error) {
+            element.textContent = "?";
+            console.error("Unable to load cart count:", error);
+        }
+    }
+
+    /* =========================================
+       7. PRODUCT IMAGE
+    ========================================= */
+
+    function createImageFallback(product) {
+
+        const fallback = createElement(
+            "div",
+            "product-image-fallback"
+        );
+
+        const categoryClass = {
+            keyboard: "category-keyboard",
+            mouse: "category-mouse",
+            headset: "category-headset",
+            accessory: "category-accessories"
+        };
+
+        const picture = createElement(
+            "div",
+            `category-picture ${
+                categoryClass[product.category]
+                || "category-accessories"
+            }`
+        );
+
+        picture.setAttribute("aria-hidden", "true");
+
+        const message = createElement(
+            "span",
+            "",
+            "Product image unavailable"
+        );
+
+        fallback.append(picture, message);
+
+        return fallback;
+    }
+
+    function getSafeImageUrl(imagePath) {
+
+        if (!imagePath) {
+            return "";
+        }
+
+        try {
+
+            const normalizedUrl =
+                window.TechGearAPI.normalizeImageUrl(
+                    imagePath
+                );
+
+            const url = new URL(
+                normalizedUrl,
+                window.location.href
+            );
+
+            if (
+                url.protocol !== "http:" &&
+                url.protocol !== "https:"
+            ) {
+                return "";
+            }
+
+            return url.href;
+
+        } catch {
+
+            return "";
+        }
+    }
+
+    function createProductImage(product) {
+
+        const container = createElement(
+            "a",
+            "gaming-product-image"
+        );
+
+        container.href =
+            `product-details.html?id=${product.id}&source=api`;
+
+        container.setAttribute(
+            "aria-label",
+            `View ${product.name}`
+        );
+
+        const imageUrl =
+            getSafeImageUrl(product.image);
+
+        if (imageUrl) {
+
+            const image =
+                document.createElement("img");
+
+            image.alt = product.name;
+            image.loading = "lazy";
+            image.decoding = "async";
+
+            image.addEventListener(
+                "error",
+                () => {
+
+                    image.replaceWith(
+                        createImageFallback(product)
+                    );
+                },
+                { once: true }
+            );
+
+            image.src = imageUrl;
+
+            container.appendChild(image);
+
+        } else {
+
+            container.appendChild(
+                createImageFallback(product)
+            );
+        }
+
+        return container;
+    }
+
+    /* =========================================
+       8. PRODUCT PRICE & BADGES
+    ========================================= */
+
+    function getSavings(product) {
+
+        if (
+            !Number.isFinite(product.guestPrice) ||
+            !Number.isFinite(product.memberPrice)
+        ) {
+            return 0;
+        }
+
+        return Math.max(
+            0,
+            product.guestPrice - product.memberPrice
+        );
+    }
+
+    function getDiscountPercentage(product) {
+
+        const savings = getSavings(product);
+
+        if (
+            product.guestPrice <= 0 ||
+            savings <= 0
+        ) {
+            return 0;
+        }
+
+        return Math.round(
+            savings / product.guestPrice * 100
+        );
+    }
+
+    function createProductBadge(product) {
+
+        if (!product.isAvailable) {
+
+            return createElement(
+                "span",
+                "gaming-product-badge sold-out",
+                "OUT OF STOCK"
+            );
+        }
+
+        const discount =
+            getDiscountPercentage(product);
+
+        if (discount > 0) {
+
+            return createElement(
+                "span",
+                "gaming-product-badge",
+                `MEMBER -${discount}%`
+            );
+        }
+
+        return null;
+    }
+
+    function createPriceSection(product) {
+
+        const wrapper = createElement(
+            "div",
+            "gaming-product-prices"
+        );
+
+        const currentPrice = createElement(
+            "span",
+            "gaming-current-price",
+            formatPrice(product.displayPrice)
+        );
+
+        wrapper.appendChild(currentPrice);
+
+        const memberDiscountApplied =
+            isMember() &&
+            product.displayPrice === product.memberPrice &&
+            getSavings(product) > 0;
+
+        if (memberDiscountApplied) {
+
+            const oldPrice = createElement(
+                "span",
+                "gaming-old-price",
+                formatPrice(product.guestPrice)
+            );
+
+            wrapper.appendChild(oldPrice);
+        }
+
+        return wrapper;
+    }
+
+    function createMemberPriceNote(product) {
+
+        if (getSavings(product) <= 0) {
+            return null;
+        }
+
+        const memberDiscountApplied =
+            isMember() &&
+            product.displayPrice === product.memberPrice;
+
+        if (memberDiscountApplied) {
+
+            return createElement(
+                "p",
+                "gaming-member-price",
+                `Member savings: ${
+                    formatPrice(getSavings(product))
+                }`
+            );
+        }
+
+        return createElement(
+            "p",
+            "gaming-member-price",
+            `Member price: ${
+                formatPrice(product.memberPrice)
+            }`
+        );
+    }
+
+    /* =========================================
+       9. STOCK STATUS
+    ========================================= */
+
+    function createStockStatus(product) {
+
+        const available =
+            product.isAvailable;
+
+        const stock = createElement(
+            "div",
+            available
+                ? "gaming-stock"
+                : "gaming-stock unavailable"
+        );
+
+        const icon = createIcon(
+            available
+                ? "check-circle"
+                : "circle-alert"
+        );
+
+        const text = createElement(
+            "span",
+            "",
+            available
+                ? `${product.stock} in stock`
+                : "Out of stock"
+        );
+
+        stock.append(icon, text);
+
+        return stock;
+    }
+
+    /* =========================================
+       10. PRODUCT CARD
+    ========================================= */
+
+    function createProductCard(product) {
+
+        const card = createElement(
+            "article",
+            "gaming-product-card"
+        );
+
+        const image =
+            createProductImage(product);
+
+        const badge =
+            createProductBadge(product);
+
+        if (badge) {
+            image.appendChild(badge);
+        }
+
+        const info = createElement(
+            "div",
+            "gaming-product-info"
+        );
+
+        const category = createElement(
+            "span",
+            "gaming-product-category",
+            product.categoryLabel
+        );
+
+        const name = createElement(
+            "a",
+            "gaming-product-name",
+            product.name
+        );
+
+        name.href =
+            `product-details.html?id=${product.id}&source=api`;
+
+        const price =
+            createPriceSection(product);
+
+        const memberNote =
+            createMemberPriceNote(product);
+
+        const stock =
+            createStockStatus(product);
+
+        const detailsLink = createElement(
+            "a",
+            "gaming-product-link"
+        );
+
+        detailsLink.href =
+            `product-details.html?id=${product.id}&source=api`;
+
+        detailsLink.append(
+            document.createTextNode("View Details"),
+            createIcon("arrow-right")
+        );
+
+        info.append(
+            category,
+            name,
+            price
+        );
+
+        if (memberNote) {
+            info.appendChild(memberNote);
+        }
+
+        info.append(
+            stock,
+            detailsLink
+        );
+
+        card.append(
+            image,
+            info
+        );
+
+        return card;
+    }
+
+    /* =========================================
+       11. UI STATES
+    ========================================= */
+
+    function setState(state) {
+
+        elements.loadingState.hidden =
+            state !== "loading";
+
+        elements.productGrid.hidden =
+            state !== "products";
+
+        elements.emptyState.hidden =
+            state !== "empty";
+
+        elements.errorState.hidden =
+            state !== "error";
+
+        elements.productGrid.setAttribute(
+            "aria-busy",
+            String(state === "loading")
+        );
+    }
+
+    /* =========================================
+       12. PRODUCT FILTERING & RENDERING
+    ========================================= */
+
+    function getFilteredProducts() {
+
+        let filtered = products.filter(
+            product => product.isActive
+        );
+
+        if (selectedCategory !== "all") {
+
+            filtered = filtered.filter(
+                product =>
+                    product.category === selectedCategory
+            );
+        }
+
+        return filtered.slice(
+            0,
+            MAX_FEATURED_PRODUCTS
+        );
+    }
+
+    function renderProducts() {
+
+        if (isLoading) {
+
+            setState("loading");
             return;
         }
 
-        products.slice(0, 4).forEach(product => {
-            const categoryName =
-                categoryMap.get(String(product.categoryId))
-                || "Accessories";
+        if (loadFailed) {
 
-            container.appendChild(
-                createProductCard(product, categoryName)
+            setState("error");
+            return;
+        }
+
+        const filteredProducts =
+            getFilteredProducts();
+
+        elements.productGrid.replaceChildren();
+
+        if (filteredProducts.length === 0) {
+
+            setState("empty");
+            refreshIcons();
+            return;
+        }
+
+        const fragment =
+            document.createDocumentFragment();
+
+        filteredProducts.forEach(product => {
+
+            fragment.appendChild(
+                createProductCard(product)
             );
         });
 
-        setProductStatus("");
+        elements.productGrid.appendChild(fragment);
 
-    } catch (error) {
-        console.error("Failed to load products:", error);
+        setState("products");
 
-        container.replaceChildren();
-
-        setProductStatus(
-            "Products are temporarily unavailable. Please try again.",
-            "error"
-        );
-
-        const retryButton = document.createElement("button");
-
-        retryButton.type = "button";
-        retryButton.className = "btn-outline retry-button";
-        retryButton.textContent = "Try Again";
-
-        retryButton.addEventListener(
-            "click",
-            loadFeaturedProducts
-        );
-
-        status.appendChild(retryButton);
-
-    } finally {
-        container.setAttribute("aria-busy", "false");
+        refreshIcons();
     }
-}
 
-// ==================== MOBILE MENU ====================
+    /* =========================================
+       13. LOAD DATA FROM BACKEND API
+    ========================================= */
 
-function initializeMobileMenu() {
-    const menuToggle = document.getElementById("menu-toggle");
+    async function loadProducts() {
 
-    const navMenu = document.getElementById("nav-menu");
+        const version = ++requestVersion;
 
-    if (!menuToggle || !navMenu) return;
+        isLoading = true;
+        loadFailed = false;
 
-    menuToggle.addEventListener("click", function () {
-        const isOpen = navMenu.classList.toggle("show");
+        setState("loading");
 
-        menuToggle.setAttribute(
-            "aria-expanded",
-            String(isOpen)
-        );
-    });
+        try {
 
-    navMenu.querySelectorAll("a").forEach(link => {
-        link.addEventListener("click", function () {
-            navMenu.classList.remove("show");
+            if (!window.TechGearAPI) {
 
-            menuToggle.setAttribute("aria-expanded", "false");
-        });
-    });
-}
+                throw new Error(
+                    "TechGear API is unavailable."
+                );
+            }
 
-// ==================== SEARCH ====================
+            const [
+                productResponse,
+                categoryResponse
+            ] = await Promise.all([
 
-function initializeSearch() {
-    const searchForm = document.getElementById("search-form");
+                window.TechGearAPI.getProducts(),
 
-    const searchInput = document.getElementById("search-input");
+                window.TechGearAPI.getCategories()
 
-    if (!searchForm || !searchInput) return;
+            ]);
 
-    searchForm.addEventListener("submit", function (event) {
-        event.preventDefault();
+            if (version !== requestVersion) {
+                return;
+            }
 
-        const keyword = searchInput.value.trim();
+            if (
+                !Array.isArray(productResponse) ||
+                !Array.isArray(categoryResponse)
+            ) {
 
-        if (keyword) {
-            window.location.href =
-                "products.html?search=" +
-                encodeURIComponent(keyword);
+                throw new Error(
+                    "Invalid API response."
+                );
+            }
+
+            categories = categoryResponse;
+
+            products = productResponse
+                .map(mapProduct)
+                .filter(product =>
+
+                    Number.isSafeInteger(product.id) &&
+                    product.id > 0 &&
+                    product.isActive
+
+                );
+
+            isLoading = false;
+            loadFailed = false;
+
+            renderProducts();
+
+        } catch (error) {
+
+            if (version !== requestVersion) {
+                return;
+            }
+
+            console.error(
+                "Unable to load homepage products:",
+                error
+            );
+
+            products = [];
+
+            isLoading = false;
+            loadFailed = true;
+
+            setState("error");
+
+            refreshIcons();
         }
-    });
-}
+    }
 
-// ==================== CART COUNTER ====================
+    /* =========================================
+       14. FEATURED CATEGORY TABS
+    ========================================= */
 
-function updateCartCount() {
-    const cartCount = document.getElementById("cart-count");
+    function initializeCategoryTabs() {
 
-    if (!cartCount) return;
+        if (!elements.featuredTabs) {
+            return;
+        }
 
-    try {
-        const cart = JSON.parse(
-            localStorage.getItem("techgear_cart") || "[]"
+        const tabs =
+            elements.featuredTabs.querySelectorAll(
+                ".featured-tab"
+            );
+
+        tabs.forEach(tab => {
+
+            tab.setAttribute(
+                "aria-pressed",
+                String(
+                    tab.dataset.category === selectedCategory
+                )
+            );
+
+            tab.addEventListener("click", () => {
+
+                selectedCategory =
+                    tab.dataset.category || "all";
+
+                tabs.forEach(item => {
+
+                    const active =
+                        item === tab;
+
+                    item.classList.toggle(
+                        "active",
+                        active
+                    );
+
+                    item.setAttribute(
+                        "aria-pressed",
+                        String(active)
+                    );
+                });
+
+                renderProducts();
+            });
+        });
+    }
+
+    /* =========================================
+       15. SEARCH
+    ========================================= */
+
+    function initializeSearch() {
+
+        if (!elements.searchForm) {
+            return;
+        }
+
+        elements.searchForm.addEventListener(
+            "submit",
+            event => {
+
+                event.preventDefault();
+
+                const keyword =
+                    elements.searchInput.value.trim();
+
+                if (!keyword) {
+
+                    window.location.href =
+                        "products.html";
+
+                    return;
+                }
+
+                const params =
+                    new URLSearchParams({
+                        search: keyword
+                    });
+
+                window.location.href =
+                    `products.html?${params.toString()}`;
+            }
+        );
+    }
+
+    /* =========================================
+       16. MOBILE NAVIGATION
+    ========================================= */
+
+    function initializeMobileMenu() {
+
+        if (
+            !elements.menuToggle ||
+            !elements.gamingNav
+        ) {
+            return;
+        }
+
+        function setMenu(open) {
+
+            elements.gamingNav.classList.toggle(
+                "is-open",
+                open
+            );
+
+            elements.menuToggle.setAttribute(
+                "aria-expanded",
+                String(open)
+            );
+
+            elements.menuToggle.replaceChildren(
+                createIcon(open ? "x" : "menu")
+            );
+
+            refreshIcons();
+        }
+
+        elements.menuToggle.addEventListener(
+            "click",
+            () => {
+
+                const open =
+                    elements.gamingNav.classList.contains(
+                        "is-open"
+                    );
+
+                setMenu(!open);
+            }
         );
 
-        const total = Array.isArray(cart)
-            ? cart.reduce(
-                (sum, item) =>
-                    sum + (Number(item.quantity) || 0),
-                0
-            )
-            : 0;
+        elements.gamingNav
+            .querySelectorAll("a")
+            .forEach(link => {
 
-        cartCount.textContent = total;
+                link.addEventListener(
+                    "click",
+                    () => setMenu(false)
+                );
+            });
 
-    } catch {
-        cartCount.textContent = "0";
+        document.addEventListener(
+            "click",
+            event => {
+
+                if (
+                    !elements.gamingNav.contains(
+                        event.target
+                    ) &&
+                    !elements.menuToggle.contains(
+                        event.target
+                    ) &&
+                    elements.gamingNav.classList.contains(
+                        "is-open"
+                    )
+                ) {
+                    setMenu(false);
+                }
+            }
+        );
+
+        document.addEventListener(
+            "keydown",
+            event => {
+
+                if (
+                    event.key === "Escape" &&
+                    elements.gamingNav.classList.contains(
+                        "is-open"
+                    )
+                ) {
+
+                    setMenu(false);
+                    elements.menuToggle.focus();
+                }
+            }
+        );
+
+        window.addEventListener(
+            "resize",
+            () => {
+
+                if (
+                    window.innerWidth > 992 &&
+                    elements.gamingNav.classList.contains(
+                        "is-open"
+                    )
+                ) {
+                    setMenu(false);
+                }
+            }
+        );
     }
-}
 
-// ==================== FOOTER ====================
+    /* =========================================
+       17. RETRY BUTTON
+    ========================================= */
 
-function updateFooterYear() {
-    const currentYear = document.getElementById("current-year");
+    function initializeRetryButton() {
 
-    if (currentYear) {
-        currentYear.textContent = new Date().getFullYear();
+        elements.retryProducts?.addEventListener(
+            "click",
+            loadProducts
+        );
     }
-}
 
-// ==================== INITIALIZATION ====================
+    /* =========================================
+       18. AUTH & CART EVENTS
+    ========================================= */
 
-function initializeHomepage() {
-    initializeMobileMenu();
+    function initializeGlobalEvents() {
 
-    initializeSearch();
+        window.addEventListener(
+            "storage",
+            event => {
 
-    updateCartCount();
+                if (
+                    event.key === CART_STORAGE_KEY ||
+                    event.key === null
+                ) {
+                    updateCartCount();
+                }
 
-    updateFooterYear();
+                if (
+                    event.key === "techgear_token" ||
+                    event.key === "techgear_user" ||
+                    event.key === null
+                ) {
 
-    loadFeaturedProducts();
-}
+                    updateAccountDisplay();
 
-if (document.readyState === "loading") {
-    document.addEventListener(
-        "DOMContentLoaded",
-        initializeHomepage
-    );
-} else {
-    initializeHomepage();
-}
+                    loadProducts();
+                }
+            }
+        );
 
-window.addEventListener("pageshow", updateCartCount);
+        window.addEventListener(
+            "authChanged",
+            () => {
 
-window.addEventListener("storage", updateCartCount);
+                updateAccountDisplay();
+
+                updateCartCount();
+
+                loadProducts();
+            }
+        );
+
+        window.addEventListener(
+            "pageshow",
+            event => {
+
+                updateCartCount();
+
+                updateAccountDisplay();
+
+                if (event.persisted) {
+                    loadProducts();
+                }
+            }
+        );
+    }
+
+    /* =========================================
+       19. FOOTER YEAR
+    ========================================= */
+
+    function updateFooterYear() {
+
+        if (elements.currentYear) {
+
+            elements.currentYear.textContent =
+                new Date().getFullYear();
+        }
+    }
+
+    /* =========================================
+       20. INITIALIZE HOMEPAGE
+    ========================================= */
+
+    function initializeHomepage() {
+
+        initializeElements();
+
+        initializeSearch();
+
+        initializeCategoryTabs();
+
+        initializeMobileMenu();
+
+        initializeRetryButton();
+
+        initializeGlobalEvents();
+
+        updateCartCount();
+
+        updateAccountDisplay();
+
+        updateFooterYear();
+
+        refreshIcons();
+
+        loadProducts();
+    }
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeHomepage
+        );
+
+    } else {
+
+        initializeHomepage();
+    }
+
+})();
