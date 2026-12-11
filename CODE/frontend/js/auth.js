@@ -47,11 +47,13 @@ const Auth = {
         const data = await response.json().catch(() => null);
 
         if (!response.ok) {
-            throw new Error(
+            const error = new Error(
                 data?.message ||
                 data?.title ||
                 `Lỗi máy chủ: ${response.status}`
             );
+            error.status = response.status;
+            throw error;
         }
 
         return data;
@@ -122,7 +124,7 @@ const Auth = {
         const token = this.getToken();
 
         if (!token) {
-            throw new Error("Bạn chưa đăng nhập.");
+            throw new Error("You are not signed in.");
         }
 
         return await this.request("/profile", {
@@ -131,6 +133,35 @@ const Auth = {
                 "Authorization": `Bearer ${token}`
             }
         });
+    },
+
+    // Cập nhật hồ sơ (full_name, phone_number, address)
+    async updateProfile(fullName, phoneNumber, address) {
+        const data = await this.request("/profile", {
+            method: "PUT",
+            headers: {
+                "Authorization": `Bearer ${this.getToken()}`
+            },
+            body: JSON.stringify({
+                full_name: fullName,
+                phone_number: phoneNumber || null,
+                address: address || null
+            })
+        });
+
+        const user = this.getUser() || {};
+        user.full_name = data.full_name ?? fullName;
+        localStorage.setItem("techgear_user", JSON.stringify(user));
+        window.dispatchEvent(new Event("authChanged"));
+
+        return data;
+    },
+
+    // Xóa phiên đăng nhập hết hạn (không chuyển trang)
+    clearSession() {
+        localStorage.removeItem("techgear_token");
+        localStorage.removeItem("techgear_user");
+        window.dispatchEvent(new Event("authChanged"));
     }
 };
 
@@ -148,6 +179,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const showLogin = document.getElementById("show-login");
     const showRegister = document.getElementById("show-register");
+
+    const PHONE_RE = /^0[0-9]{9}$/;
+
+    // Chuyển về trang được yêu cầu sau khi đăng nhập (chỉ trang nội bộ)
+    function goAfterLogin() {
+        const target = new URLSearchParams(window.location.search)
+            .get("redirect");
+
+        if (/^(orders|orderdetails)\.html(\?id=\d+)?$/.test(target || "")) {
+            setTimeout(() => { window.location.href = target; }, 600);
+        }
+    }
 
     // Hiển thị thông báo
     function showMessage(text, type) {
@@ -213,17 +256,25 @@ document.addEventListener("DOMContentLoaded", () => {
             const button =
                 document.getElementById("register-button");
 
-            if (password !== confirmPassword) {
+            if (phone && !PHONE_RE.test(phone)) {
                 showMessage(
-                    "Mật khẩu xác nhận không khớp.",
+                    "Phone number must have 10 digits and start with 0.",
                     "error"
                 );
                 return;
             }
 
-            if (password.length < 6) {
+            if (password !== confirmPassword) {
                 showMessage(
-                    "Mật khẩu phải có ít nhất 6 ký tự.",
+                    "Passwords do not match.",
+                    "error"
+                );
+                return;
+            }
+
+            if (password.length < 8 || password.length > 128) {
+                showMessage(
+                    "Password must be 8 to 128 characters.",
                     "error"
                 );
                 return;
@@ -231,7 +282,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             try {
                 button.disabled = true;
-                button.textContent = "Đang đăng ký...";
+                button.textContent = "Creating account...";
 
                 await Auth.register(
                     fullName,
@@ -247,7 +298,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 document.getElementById("login-email").value = email;
 
                 showMessage(
-                    "Đăng ký thành công! Bạn có thể đăng nhập ngay.",
+                    "Account created! You can sign in now.",
                     "success"
                 );
 
@@ -256,7 +307,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             } finally {
                 button.disabled = false;
-                button.textContent = "Đăng ký Member";
+                button.textContent = "Create account";
             }
         });
     }
@@ -280,23 +331,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
             try {
                 button.disabled = true;
-                button.textContent = "Đang đăng nhập...";
+                button.textContent = "Signing in...";
 
                 const user = await Auth.login(email, password);
 
                 showMessage(
-                    user.cartMergeWarning || "Đăng nhập thành công!",
+                    user.cartMergeWarning || "Signed in successfully!",
                     user.cartMergeWarning ? "error" : "success"
                 );
 
                 renderProfile(user);
+                goAfterLogin();
 
             } catch (error) {
                 showMessage(error.message, "error");
 
             } finally {
                 button.disabled = false;
-                button.textContent = "Đăng nhập";
+                button.textContent = "Sign in";
             }
         });
     }
@@ -313,8 +365,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         profileSection.hidden = false;
 
-        document.getElementById("profile-name").textContent =
+        document.getElementById("profile-name").value =
             user.full_name || "";
+
+        loadProfileDetails();
 
         document.getElementById("profile-email").textContent =
             user.email || "";
@@ -334,6 +388,68 @@ document.addEventListener("DOMContentLoaded", () => {
     // =====================================
     // LOGOUT
     // =====================================
+
+    // Tải số điện thoại / địa chỉ từ Backend và kiểm tra JWT còn hạn
+    async function loadProfileDetails() {
+        try {
+            const data = await Auth.getProfile();
+
+            document.getElementById("profile-name").value =
+                data.full_name || "";
+            document.getElementById("profile-phone").value =
+                data.phone_number || "";
+            document.getElementById("profile-address").value =
+                data.address || "";
+        } catch (error) {
+            if (error.status === 401 || error.status === 403) {
+                Auth.clearSession();
+                showForm("login");
+                showMessage(
+                    "Your session has expired. Please sign in again.",
+                    "error"
+                );
+            }
+        }
+    }
+
+    const profileForm = document.getElementById("profile-form");
+
+    if (profileForm) {
+        profileForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const name = document.getElementById("profile-name").value.trim();
+            const phone = document.getElementById("profile-phone").value.trim();
+            const address =
+                document.getElementById("profile-address").value.trim();
+            const button = document.getElementById("profile-save");
+
+            if (!name) {
+                showMessage("Full name is required.", "error");
+                return;
+            }
+
+            if (phone && !PHONE_RE.test(phone)) {
+                showMessage(
+                    "Phone number must have 10 digits and start with 0.",
+                    "error"
+                );
+                return;
+            }
+
+            try {
+                button.disabled = true;
+                button.textContent = "Saving...";
+                await Auth.updateProfile(name, phone, address);
+                showMessage("Profile updated.", "success");
+            } catch (error) {
+                showMessage(error.message, "error");
+            } finally {
+                button.disabled = false;
+                button.textContent = "Save changes";
+            }
+        });
+    }
 
     const logoutButton =
         document.getElementById("logout-button");

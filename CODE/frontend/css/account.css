@@ -1,213 +1,26 @@
+/* TechGear - Account (login, register, profile). Header/footer come from cart.css */
+[hidden] { display: none !important; }
 
-/* =====================================
-   TECHGEAR - ACCOUNT PAGE
-===================================== */
-
-/* Ẩn phần tử có thuộc tính hidden */
-[hidden] {
-    display: none !important;
-}
-
-/* Main container */
-.account-container {
-    min-height: 650px;
-    padding: 55px 20px;
-    background: #f3f6fa;
-}
-
-/* Account card */
-.account-card {
-    width: 100%;
-    max-width: 480px;
-    margin: 0 auto;
-    padding: 35px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.07);
-}
-
-/* Title */
-.account-card h1 {
-    margin: 0 0 10px;
-    color: #2563eb;
-    text-align: center;
-    font-size: 30px;
-}
-
-.account-subtitle {
-    margin-bottom: 28px;
-    color: #64748b;
-    text-align: center;
-    line-height: 1.6;
-}
-
-/* Form title */
-.account-card h2 {
-    margin: 0 0 22px;
-    color: #1e293b;
-    font-size: 22px;
-}
-
-/* Labels */
-.account-card label {
-    display: block;
-    margin: 15px 0 7px;
-    color: #334155;
-    font-weight: 600;
-}
-
-/* Input fields */
-.account-card input {
-    width: 100%;
-    min-height: 45px;
-    padding: 11px 13px;
-    border: 1px solid #cbd5e1;
-    border-radius: 7px;
-    outline: none;
-    font-size: 15px;
-    box-sizing: border-box;
-}
-
-.account-card input:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-}
-
-/* Primary buttons */
-.account-card form > button,
-.logout-button {
-    width: 100%;
-    min-height: 46px;
-    margin-top: 24px;
-    border: none;
-    border-radius: 7px;
-    background: #2563eb;
-    color: white;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s ease;
-}
-
-.account-card form > button:hover {
-    background: #1d4ed8;
-}
-
-.account-card button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-/* Switch login/register */
-.switch-text {
-    margin-top: 22px;
-    color: #64748b;
-    text-align: center;
-}
-
-.switch-text button {
-    border: none;
-    background: transparent;
-    color: #2563eb;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.switch-text button:hover {
-    text-decoration: underline;
-}
-
-/* Success and error messages */
-.account-message {
-    display: none;
-    margin: 15px 0;
-    padding: 12px;
-    border-radius: 7px;
-    line-height: 1.5;
-}
-
-.account-message.success {
-    display: block;
-    background: #dcfce7;
-    color: #166534;
-}
-
-.account-message.error {
-    display: block;
-    background: #fee2e2;
-    color: #991b1b;
-}
-
-/* Profile information */
-.profile-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 15px;
-    padding: 15px 0;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.profile-row span {
-    color: #64748b;
-}
-
-.profile-row strong {
-    text-align: right;
-    overflow-wrap: anywhere;
-}
-
-/* Admin link */
-#admin-link {
-    display: block;
-    margin-top: 20px;
-    color: #2563eb;
-    font-weight: 600;
-    text-decoration: none;
-}
-
-#admin-link:hover {
-    text-decoration: underline;
-}
-
-/* Continue shopping */
-.continue-shopping {
-    display: block;
-    margin-top: 20px;
-    color: #2563eb;
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.continue-shopping:hover {
-    text-decoration: underline;
-}
-
-/* Logout */
-.logout-button {
-    background: #dc2626;
-}
-
-.logout-button:hover {
-    background: #b91c1c;
-}
-
-/* Responsive */
-@media (max-width: 520px) {
-    .account-card {
-        padding: 24px 18px;
-    }
-
-    .account-card h1 {
-        font-size: 25px;
-    }
-
-    .profile-row {
-        flex-direction: column;
-        gap: 5px;
-    }
-
-    .profile-row strong {
-        text-align: left;
-    }
-}
+.account-card { width: 100%; max-width: 480px; margin: 20px auto 40px; padding: 32px; background: #fff; border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 6px 20px rgba(24,24,27,.07); }
+.account-card h1 { margin: 0 0 6px; font-size: 26px; font-weight: 800; letter-spacing: -.4px; color: var(--dark); }
+.account-subtitle { margin-bottom: 18px; color: var(--muted); }
+.account-card label { display: block; margin: 14px 0 6px; font-weight: 600; color: #3f3f46; }
+.account-card input, .account-card textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #d4d4d8; border-radius: 8px; font: inherit; resize: vertical; }
+.account-card input:focus, .account-card textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(223,20,45,.15); }
+.account-card form > button, .logout-button { width: 100%; min-height: 46px; margin-top: 22px; border: 0; border-radius: 8px; background: var(--primary); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; }
+.account-card form > button:hover { background: var(--primary-dark); }
+.account-card button:disabled { opacity: .6; cursor: not-allowed; }
+.logout-button { background: #fff; color: var(--dark); border: 1px solid var(--dark); }
+.logout-button:hover { background: var(--dark); color: #fff; }
+.switch-text { margin-top: 18px; text-align: center; color: var(--muted); }
+.switch-text button { border: 0; background: none; color: var(--primary); font-weight: 700; cursor: pointer; }
+.switch-text button:hover { text-decoration: underline; }
+.account-message { display: none; margin-bottom: 16px; padding: 11px 14px; border-radius: 8px; font-weight: 600; }
+.account-message.success { display: block; background: #f0fdf4; color: var(--success); border: 1px solid #bbf7d0; }
+.account-message.error { display: block; background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+.profile-meta { margin-bottom: 8px; color: var(--muted); }
+.role-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--dark); color: #fff; font-size: 12px; font-weight: 700; }
+.profile-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 20px; }
+.profile-links a { color: var(--primary); font-weight: 700; }
+.profile-links a:hover { text-decoration: underline; }
+@media (max-width: 520px) { .account-card { padding: 22px 16px; border-radius: 10px; } }
