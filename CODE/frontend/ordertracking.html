@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Order | TechGear</title>
+    <link rel="icon" href="images/favicon.svg">
+    <link rel="stylesheet" href="css/cart.css">
+    <link rel="stylesheet" href="css/orders.css">
+    <script src="js/api.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/orders.js" defer></script>
+    <script src="js/ordertracking.js" defer></script>
+</head>
+<body data-page="tracking">
+    <div class="top-bar">TechGear - Elevate Your Setup</div>
+
+    <header class="header">
+        <div class="container header-inner">
+            <a href="index.html" class="logo">Tech<span>Gear</span></a>
+            <form class="search-form" action="products.html" method="get">
+                <input type="search" name="search" placeholder="Search for products..." aria-label="Search products">
+                <button type="submit">Search</button>
+            </form>
+            <div class="header-actions">
+                <a id="account-link" href="account.html">Account</a>
+                <a href="cart.html">Cart (<span id="cartCount">0</span>)</a>
+            </div>
+        </div>
+    </header>
+
+    <nav class="navigation">
+        <div class="container nav-inner">
+            <a href="index.html">Home</a>
+            <a href="products.html">Products</a>
+            <a href="orders.html">My Orders</a>
+            <a href="ordertracking.html" class="active">Track Order</a>
+        </div>
+    </nav>
+
+    <main class="container main-content">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><span>Track Order</span></div>
+        <section class="page-heading">
+            <h1>Track Your Order</h1>
+            <p>Placed an order without an account? Enter your order number and the phone number used at checkout.</p>
+        </section>
+
+        <form id="lookupForm" class="lookup-form" novalidate>
+            <div class="field">
+                <label for="orderId">Order number</label>
+                <input type="number" id="orderId" min="1" step="1" inputmode="numeric" required>
+            </div>
+            <div class="field">
+                <label for="phone">Phone number</label>
+                <input type="tel" id="phone" placeholder="0901234567" maxlength="10" autocomplete="tel" required>
+            </div>
+            <button type="submit" id="lookupButton">Track order</button>
+            <p class="form-hint">Signed in as a member? <a class="order-link" href="orders.html">View your order history</a>.</p>
+        </form>
+
+        <div id="result" aria-live="polite"></div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <h3>TechGear</h3>
+            <p>Your trusted computer accessories store.</p>
+            <p>&copy; <span id="currentYear"></span> TechGear. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
