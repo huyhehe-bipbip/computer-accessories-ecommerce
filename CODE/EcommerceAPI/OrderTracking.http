@@ -1,0 +1,245 @@
+### =====================================================================
+### BE04 - Order History & Tracking: manual API tests (Duy Khang)
+###
+### How to use (Visual Studio 2022 17.8+ or VS Code "REST Client"):
+###   1. Run the API:  dotnet run --launch-profile http
+###   2. Run the requests below from top to bottom ("Send request").
+###   3. Compare each response with the "EXPECT" comment above it.
+###
+### Requires: database migrations 000-005 applied, product_id 1 in stock,
+###           and Jwt:Key set with `dotnet user-secrets`.
+### =====================================================================
+
+@host = http://localhost:5262
+@guestPhone = 0901234567
+@memberEmail = khang.tracking.test@example.com
+@memberPassword = Test@12345
+
+
+### ---------------------------------------------------------------------
+### SETUP
+### ---------------------------------------------------------------------
+
+### S1. Create a Guest order (stores order_id for later requests)
+# EXPECT: 200, order_id in the body
+# @name guestOrder
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{
+  "customer_name": "Nguyen Van A",
+  "phone_number": "{{guestPhone}}",
+  "shipping_address": "123 Le Loi, District 1, HCMC",
+  "items": [
+    { "product_id": 1, "quantity": 1 }
+  ]
+}
+
+###
+@guestOrderId = {{guestOrder.response.body.$.order_id}}
+
+### S2. Register a Member (run once; 409/400 afterwards is fine)
+# EXPECT: 200/201 the first time, an "already exists" error after that
+POST {{host}}/api/users/register
+Content-Type: application/json
+
+{
+  "full_name": "Khang Tracking Test",
+  "email": "{{memberEmail}}",
+  "password": "{{memberPassword}}",
+  "phone_number": "0912345678"
+}
+
+### S3. Log in as Member (stores the JWT)
+# EXPECT: 200, token in the body
+# @name login
+POST {{host}}/api/users/login
+Content-Type: application/json
+
+{
+  "email": "{{memberEmail}}",
+  "password": "{{memberPassword}}"
+}
+
+###
+@token = {{login.response.body.$.token}}
+@memberUserId = {{login.response.body.$.user_id}}
+
+
+### ---------------------------------------------------------------------
+### MANUAL SQL STEP (SSMS / Azure Data Studio)
+### No API creates a Member order yet (BE03 in progress), so attach the
+### Guest order from S1 to the Member from S3:
+###
+###   USE EcommerceDB;
+###   UPDATE orders SET user_id = <memberUserId> WHERE order_id = <guestOrderId>;
+###
+### Then create a SECOND Guest order with S1 again and keep it as a Guest
+### order. Its id is used below as @otherOrderId (set the value yourself).
+### ---------------------------------------------------------------------
+
+@memberOrderId = {{guestOrderId}}
+@otherOrderId = 0
+
+
+### ---------------------------------------------------------------------
+### GUEST: lookup and tracking
+### (Run these BEFORE attaching the order to a Member, or use a second
+###  Guest order, because Member orders cannot be looked up as Guest.)
+### ---------------------------------------------------------------------
+
+### G1. Guest lookup - correct order id + phone
+# EXPECT: 200, order_items, subtotal, total_amount and tracking.steps
+POST {{host}}/api/order-tracking/guest/lookup
+Content-Type: application/json
+
+{
+  "order_id": {{otherOrderId}},
+  "phone_number": "{{guestPhone}}"
+}
+
+### G2. Guest tracking - correct order id + phone
+# EXPECT: 200, order_status "Pending", steps with Pending as current
+POST {{host}}/api/order-tracking/guest/tracking
+Content-Type: application/json
+
+{
+  "order_id": {{otherOrderId}},
+  "phone_number": "{{guestPhone}}"
+}
+
+### G3. Guest lookup - wrong phone
+# EXPECT: 404 "Khong tim thay don hang voi thong tin da nhap."
+POST {{host}}/api/order-tracking/guest/lookup
+Content-Type: application/json
+
+{
+  "order_id": {{otherOrderId}},
+  "phone_number": "0999999999"
+}
+
+### G4. Guest lookup - order id that does not exist
+# EXPECT: 404, same message as G3 (no hint whether the order exists)
+POST {{host}}/api/order-tracking/guest/lookup
+Content-Type: application/json
+
+{
+  "order_id": 999999,
+  "phone_number": "{{guestPhone}}"
+}
+
+### G5. Guest lookup - Member order id must NOT be reachable
+# EXPECT: 404 (order has user_id, so it is not a Guest order)
+POST {{host}}/api/order-tracking/guest/lookup
+Content-Type: application/json
+
+{
+  "order_id": {{memberOrderId}},
+  "phone_number": "{{guestPhone}}"
+}
+
+### G6. Guest lookup - invalid phone format
+# EXPECT: 400 "So dien thoai khong hop le."
+POST {{host}}/api/order-tracking/guest/lookup
+Content-Type: application/json
+
+{
+  "order_id": {{otherOrderId}},
+  "phone_number": "12345"
+}
+
+### G7. Guest lookup - invalid order id
+# EXPECT: 400 (validation error)
+POST {{host}}/api/order-tracking/guest/lookup
+Content-Type: application/json
+
+{
+  "order_id": 0,
+  "phone_number": "{{guestPhone}}"
+}
+
+### G8. Throttling - send G3 six times in a row (wrong phone)
+# EXPECT: five 404 responses, then 429 "Ban da tra cuu sai qua nhieu lan..."
+# NOTE: this blocks your IP for 15 minutes. Restart the API to reset it.
+# Re-send G3 five more times, then once more, to see the 429.
+
+
+### ---------------------------------------------------------------------
+### MEMBER: history, detail, tracking
+### ---------------------------------------------------------------------
+
+### M1. Order history
+# EXPECT: 200, { page, page_size, total_items, total_pages, orders[] }
+GET {{host}}/api/order-tracking/my-orders
+Authorization: Bearer {{token}}
+
+### M2. Order history - paging
+# EXPECT: 200, page_size 5
+GET {{host}}/api/order-tracking/my-orders?page=1&page_size=5
+Authorization: Bearer {{token}}
+
+### M3. Order history - filter by status (case-insensitive)
+# EXPECT: 200, only Pending orders
+GET {{host}}/api/order-tracking/my-orders?status=pending
+Authorization: Bearer {{token}}
+
+### M4. Order history - invalid status
+# EXPECT: 400 with allowed_statuses
+GET {{host}}/api/order-tracking/my-orders?status=abc
+Authorization: Bearer {{token}}
+
+### M5. Order history - invalid paging
+# EXPECT: 400 (page_size must be 1-50)
+GET {{host}}/api/order-tracking/my-orders?page_size=500
+Authorization: Bearer {{token}}
+
+### M6. Order detail - own order
+# EXPECT: 200, order_items, subtotal, shipping_fee, total_amount, tracking
+GET {{host}}/api/order-tracking/my-orders/{{memberOrderId}}
+Authorization: Bearer {{token}}
+
+### M7. Order tracking - own order
+# EXPECT: 200, steps[] with the current status marked
+GET {{host}}/api/order-tracking/my-orders/{{memberOrderId}}/tracking
+Authorization: Bearer {{token}}
+
+### M8. Order detail - order of someone else (the Guest order)
+# EXPECT: 404 "Khong tim thay don hang."
+GET {{host}}/api/order-tracking/my-orders/{{otherOrderId}}
+Authorization: Bearer {{token}}
+
+### M9. Order detail - order that does not exist
+# EXPECT: 404, same message as M8
+GET {{host}}/api/order-tracking/my-orders/999999
+Authorization: Bearer {{token}}
+
+
+### ---------------------------------------------------------------------
+### AUTHENTICATION
+### ---------------------------------------------------------------------
+
+### A1. History without a token
+# EXPECT: 401
+GET {{host}}/api/order-tracking/my-orders
+
+### A2. History with a bad token
+# EXPECT: 401
+GET {{host}}/api/order-tracking/my-orders
+Authorization: Bearer not-a-real-token
+
+
+### ---------------------------------------------------------------------
+### STATUS TRACKING (change status in SQL, then re-send M7)
+###
+###   UPDATE orders SET order_status = 'Shipping'  WHERE order_id = <id>;
+###   -> M7: Pending + Processing completed, Shipping is_current = true
+###
+###   UPDATE orders SET order_status = 'Completed' WHERE order_id = <id>;
+###   -> M7: is_completed = true, every step completed
+###
+###   UPDATE orders SET order_status = 'Cancelled' WHERE order_id = <id>;
+###   -> M7: is_cancelled = true, no step completed or current
+###
+### Reset afterwards:
+###   UPDATE orders SET order_status = 'Pending' WHERE order_id = <id>;
+### ---------------------------------------------------------------------

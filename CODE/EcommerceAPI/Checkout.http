@@ -1,0 +1,103 @@
+@host = http://localhost:5262
+@guestSession = 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+@memberToken = DAN_JWT_MEMBER_VAO_DAY
+
+### 1. Guest: them san pham vao gio (API Cart cua Tuan)
+POST {{host}}/api/cart/items
+Content-Type: application/json
+X-Cart-Session: {{guestSession}}
+
+{ "product_id": 1, "quantity": 2 }
+
+### 2. Guest: tinh thu don (doc gio hang, gia Guest)
+POST {{host}}/api/checkout/preview
+Content-Type: application/json
+X-Cart-Session: {{guestSession}}
+
+{ "coupon_code": "" }
+
+### 3. Guest: dat hang tu gio hang (COD)
+POST {{host}}/api/checkout
+Content-Type: application/json
+X-Cart-Session: {{guestSession}}
+
+{
+  "customer_name": "Nguyen Van A",
+  "phone_number": "0901234567",
+  "shipping_address": "12 Nguyen Hue, Quan 1, TP.HCM",
+  "payment_method": "COD"
+}
+
+### 4. Guest: dat hang gui items truc tiep (kieu cu, van chay)
+POST {{host}}/api/checkout
+Content-Type: application/json
+
+{
+  "customer_name": "Nguyen Van A",
+  "phone_number": "0901234567",
+  "shipping_address": "12 Nguyen Hue, Quan 1, TP.HCM",
+  "items": [ { "product_id": 1, "quantity": 1 } ]
+}
+
+### 5. Guest chon BANK_TRANSFER -> 400 (chi Member)
+POST {{host}}/api/checkout
+Content-Type: application/json
+
+{
+  "customer_name": "Nguyen Van A",
+  "phone_number": "0901234567",
+  "shipping_address": "12 Nguyen Hue, Quan 1, TP.HCM",
+  "payment_method": "BANK_TRANSFER",
+  "items": [ { "product_id": 1, "quantity": 1 } ]
+}
+
+### 6. Member: dat hang tu gio hang cua Member, gia Member, co coupon
+POST {{host}}/api/checkout
+Content-Type: application/json
+Authorization: Bearer {{memberToken}}
+
+{
+  "customer_name": "Nguyen Van B",
+  "phone_number": "0912345678",
+  "shipping_address": "34 Le Loi, Quan 1, TP.HCM",
+  "payment_method": "COD",
+  "coupon_code": "SALE10"
+}
+
+### 7. Thieu thong tin nhan hang -> 400
+POST {{host}}/api/checkout
+Content-Type: application/json
+
+{
+  "customer_name": "A",
+  "phone_number": "123",
+  "shipping_address": "x",
+  "items": [ { "product_id": 1, "quantity": 1 } ]
+}
+
+### 8. Vuot ton kho -> 409
+POST {{host}}/api/checkout
+Content-Type: application/json
+
+{
+  "customer_name": "Nguyen Van A",
+  "phone_number": "0901234567",
+  "shipping_address": "12 Nguyen Hue, Quan 1, TP.HCM",
+  "items": [ { "product_id": 1, "quantity": 999999 } ]
+}
+
+### 9. Guest huy don (xac minh bang so dien thoai dat hang)
+POST {{host}}/api/checkout/1/cancel
+Content-Type: application/json
+
+{ "phone_number": "0901234567" }
+
+### 10. Member huy don cua minh (khong can body)
+POST {{host}}/api/checkout/2/cancel
+Authorization: Bearer {{memberToken}}
+
+### 11. Huy lan hai -> 409 (khong hoan kho 2 lan)
+POST {{host}}/api/checkout/1/cancel
+Content-Type: application/json
+
+{ "phone_number": "0901234567" }
