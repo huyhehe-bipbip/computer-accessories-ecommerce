@@ -1,649 +1,686 @@
-
 "use strict";
 
 // =========================================
-// TECHGEAR - CHECKOUT API INTEGRATION
+// TECHGEAR - CHECKOUT (FE06)
+// - Gio hang lay tu Backend Cart API (khong dung localStorage cu).
+// - Gia, giam gia, phi ship, tong tien do Backend xac nhan.
+// - Dat hang qua POST /api/checkout (Guest hoac Member).
 // =========================================
 
-const CART_STORAGE_KEY = "techgear_cart";
-const SHIPPING_FEE = 30000;
-const BACKEND_URL = "http://localhost:5262";
+(() => {
+    const $ = id => document.getElementById(id);
+    const api = window.CheckoutAPI;
+    const cartApi = window.TechGearAPI;
 
-const $ = id => document.getElementById(id);
+    const PHONE_RE = /^0[0-9]{9}$/;
+    const COUPON_RE = /^[A-Za-z0-9_-]{1,50}$/;
 
-let cart = [];
-let isSubmitting = false;
-let isReady = false;
-
-// =========================================
-// CART STORAGE
-// =========================================
-
-function getCart() {
-    try {
-        const data = JSON.parse(
-            localStorage.getItem(CART_STORAGE_KEY) || "[]"
-        );
-
-        return Array.isArray(data) ? data : [];
-    } catch (error) {
-        console.error("Cart storage error:", error);
-        return [];
-    }
-}
-
-// =========================================
-// PRICE AND IMAGE HELPERS
-// =========================================
-
-function formatPrice(price) {
-    return new Intl.NumberFormat("vi-VN", {
+    const money = value => new Intl.NumberFormat("vi-VN", {
         style: "currency",
         currency: "VND"
-    }).format(price);
-}
+    }).format(Number(value) || 0);
 
-function getUnitPrice(item) {
-    return Number(item.price);
-}
+    let cart = null;
+    let preview = null;
+    let options = null;
+    let appliedCoupon = "";
+    let isMember = false;
+    let busy = false;
+    let leaving = false;
+    let loadId = 0;
 
-// Chuan hoa duong dan anh tu Backend.
-function getCheckoutImageUrl(imagePath) {
-    if (!imagePath) {
-        return "";
+    // =========================================
+    // MESSAGES
+    // =========================================
+
+    function showMessage(text, isError = false) {
+        const box = $("checkoutMessage");
+
+        box.textContent = text || "";
+        box.hidden = !text;
+        box.classList.toggle("error", Boolean(isError));
     }
 
-    const path = String(imagePath).trim();
+    function setCouponMessage(text, type = "") {
+        const box = $("couponMessage");
 
-    if (!path) {
-        return "";
+        box.textContent = text || "";
+        box.classList.toggle("error", type === "error");
+        box.classList.toggle("success", type === "success");
     }
 
-    // Neu anh da co URL day du thi giu nguyen.
-    if (/^(https?:\/\/|data:|blob:)/i.test(path)) {
-        return path;
-    }
-
-    let cleanPath = path.replace(/\\/g, "/");
-
-    // Loai bo wwwroot neu duong dan co chua.
-    cleanPath = cleanPath.replace(/^.*?wwwroot\//i, "");
-
-    // Loai bo dau ./ va dau / o dau duong dan.
-    cleanPath = cleanPath.replace(/^\.?\//, "");
-    cleanPath = cleanPath.replace(/^\/+/, "");
-
-    // Anh duoc phuc vu tu ASP.NET Core Backend.
-    return `${BACKEND_URL}/${cleanPath}`;
-}
-
-function calculateQuantity() {
-    return cart.reduce((total, item) => {
-        return total + Number(item.quantity);
-    }, 0);
-}
-
-function calculateSubtotal() {
-    return cart.reduce((total, item) => {
-        return total +
-            getUnitPrice(item) * Number(item.quantity);
-    }, 0);
-}
-
-function calculateTotals() {
-    const subtotal = calculateSubtotal();
-    const shipping = cart.length > 0 ? SHIPPING_FEE : 0;
-
-    return {
-        subtotal,
-        discount: 0,
-        shipping,
-        total: subtotal + shipping
-    };
-}
-
-// =========================================
-// NOTIFICATIONS
-// =========================================
-
-function showMessage(message, isError = false) {
-    $("checkoutMessage").textContent = message;
-
-    $("checkoutMessage").classList.toggle(
-        "error",
-        isError
-    );
-
-    $("checkoutMessage").hidden = false;
-}
-
-// =========================================
-// CUSTOMER INFORMATION
-// =========================================
-
-function initializeCustomer() {
-    $("customerType").textContent = "Guest Checkout";
-
-    $("customerNotice").textContent =
-        "You can place an order without creating an account.";
-
-    // Coupon chua duoc tich hop Backend.
-    $("couponCode").disabled = true;
-    $("applyCoupon").disabled = true;
-    $("removeCoupon").hidden = true;
-
-    $("couponMessage").textContent =
-        "Coupons are currently unavailable.";
-
-    $("email").disabled = true;
-    $("notes").disabled = true;
-
-    const bankTransfer = document.querySelector(
-        'input[name="payment"][value="BANK_TRANSFER"]'
-    );
-
-    if (bankTransfer) {
-        bankTransfer.disabled = true;
-    }
-
-    const cod = document.querySelector(
-        'input[name="payment"][value="COD"]'
-    );
-
-    if (cod) {
-        cod.checked = true;
-    }
-}
-
-// =========================================
-// REFRESH PRODUCTS FROM DATABASE
-// =========================================
-
-async function refreshCartProducts() {
-    const products = await TechGearAPI.getProducts();
-
-    const updatedCart = cart.map(item => {
-        if (item.source !== "api") {
-            throw new Error(
-                "Please remove demo products and add products from the database."
-            );
+    function friendlyError(error) {
+        if (error.status === 0) {
+            return error.message;
         }
 
-        const product = products.find(product =>
-            String(product.id) === String(item.productId)
+        if (error.status === 401) {
+            return "Your session has expired. " +
+                "Please sign in again from the Account page.";
+        }
+
+        if (error.status === 403) {
+            return "This account cannot place orders. " +
+                "Please use a Member account or check out as a guest.";
+        }
+
+        if (error.status >= 500) {
+            return "The server could not process your request. " +
+                "Please try again in a moment.";
+        }
+
+        return error.message || "Something went wrong. Please try again.";
+    }
+
+    // =========================================
+    // VIEW STATE
+    // =========================================
+
+    function showOnly(name) {
+        $("loadingCheckout").hidden = name !== "loading";
+        $("emptyCheckout").hidden = name !== "empty";
+        $("errorCheckout").hidden = name !== "error";
+        $("checkoutLayout").hidden = name !== "layout";
+    }
+
+    function updateActionState() {
+        const canOrder = Boolean(
+            cart &&
+            cart.can_checkout &&
+            preview &&
+            !busy &&
+            !leaving
         );
 
-        if (!product) {
-            throw new Error(
-                `${item.name} is no longer available.`
-            );
-        }
-
-        return {
-            ...item,
-            name: product.name,
-            price: product.guestPrice,
-            memberPrice: product.memberPrice,
-            stock: product.stock,
-
-            // Lay anh moi nhat tu Database va chuan hoa URL.
-            image: getCheckoutImageUrl(product.image)
-        };
-    });
-
-    cart = updatedCart;
-
-    // Cap nhat lai gio hang trong Local Storage.
-    try {
-        localStorage.setItem(
-            CART_STORAGE_KEY,
-            JSON.stringify(cart)
-        );
-    } catch (error) {
-        console.error("Unable to update cart storage:", error);
-    }
-}
-
-// =========================================
-// STOCK VALIDATION
-// =========================================
-
-function validateStock() {
-    if (cart.length === 0) {
-        return "Your cart is empty.";
+        $("placeOrder").disabled = !canOrder;
+        $("applyCoupon").disabled = busy || leaving || !preview;
+        $("removeCoupon").disabled = busy || leaving;
     }
 
-    const seenProducts = new Set();
+    // =========================================
+    // CUSTOMER TYPE (GUEST / MEMBER)
+    // =========================================
+
+    function renderCustomerType() {
+        if (isMember) {
+            $("customerType").textContent = "Member Checkout";
+            $("customerNotice").textContent =
+                "Member prices are applied to your order, " +
+                "and it will appear in your order history.";
 
-    for (const item of cart) {
-        const productId = Number(item.productId);
-        const quantity = Number(item.quantity);
-        const stock = Number(item.stock);
-        const price = Number(item.price);
-
-        if (
-            item.source !== "api" ||
-            !Number.isInteger(productId) ||
-            productId < 1 ||
-            !Number.isInteger(quantity) ||
-            quantity < 1 ||
-            !Number.isInteger(stock) ||
-            stock < 0 ||
-            !Number.isFinite(price) ||
-            price < 0
-        ) {
-            return "Invalid product information in your cart.";
-        }
-
-        if (seenProducts.has(productId)) {
-            return "Duplicate product entries.";
-        }
-
-        seenProducts.add(productId);
-
-        if (quantity > stock) {
-            return `${item.name}: quantity exceeds available stock.`;
-        }
-    }
-
-    return null;
-}
-
-// =========================================
-// RENDER ORDER ITEMS
-// =========================================
-
-function renderOrderItems() {
-    const container = $("orderItems");
-
-    container.replaceChildren();
-
-    cart.forEach(item => {
-        const row = document.createElement("div");
-        row.className = "order-item";
-
-        // IMAGE
-        const imageBox = document.createElement("div");
-        imageBox.className = "order-image";
-
-        const imageUrl = getCheckoutImageUrl(item.image);
-
-        if (imageUrl) {
-            const image = document.createElement("img");
-
-            image.src = imageUrl;
-            image.alt = item.name;
-            image.loading = "lazy";
-
-            image.style.width = "100%";
-            image.style.height = "100%";
-            image.style.objectFit = "contain";
-
-            image.addEventListener("error", () => {
-                console.error(
-                    "Cannot load product image:",
-                    imageUrl
-                );
-
-                image.remove();
-                imageBox.textContent = item.icon || "📦";
-            });
-
-            imageBox.appendChild(image);
-        } else {
-            imageBox.textContent = item.icon || "📦";
-        }
-
-        // PRODUCT INFORMATION
-        const info = document.createElement("div");
-        info.className = "order-info";
-
-        const name = document.createElement("h3");
-        name.textContent = item.name;
-
-        const quantity = document.createElement("p");
-        quantity.textContent = `Quantity: ${item.quantity}`;
-
-        const unitPrice = document.createElement("p");
-        unitPrice.textContent = formatPrice(
-            getUnitPrice(item)
-        );
-
-        info.append(name, quantity, unitPrice);
-
-        // TOTAL PRICE
-        const price = document.createElement("div");
-        price.className = "order-price";
-
-        price.textContent = formatPrice(
-            getUnitPrice(item) * Number(item.quantity)
-        );
-
-        row.append(imageBox, info, price);
-        container.appendChild(row);
-    });
-}
-
-// =========================================
-// RENDER ORDER SUMMARY
-// =========================================
-
-function updateSummary() {
-    const totals = calculateTotals();
-    const quantity = calculateQuantity();
-
-    $("cartCount").textContent = quantity;
-    $("totalItems").textContent = quantity;
-
-    $("pricingType").textContent = "Guest Price";
-
-    $("subtotal").textContent =
-        formatPrice(totals.subtotal);
-
-    $("discount").textContent =
-        "- " + formatPrice(totals.discount);
-
-    $("shippingFee").textContent =
-        formatPrice(totals.shipping);
-
-    $("finalTotal").textContent =
-        formatPrice(totals.total);
-}
-
-function renderCheckout() {
-    $("placeOrder").disabled = true;
-
-    if (cart.length === 0) {
-        $("checkoutLayout").hidden = true;
-        $("emptyCheckout").hidden = false;
-        $("cartCount").textContent = "0";
-
-        return;
-    }
-
-    $("emptyCheckout").hidden = true;
-    $("checkoutLayout").hidden = false;
-
-    renderOrderItems();
-    updateSummary();
-
-    const stockError = validateStock();
-
-    if (stockError) {
-        showMessage(stockError, true);
-        return;
-    }
-
-    $("placeOrder").disabled =
-        !isReady || isSubmitting;
-}
-
-// =========================================
-// CUSTOMER FORM VALIDATION
-// =========================================
-
-function getCustomerInformation() {
-    return {
-        fullName: $("fullName").value.trim(),
-        phone: $("phone").value.trim(),
-        address: $("address").value.trim()
-    };
-}
-
-function validateCustomer(customer) {
-    if (
-        customer.fullName.length < 2 ||
-        customer.fullName.length > 100
-    ) {
-        return "Please enter a valid full name.";
-    }
-
-    if (!/^0[0-9]{9}$/.test(customer.phone)) {
-        return "Please enter a valid 10-digit phone number.";
-    }
-
-    if (
-        customer.address.length < 5 ||
-        customer.address.length > 300
-    ) {
-        return "Please enter a valid shipping address.";
-    }
-
-    return null;
-}
-
-// =========================================
-// CREATE API REQUEST
-// =========================================
-
-function createOrderRequest(customer) {
-    return {
-        customer_name: customer.fullName,
-        phone_number: customer.phone,
-        shipping_address: customer.address,
-
-        items: cart.map(item => ({
-            product_id: Number(item.productId),
-            quantity: Number(item.quantity)
-        }))
-    };
-}
-
-// =========================================
-// ORDER CONFIRMATION
-// =========================================
-
-function showOrderSuccess(order) {
-    $("checkoutLayout").hidden = true;
-    $("emptyCheckout").hidden = true;
-    $("checkoutMessage").hidden = true;
-
-    $("orderSuccess").hidden = false;
-
-    $("successOrderId").textContent =
-        "TG-" + order.order_id;
-
-    $("successCustomer").textContent =
-        order.customer_name;
-
-    $("successPayment").textContent =
-        "Cash on Delivery";
-
-    $("successTotal").textContent =
-        formatPrice(order.total_amount);
-
-    $("cartCount").textContent = "0";
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
-}
-
-// =========================================
-// PLACE ORDER
-// =========================================
-
-async function placeOrder(event) {
-    event.preventDefault();
-
-    if (isSubmitting || !isReady) {
-        return;
-    }
-
-    const customer = getCustomerInformation();
-    const customerError = validateCustomer(customer);
-
-    if (customerError) {
-        showMessage(customerError, true);
-        return;
-    }
-
-    const stockError = validateStock();
-
-    if (stockError) {
-        showMessage(stockError, true);
-        return;
-    }
-
-    const paymentMethod = document.querySelector(
-        'input[name="payment"]:checked'
-    )?.value;
-
-    if (paymentMethod !== "COD") {
-        showMessage(
-            "Only Cash on Delivery is currently supported.",
-            true
-        );
-
-        return;
-    }
-
-    isSubmitting = true;
-
-    $("placeOrder").disabled = true;
-    $("placeOrder").textContent = "Processing Order...";
-
-    try {
-        const previousTotal = calculateTotals().total;
-
-        // Lay lai gia, ton kho va anh moi nhat tu Backend.
-        await refreshCartProducts();
-
-        renderCheckout();
-
-        const latestStockError = validateStock();
-
-        if (latestStockError) {
-            showMessage(latestStockError, true);
             return;
         }
 
-        if (calculateTotals().total !== previousTotal) {
+        $("customerType").textContent = "Guest Checkout";
+        $("customerNotice").textContent =
+            "You can order without an account. " +
+            "Sign in to get member prices and track orders easily.";
+    }
+
+    async function prefillMember() {
+        const user = window.Auth?.getUser?.();
+
+        if (user?.full_name && !$("fullName").value) {
+            $("fullName").value = user.full_name;
+        }
+
+        try {
+            const profile = await api.getProfile();
+
+            if (profile.full_name && !$("fullName").value) {
+                $("fullName").value = profile.full_name;
+            }
+
+            if (profile.phone_number && !$("phone").value) {
+                $("phone").value = profile.phone_number;
+            }
+
+            if (profile.address && !$("address").value) {
+                $("address").value = profile.address;
+            }
+        } catch {
+            // Khong lay duoc ho so thi khach tu nhap.
+        }
+    }
+
+    // =========================================
+    // PAYMENT OPTIONS
+    // =========================================
+
+    function selectedPayment() {
+        return document.querySelector(
+            'input[name="payment"]:checked'
+        )?.value || "COD";
+    }
+
+    function syncPaymentUi() {
+        const method = selectedPayment();
+
+        $("optionCod").classList.toggle("selected", method === "COD");
+        $("optionBank").classList.toggle(
+            "selected",
+            method === "BANK_TRANSFER"
+        );
+
+        $("bankGuide").hidden = method !== "BANK_TRANSFER";
+    }
+
+    async function loadPaymentOptions() {
+        options = null;
+
+        try {
+            options = await api.getPaymentOptions();
+        } catch {
+            options = null;
+        }
+
+        const bank = document.querySelector(
+            'input[name="payment"][value="BANK_TRANSFER"]'
+        );
+        const available = Boolean(options?.bank_transfer_available);
+
+        // Backend chi cap huong dan chuyen khoan cho Member.
+        const allowed = available && isMember;
+
+        bank.disabled = !allowed;
+
+        if (!allowed && bank.checked) {
+            document.querySelector(
+                'input[name="payment"][value="COD"]'
+            ).checked = true;
+        }
+
+        if (allowed) {
+            $("bankHint").textContent =
+                "Scan a QR code after placing your order.";
+        } else if (!isMember) {
+            $("bankHint").textContent =
+                "Available for signed-in members. " +
+                "Guests can pay by COD.";
+        } else {
+            $("bankHint").textContent =
+                "Temporarily unavailable. Please choose COD.";
+        }
+
+        syncPaymentUi();
+    }
+
+    // =========================================
+    // RENDER ORDER ITEMS (FROM CART API)
+    // =========================================
+
+    function createImage(item) {
+        const box = document.createElement("div");
+        box.className = "order-image";
+        box.textContent = "📦";
+
+        if (!item.image_url) {
+            return box;
+        }
+
+        try {
+            const url = new URL(cartApi.normalizeImageUrl(item.image_url));
+
+            if (!["http:", "https:"].includes(url.protocol)) {
+                return box;
+            }
+
+            const image = new Image();
+            image.alt = item.product_name;
+            image.loading = "lazy";
+            image.onload = () => box.replaceChildren(image);
+            image.src = url.href;
+        } catch {
+            // Giu bieu tuong mac dinh.
+        }
+
+        return box;
+    }
+
+    function renderItems() {
+        const container = $("orderItems");
+
+        container.replaceChildren();
+
+        cart.items.forEach(item => {
+            const row = document.createElement("div");
+            row.className = "order-item";
+
+            const info = document.createElement("div");
+            info.className = "order-info";
+
+            const name = document.createElement("h3");
+            name.textContent = item.product_name;
+
+            const detail = document.createElement("p");
+            detail.textContent =
+                `${Number(item.quantity)} × ${money(item.unit_price)}`;
+
+            info.append(name, detail);
+
+            if (!item.is_available) {
+                const warning = document.createElement("p");
+                warning.className = "item-warning";
+                warning.textContent = item.is_active
+                    ? "Not enough stock for this quantity."
+                    : "This product is no longer available.";
+                info.append(warning);
+            }
+
+            const price = document.createElement("div");
+            price.className = "order-price";
+            price.textContent = money(item.subtotal);
+
+            row.append(createImage(item), info, price);
+            container.append(row);
+        });
+    }
+
+    // =========================================
+    // SUMMARY (TOTALS CONFIRMED BY BACKEND)
+    // =========================================
+
+    function renderSummary() {
+        const type = preview?.pricing_type || cart.customer_type;
+
+        $("cartCount").textContent = cart.total_items;
+        $("totalItems").textContent = cart.total_items;
+        $("pricingType").textContent =
+            String(type).toLowerCase() === "member"
+                ? "Member Price"
+                : "Guest Price";
+
+        $("subtotal").textContent = money(
+            preview ? preview.subtotal : cart.subtotal
+        );
+
+        const discount = Number(preview?.discount_amount) || 0;
+
+        $("discountRow").hidden = discount <= 0;
+        $("discountLabel").textContent = preview?.coupon_code
+            ? `Coupon Discount (${preview.coupon_code})`
+            : "Coupon Discount";
+        $("discount").textContent = `− ${money(discount)}`;
+
+        $("shippingFee").textContent = preview
+            ? money(preview.shipping_fee)
+            : "—";
+
+        $("finalTotal").textContent = preview
+            ? money(preview.total_amount)
+            : "—";
+
+        const hasCoupon = Boolean(appliedCoupon);
+
+        $("couponCode").value = appliedCoupon || $("couponCode").value;
+        $("couponCode").disabled = hasCoupon;
+        $("removeCoupon").hidden = !hasCoupon;
+
+        updateActionState();
+    }
+
+    // Lay lai tong tien tu Backend. Coupon khong con hop le thi go bo.
+    async function refreshPreview() {
+        try {
+            preview = await api.previewCheckout(appliedCoupon);
+        } catch (error) {
+            const couponProblem = appliedCoupon &&
+                (error.status === 400 || error.status === 404);
+
+            if (!couponProblem) {
+                throw error;
+            }
+
+            setCouponMessage(
+                `${error.message} The coupon was removed.`,
+                "error"
+            );
+
+            appliedCoupon = "";
+            $("couponCode").value = "";
+            $("couponCode").disabled = false;
+            preview = await api.previewCheckout("");
+        }
+
+        renderSummary();
+    }
+
+    // =========================================
+    // LOAD CHECKOUT
+    // =========================================
+
+    async function load() {
+        const currentLoad = ++loadId;
+
+        showMessage("");
+        showOnly("loading");
+
+        let loadedCart;
+
+        try {
+            loadedCart = await api.getCart();
+
+            if (!Array.isArray(loadedCart?.items)) {
+                throw new Error("Invalid cart response.");
+            }
+        } catch (error) {
+            if (currentLoad !== loadId) {
+                return;
+            }
+
+            $("errorCheckoutText").textContent = friendlyError(error);
+            showOnly("error");
+            return;
+        }
+
+        if (currentLoad !== loadId) {
+            return;
+        }
+
+        cart = loadedCart;
+        preview = null;
+        isMember = String(cart.customer_type).toLowerCase() === "member";
+
+        $("cartCount").textContent = cart.total_items;
+
+        if (cart.items.length === 0) {
+            showOnly("empty");
+            return;
+        }
+
+        showOnly("layout");
+        renderCustomerType();
+        renderItems();
+        renderSummary();
+
+        await Promise.all([
+            loadPaymentOptions(),
+            isMember ? prefillMember() : Promise.resolve()
+        ]);
+
+        if (currentLoad !== loadId) {
+            return;
+        }
+
+        if (!cart.can_checkout) {
             showMessage(
-                "Product prices have changed. Please review your order.",
+                "Some items are unavailable or out of stock. " +
+                "Please update your cart before checking out.",
                 true
             );
-
+            updateActionState();
             return;
         }
 
-        const orderData = createOrderRequest(customer);
-
-        // Gui HTTP POST den ASP.NET Core Backend.
-        const order = await TechGearAPI.createOrder(
-            orderData
-        );
-
-        if (!order || !order.order_id) {
-            throw new Error(
-                "Unable to confirm order creation."
-            );
-        }
-
-        // Chi xoa gio hang sau khi Backend xac nhan thanh cong.
         try {
-            localStorage.removeItem(CART_STORAGE_KEY);
-        } catch (storageError) {
-            console.error(
-                "Unable to clear cart:",
-                storageError
+            await refreshPreview();
+        } catch (error) {
+            showMessage(friendlyError(error), true);
+            updateActionState();
+        }
+    }
+
+    // =========================================
+    // COUPON
+    // =========================================
+
+    async function applyCoupon() {
+        if (busy || !preview) {
+            return;
+        }
+
+        const code = $("couponCode").value.trim().toUpperCase();
+
+        if (!code) {
+            setCouponMessage("Please enter a coupon code.", "error");
+            return;
+        }
+
+        if (!COUPON_RE.test(code)) {
+            setCouponMessage("This coupon code is not valid.", "error");
+            return;
+        }
+
+        busy = true;
+        updateActionState();
+        setCouponMessage("Checking coupon...");
+
+        try {
+            preview = await api.previewCheckout(code);
+            appliedCoupon = code;
+
+            setCouponMessage(
+                `Coupon ${code} applied.`,
+                "success"
+            );
+        } catch (error) {
+            setCouponMessage(
+                error.status === 400 || error.status === 404
+                    ? error.message
+                    : friendlyError(error),
+                "error"
+            );
+        } finally {
+            busy = false;
+            renderSummary();
+        }
+    }
+
+    async function removeCoupon() {
+        if (busy) {
+            return;
+        }
+
+        busy = true;
+        updateActionState();
+
+        try {
+            appliedCoupon = "";
+            $("couponCode").disabled = false;
+            $("couponCode").value = "";
+            setCouponMessage("");
+            preview = await api.previewCheckout("");
+        } catch (error) {
+            showMessage(friendlyError(error), true);
+        } finally {
+            busy = false;
+            renderSummary();
+        }
+    }
+
+    // =========================================
+    // FORM VALIDATION
+    // =========================================
+
+    function readForm() {
+        return {
+            name: $("fullName").value.trim(),
+            phone: $("phone").value.trim(),
+            address: $("address").value.trim()
+        };
+    }
+
+    function invalidField(id, message) {
+        const field = $(id);
+
+        field.setAttribute("aria-invalid", "true");
+        field.focus();
+
+        return message;
+    }
+
+    function clearInvalid() {
+        ["fullName", "phone", "address"].forEach(id => {
+            $(id).removeAttribute("aria-invalid");
+        });
+    }
+
+    function validateForm(customer) {
+        clearInvalid();
+
+        if (customer.name.length < 2 || customer.name.length > 100) {
+            return invalidField(
+                "fullName",
+                "Please enter your full name (2-100 characters)."
             );
         }
 
-        cart = [];
-        isReady = false;
+        if (!PHONE_RE.test(customer.phone)) {
+            return invalidField(
+                "phone",
+                "Please enter a valid 10-digit phone number starting with 0."
+            );
+        }
 
-        showOrderSuccess(order);
+        if (customer.address.length < 5 || customer.address.length > 500) {
+            return invalidField(
+                "address",
+                "Please enter your full delivery address (5-500 characters)."
+            );
+        }
 
-    } catch (error) {
-        console.error("Checkout error:", error);
-
-        showMessage(
-            `${error.message || "Unable to place order."} ` +
-            "If the connection was interrupted, verify the order before retrying.",
-            true
-        );
-
-    } finally {
-        isSubmitting = false;
-
-        $("placeOrder").textContent = "Place Order";
-
-        $("placeOrder").disabled =
-            !isReady || Boolean(validateStock());
-    }
-}
-
-// =========================================
-// INITIALIZATION
-// =========================================
-
-async function initializeCheckout() {
-    isReady = false;
-
-    $("placeOrder").disabled = true;
-
-    $("currentYear").textContent =
-        new Date().getFullYear();
-
-    initializeCustomer();
-
-    cart = getCart();
-
-    renderCheckout();
-
-    if (cart.length === 0) {
-        return;
+        return null;
     }
 
-    try {
-        await refreshCartProducts();
+    // =========================================
+    // PLACE ORDER
+    // =========================================
 
-        isReady = true;
+    async function placeOrder(event) {
+        event.preventDefault();
 
-        renderCheckout();
+        if (busy || leaving || !cart?.can_checkout || !preview) {
+            return;
+        }
 
-        if (!validateStock()) {
+        const customer = readForm();
+        const formError = validateForm(customer);
+
+        if (formError) {
+            showMessage(formError, true);
+            return;
+        }
+
+        const payment = selectedPayment();
+
+        if (
+            payment === "BANK_TRANSFER" &&
+            !(isMember && options?.bank_transfer_available)
+        ) {
             showMessage(
-                "Product prices and stock verified successfully."
+                "Bank transfer is not available. Please choose COD.",
+                true
             );
+            return;
         }
 
-    } catch (error) {
-        console.error(error);
+        busy = true;
+        updateActionState();
+        showMessage("");
+        $("placeOrder").textContent = "Placing order...";
 
-        showMessage(
-            error.message || "Unable to connect to the server.",
-            true
-        );
+        try {
+            // Kiem tra lai gia/ton kho/coupon ngay truoc khi dat hang.
+            const shownTotal = Number(preview.total_amount);
+            const latest = await api.previewCheckout(appliedCoupon);
+
+            if (Number(latest.total_amount) !== shownTotal) {
+                preview = latest;
+                renderSummary();
+
+                showMessage(
+                    "Prices or discounts have changed. " +
+                    "Please review the updated total and place your order again.",
+                    true
+                );
+                return;
+            }
+
+            const order = await api.createOrder({
+                customer_name: customer.name,
+                phone_number: customer.phone,
+                shipping_address: customer.address,
+                payment_method: payment,
+                coupon_code: appliedCoupon || null
+            });
+
+            if (!order?.order_id) {
+                throw new Error("Unable to confirm that the order was created.");
+            }
+
+            leaving = true;
+            api.saveLastOrder(order);
+            window.dispatchEvent(new Event("cartChanged"));
+
+            window.location.href =
+                "orderconfirmation.html?order_id=" +
+                encodeURIComponent(order.order_id);
+        } catch (error) {
+            const text = friendlyError(error);
+            const needsReload = [400, 404, 409].includes(error.status);
+
+            if (needsReload) {
+                busy = false;
+                await load();
+            }
+
+            showMessage(
+                error.status === 0
+                    ? `${text} If your connection dropped while ordering, ` +
+                      "check your order history before ordering again."
+                    : text,
+                true
+            );
+        } finally {
+            busy = false;
+
+            if (!leaving) {
+                $("placeOrder").textContent = "Place Order";
+                updateActionState();
+            }
+        }
     }
-}
 
-// =========================================
-// EVENTS
-// =========================================
+    // =========================================
+    // EVENTS
+    // =========================================
 
-$("checkoutForm").addEventListener(
-    "submit",
-    placeOrder
-);
+    $("checkoutForm").addEventListener("submit", placeOrder);
+    $("applyCoupon").addEventListener("click", applyCoupon);
+    $("removeCoupon").addEventListener("click", removeCoupon);
+    $("retryCheckout").addEventListener("click", load);
 
-window.addEventListener("storage", event => {
-    if (isSubmitting || !$("orderSuccess").hidden) {
-        return;
-    }
+    $("couponCode").addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            applyCoupon();
+        }
+    });
 
-    if (
-        event.key === CART_STORAGE_KEY ||
-        event.key === null
-    ) {
-        window.location.reload();
-    }
-});
+    document.querySelectorAll('input[name="payment"]').forEach(input => {
+        input.addEventListener("change", syncPaymentUi);
+    });
 
-// =========================================
-// START CHECKOUT
-// =========================================
+    ["fullName", "phone", "address"].forEach(id => {
+        $(id).addEventListener("input", () => {
+            $(id).removeAttribute("aria-invalid");
+        });
+    });
 
-initializeCheckout();
+    // Dang nhap/dang xuat thi gia (Guest/Member) va gio hang thay doi.
+    window.addEventListener("authChanged", () => {
+        if (!leaving && !busy) {
+            load();
+        }
+    });
+
+    window.addEventListener("pageshow", event => {
+        if (event.persisted && !leaving) {
+            load();
+        }
+    });
+
+    $("currentYear").textContent = new Date().getFullYear();
+
+    load();
+})();

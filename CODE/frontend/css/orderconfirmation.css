@@ -1,0 +1,224 @@
+/* =========================================
+   TECHGEAR - ORDER CONFIRMATION (FE06)
+   Dung chung css/cart.css va css/checkout.css
+========================================= */
+
+.confirm-hero {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    text-align: center;
+    padding: 36px 20px;
+    margin-bottom: 24px;
+}
+
+.success-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: var(--success);
+    font-size: 34px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.confirm-hero h1 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    margin-bottom: 8px;
+}
+
+.confirm-hero p {
+    color: var(--muted);
+}
+
+.confirm-hero strong {
+    color: var(--dark);
+}
+
+.confirm-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.confirm-main,
+.confirm-side {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.confirm-main .checkout-panel h2,
+.guide-panel h2 {
+    font-size: 20px;
+    margin-bottom: 16px;
+}
+
+.confirm-main .order-items {
+    max-height: none;
+    margin-bottom: 0;
+}
+
+.confirm-side .summary-panel {
+    position: static;
+}
+
+.payment-line {
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    margin-top: 18px;
+}
+
+/* Info list */
+
+.info-list > div {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+}
+
+.info-list > div:last-child {
+    border-bottom: none;
+}
+
+.info-list dt {
+    color: var(--muted);
+}
+
+.info-list dd {
+    overflow-wrap: anywhere;
+}
+
+.info-list .strong {
+    font-weight: 800;
+    color: var(--danger);
+    font-size: 18px;
+}
+
+/* Payment guides */
+
+.guide-panel p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.guide-panel p strong {
+    color: var(--dark);
+}
+
+.qr-image {
+    display: block;
+    width: 100%;
+    max-width: 260px;
+    margin: 0 auto 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--white);
+    padding: 8px;
+}
+
+.bank-note {
+    margin-top: 14px;
+}
+
+.bank-state {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.bank-state.error {
+    color: var(--danger);
+}
+
+.bank-state.error p {
+    color: var(--danger);
+    margin-bottom: 10px;
+}
+
+code {
+    background: #f4f4f5;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+.copy-button {
+    margin-left: 8px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.copy-button:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+/* Actions */
+
+.confirm-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.confirm-actions .primary-button,
+.confirm-actions .secondary-button {
+    width: 100%;
+}
+
+.secondary-button {
+    display: inline-block;
+    background: var(--white);
+    color: var(--dark);
+    border: 1px solid var(--border);
+    padding: 13px 20px;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.secondary-button:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.status-pill {
+    display: inline-block;
+}
+
+@media (max-width: 1100px) {
+    .confirm-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .confirm-hero {
+        padding: 26px 14px;
+    }
+
+    .confirm-hero h1 {
+        font-size: 21px;
+    }
+
+    .info-list > div {
+        grid-template-columns: 1fr;
+        gap: 2px;
+    }
+}
