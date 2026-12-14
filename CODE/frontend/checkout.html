@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,15 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Checkout | TechGear</title>
     <link rel="icon" href="images/favicon.svg">
+    <link rel="stylesheet" href="css/cart.css">
     <link rel="stylesheet" href="css/checkout.css">
     <script src="js/api.js" defer></script>
-<script src="js/checkout.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/checkout-api.js" defer></script>
+    <script src="js/checkout.js" defer></script>
 </head>
 <body>
 
-    <div class="top-bar">
-        Welcome to TechGear - Your Computer Accessories Store
-    </div>
+    <div class="top-bar">TechGear - Elevate Your Setup</div>
 
     <header class="header">
         <div class="container header-inner">
@@ -28,7 +28,7 @@
             </form>
 
             <div class="header-actions">
-                <a href="login.html">Account</a>
+                <a id="account-link" href="account.html">Account</a>
                 <a href="cart.html">Cart (<span id="cartCount">0</span>)</a>
             </div>
         </div>
@@ -48,21 +48,35 @@
     <main class="container main-content">
 
         <div class="breadcrumb">
-            <a href="index.html">Home</a> /
-            <a href="cart.html">Shopping Cart</a> /
+            <a href="index.html">Home</a>
+            <span>/</span>
+            <a href="cart.html">Shopping Cart</a>
+            <span>/</span>
             <span>Checkout</span>
+        </div>
+
+        <div class="cart-steps" aria-label="Checkout progress">
+            <span>01 · Shopping Cart</span>
+            <strong>02 · Checkout</strong>
+            <span>03 · Confirmation</span>
         </div>
 
         <section class="page-heading">
             <h1>Checkout</h1>
-            <p>Complete your shipping information and place your order.</p>
+            <p>Enter your delivery details and confirm your order.</p>
         </section>
 
-        <div id="checkoutMessage" class="message"
+        <div id="checkoutMessage" class="cart-message"
              role="status" aria-live="polite" hidden></div>
 
-        <section id="emptyCheckout" class="panel empty-state" hidden>
-            <div class="empty-icon">🛒</div>
+        <section id="loadingCheckout" class="empty-cart">
+            <div class="empty-icon" aria-hidden="true">⏳</div>
+            <h2>Loading your order...</h2>
+            <p>Please wait while we check your cart.</p>
+        </section>
+
+        <section id="emptyCheckout" class="empty-cart" hidden>
+            <div class="empty-icon" aria-hidden="true">🛒</div>
             <h2>Your cart is empty</h2>
             <p>Please add products before checking out.</p>
             <a href="products.html" class="primary-button">
@@ -70,74 +84,84 @@
             </a>
         </section>
 
+        <section id="errorCheckout" class="empty-cart" hidden>
+            <div class="empty-icon" aria-hidden="true">⚠️</div>
+            <h2>We couldn't load your checkout</h2>
+            <p id="errorCheckoutText"></p>
+            <button type="button" id="retryCheckout"
+                    class="primary-button">
+                Try Again
+            </button>
+        </section>
+
         <div id="checkoutLayout" class="checkout-layout" hidden>
 
-            <form id="checkoutForm" class="panel">
-
-                <h2>Customer Information</h2>
+            <form id="checkoutForm" class="checkout-panel" novalidate>
 
                 <div class="notice">
                     <strong id="customerType">Guest Checkout</strong>
-                    <p id="customerNotice">
-                        You can place an order without creating an account.
-                    </p>
+                    <p id="customerNotice"></p>
                 </div>
 
                 <h2 class="section-title">Shipping Information</h2>
 
-                <div class="form-group">
-                    <label for="fullName">Full Name *</label>
-                    <input type="text" id="fullName"
-                           autocomplete="name"
-                           placeholder="Enter your full name"
-                           minlength="2" maxlength="100" required>
-                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="fullName">Full Name *</label>
+                        <input type="text" id="fullName"
+                               autocomplete="name"
+                               placeholder="Enter your full name"
+                               maxlength="100" required>
+                    </div>
 
-                <div class="form-group">
-                    <label for="phone">Phone Number *</label>
-                    <input type="tel" id="phone"
-                           autocomplete="tel"
-                           placeholder="Enter your phone number"
-                           pattern="0[0-9]{9}" required>
-                    <small>Enter a valid 10-digit Vietnamese phone number.</small>
+                    <div class="form-group">
+                        <label for="phone">Phone Number *</label>
+                        <input type="tel" id="phone"
+                               autocomplete="tel"
+                               inputmode="numeric"
+                               placeholder="0901234567"
+                               maxlength="10" required>
+                        <small>10 digits, starting with 0.</small>
+                    </div>
                 </div>
-
-                <div class="form-group" hidden>
-    <label for="email">Email Address (Optional)</label>
-    <input type="email" id="email" disabled>
-</div>
 
                 <div class="form-group">
                     <label for="address">Shipping Address *</label>
-                    <textarea id="address" rows="4"
+                    <textarea id="address" rows="3"
                               autocomplete="street-address"
-                              minlength="5" maxlength="300"
-                              placeholder="Enter your complete delivery address"
+                              maxlength="500"
+                              placeholder="House number, street, ward, district, city"
                               required></textarea>
                 </div>
 
-                <div class="form-group" hidden>
-    <label for="notes">Order Notes (Optional)</label>
-    <textarea id="notes" disabled></textarea>
-</div>
-
                 <h2 class="section-title">Payment Method</h2>
 
-                <label class="payment-option">
-                    <input type="radio" name="payment"
-                           value="COD" checked>
-                    <span>Cash on Delivery (COD)</span>
+                <label class="payment-option" id="optionCod">
+                    <input type="radio" name="payment" value="COD" checked>
+                    <span class="payment-text">
+                        <strong>Cash on Delivery (COD)</strong>
+                        <small>Pay in cash when your order arrives.</small>
+                    </span>
                 </label>
 
-                <label class="payment-option">
+                <label class="payment-option" id="optionBank">
                     <input type="radio" name="payment"
-                           value="BANK_TRANSFER">
-                    <span>Bank Transfer (Coming Soon)</span>
+                           value="BANK_TRANSFER" disabled>
+                    <span class="payment-text">
+                        <strong>Bank Transfer (QR)</strong>
+                        <small id="bankHint">Checking availability...</small>
+                    </span>
                 </label>
 
-                <div class="notice">
-                    <p>Orders are saved directly to our database.
-   Payment is collected upon delivery.</p>
+                <div id="bankGuide" class="bank-guide" hidden>
+                    <strong>How bank transfer works</strong>
+                    <ol>
+                        <li>Place your order.</li>
+                        <li>Scan the QR code shown on the confirmation page.</li>
+                        <li>Transfer the exact amount with the transfer
+                            content provided.</li>
+                        <li>We confirm your payment and process your order.</li>
+                    </ol>
                 </div>
 
                 <a href="cart.html" class="back-link">
@@ -146,7 +170,7 @@
 
             </form>
 
-            <aside class="panel summary-panel">
+            <aside class="summary-panel">
 
                 <h2>Order Summary</h2>
 
@@ -157,23 +181,22 @@
 
                     <div class="coupon-input">
                         <input type="text" id="couponCode"
-                               placeholder="Enter coupon code">
-                        <button type="button" id="applyCoupon">
-                            Apply
-                        </button>
+                               placeholder="Enter coupon code"
+                               maxlength="50" autocomplete="off">
+                        <button type="button" id="applyCoupon">Apply</button>
                     </div>
 
-                    <p id="couponMessage" role="status"
-                       class="coupon-message"></p>
+                    <p id="couponMessage" class="coupon-message"
+                       role="status" aria-live="polite"></p>
 
                     <button type="button" id="removeCoupon"
                             class="remove-coupon" hidden>
-                        Remove Coupon
+                        Remove coupon
                     </button>
                 </div>
 
                 <div class="summary-row">
-                    <span>Pricing Type</span>
+                    <span>Pricing</span>
                     <strong id="pricingType">Guest Price</strong>
                 </div>
 
@@ -187,81 +210,34 @@
                     <strong id="subtotal">0 ₫</strong>
                 </div>
 
-                <div class="summary-row">
-                    <span>Coupon Discount</span>
+                <div class="summary-row" id="discountRow" hidden>
+                    <span id="discountLabel">Coupon Discount</span>
                     <strong id="discount" class="discount">0 ₫</strong>
                 </div>
 
                 <div class="summary-row">
                     <span>Shipping Fee</span>
-                    <strong id="shippingFee">0 ₫</strong>
+                    <strong id="shippingFee">—</strong>
                 </div>
 
                 <div class="summary-total">
-                    <span>Final Total</span>
-                    <strong id="finalTotal">0 ₫</strong>
+                    <span>Total</span>
+                    <strong id="finalTotal">—</strong>
                 </div>
 
                 <button type="submit" form="checkoutForm"
-                        id="placeOrder" class="primary-button full-width">
+                        id="placeOrder"
+                        class="primary-button checkout-button" disabled>
                     Place Order
                 </button>
 
                 <p class="summary-note">
-                    Your order will be created with Pending status.
+                    The total is confirmed by our server when you place the order.
                 </p>
 
             </aside>
 
         </div>
-
-        <section id="orderSuccess" class="panel success-panel" hidden>
-
-            <div class="success-icon">✓</div>
-
-            <h1>Order Placed Successfully!</h1>
-
-            <p>Thank you for shopping with TechGear.</p>
-            <p>Your order has been successfully saved to our database.</p>
-
-            <div class="confirmation-details">
-
-                <div class="summary-row">
-                    <span>Order Reference</span>
-                    <strong id="successOrderId"></strong>
-                </div>
-
-                <div class="summary-row">
-                    <span>Customer</span>
-                    <strong id="successCustomer"></strong>
-                </div>
-
-                <div class="summary-row">
-                    <span>Order Status</span>
-                    <strong class="pending-status">Pending</strong>
-                </div>
-
-                <div class="summary-row">
-                    <span>Payment Method</span>
-                    <strong id="successPayment"></strong>
-                </div>
-
-                <div class="summary-total">
-                    <span>Total Amount</span>
-                    <strong id="successTotal"></strong>
-                </div>
-
-            </div>
-
-            <a href="products.html" class="primary-button">
-                Continue Shopping
-            </a>
-
-            <a href="index.html" class="back-link">
-                Back to Home
-            </a>
-
-        </section>
 
     </main>
 

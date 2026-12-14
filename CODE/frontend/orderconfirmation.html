@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmation | TechGear</title>
+    <link rel="icon" href="images/favicon.svg">
+    <link rel="stylesheet" href="css/cart.css">
+    <link rel="stylesheet" href="css/checkout.css">
+    <link rel="stylesheet" href="css/orderconfirmation.css">
+    <script src="js/api.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/checkout-api.js" defer></script>
+    <script src="js/orderconfirmation.js" defer></script>
+</head>
+<body>
+
+    <div class="top-bar">TechGear - Elevate Your Setup</div>
+
+    <header class="header">
+        <div class="container header-inner">
+            <a href="index.html" class="logo">Tech<span>Gear</span></a>
+
+            <form class="search-form" action="products.html" method="get">
+                <input type="search" name="search"
+                       placeholder="Search for products..."
+                       aria-label="Search products">
+                <button type="submit">Search</button>
+            </form>
+
+            <div class="header-actions">
+                <a id="account-link" href="account.html">Account</a>
+                <a href="cart.html">Cart (<span id="cartCount">0</span>)</a>
+            </div>
+        </div>
+    </header>
+
+    <nav class="navigation">
+        <div class="container nav-inner">
+            <a href="index.html">Home</a>
+            <a href="products.html">Products</a>
+            <a href="products.html?category=Keyboards">Keyboards</a>
+            <a href="products.html?category=Mice">Mice</a>
+            <a href="products.html?category=Headsets">Headsets</a>
+            <a href="products.html?category=Accessories">Accessories</a>
+        </div>
+    </nav>
+
+    <main class="container main-content">
+
+        <div class="cart-steps" aria-label="Checkout progress">
+            <span>01 · Shopping Cart</span>
+            <span>02 · Checkout</span>
+            <strong>03 · Confirmation</strong>
+        </div>
+
+        <section id="confirmLoading" class="empty-cart">
+            <div class="empty-icon" aria-hidden="true">⏳</div>
+            <h2>Loading your order...</h2>
+        </section>
+
+        <section id="confirmError" class="empty-cart" hidden>
+            <div class="empty-icon" aria-hidden="true">🔎</div>
+            <h2>We couldn't find this order</h2>
+            <p id="confirmErrorText"></p>
+            <a id="errorTrackLink" href="ordertracking.html"
+               class="primary-button">
+                Track an Order
+            </a>
+        </section>
+
+        <div id="confirmContent" hidden>
+
+            <section class="confirm-hero">
+                <div class="success-icon" aria-hidden="true">✓</div>
+                <h1>Thank you! Your order has been placed.</h1>
+                <p>
+                    Order <strong id="confOrderId"></strong> is
+                    <strong id="confStatus"></strong>.
+                    Keep your order ID<span id="guestHint">
+                    and phone number</span> to track it later.
+                </p>
+            </section>
+
+            <div class="confirm-grid">
+
+                <div class="confirm-main">
+
+                    <section class="checkout-panel">
+                        <h2>Order Items</h2>
+                        <div id="confItems" class="order-items"></div>
+                    </section>
+
+                    <section class="checkout-panel">
+                        <h2>Delivery Details</h2>
+                        <dl class="info-list">
+                            <div><dt>Name</dt><dd id="confCustomer"></dd></div>
+                            <div><dt>Phone</dt><dd id="confPhone"></dd></div>
+                            <div><dt>Address</dt><dd id="confAddress"></dd></div>
+                            <div><dt>Placed on</dt><dd id="confDate"></dd></div>
+                        </dl>
+                    </section>
+
+                </div>
+
+                <aside class="confirm-side">
+
+                    <section class="summary-panel">
+                        <h2>Payment Summary</h2>
+
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <strong id="confSubtotal"></strong>
+                        </div>
+
+                        <div class="summary-row" id="confDiscountRow" hidden>
+                            <span id="confDiscountLabel">Discount</span>
+                            <strong id="confDiscount" class="discount"></strong>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Shipping Fee</span>
+                            <strong id="confShipping"></strong>
+                        </div>
+
+                        <div class="summary-total">
+                            <span>Total</span>
+                            <strong id="confTotal"></strong>
+                        </div>
+
+                        <div class="summary-row payment-line">
+                            <span>Payment method</span>
+                            <strong id="confPaymentMethod"></strong>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Payment status</span>
+                            <strong id="confPaymentStatus"></strong>
+                        </div>
+                    </section>
+
+                    <section id="codGuide" class="checkout-panel guide-panel" hidden>
+                        <h2>Cash on Delivery</h2>
+                        <p>Please prepare <strong id="codAmount"></strong>
+                           in cash. You pay when the order is delivered.</p>
+                    </section>
+
+                    <section id="bankPanel" class="checkout-panel guide-panel" hidden>
+                        <h2>Pay by Bank Transfer</h2>
+
+                        <div id="bankLoading" class="bank-state">
+                            Loading payment details...
+                        </div>
+
+                        <div id="bankError" class="bank-state error" hidden>
+                            <p id="bankErrorText"></p>
+                            <button type="button" id="retryBank"
+                                    class="secondary-button">
+                                Try Again
+                            </button>
+                        </div>
+
+                        <div id="bankDetails" hidden>
+                            <img id="qrImage" class="qr-image"
+                                 alt="Bank transfer QR code">
+                            <p id="qrMissing" class="bank-note" hidden>
+                                The QR image is not available right now.
+                                Please contact the store for payment details.
+                            </p>
+
+                            <dl class="info-list">
+                                <div>
+                                    <dt>Amount</dt>
+                                    <dd id="bankAmount" class="strong"></dd>
+                                </div>
+                                <div>
+                                    <dt>Transfer content</dt>
+                                    <dd>
+                                        <code id="bankContent"></code>
+                                        <button type="button" id="copyContent"
+                                                class="copy-button">
+                                            Copy
+                                        </button>
+                                    </dd>
+                                </div>
+                            </dl>
+
+                            <p class="bank-note">
+                                Scan the QR code with your banking app and
+                                enter the exact amount and transfer content
+                                above. Your order is processed after we
+                                confirm the payment.
+                            </p>
+                        </div>
+                    </section>
+
+                    <div class="confirm-actions">
+                        <a id="primaryAction" href="ordertracking.html"
+                           class="primary-button">
+                            Track Your Order
+                        </a>
+                        <a href="products.html" class="secondary-button">
+                            Continue Shopping
+                        </a>
+                    </div>
+
+                </aside>
+
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <h3>TechGear</h3>
+            <p>Your trusted computer accessories store.</p>
+            <p>&copy; <span id="currentYear"></span> TechGear.
+                All rights reserved.</p>
+        </div>
+    </footer>
+
+</body>
+</html>
