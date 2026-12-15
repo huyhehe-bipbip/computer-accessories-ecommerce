@@ -263,26 +263,18 @@
 </head>
 
 <body>
+    <script src="js/auth.js"></script>
+    <p id="gate" role="status" style="text-align:center">Đang kiểm tra quyền quản trị…</p>
 
-    <div class="container">
+    <div class="container" id="dashboard" hidden>
 
         <h1>TechGear Admin</h1>
         <p style="text-align:center">
             Quản lý sản phẩm và đơn hàng cửa hàng TechGear
         </p>
 
-        <!-- ADMIN TOKEN -->
         <div class="token-box">
-            <label>Admin JWT Token</label>
-
-            <input type="password"
-                   id="token"
-                   placeholder="Dán token đăng nhập Admin vào đây">
-
-            <p class="hint">
-                Token được sử dụng để xác thực các thao tác quản trị.
-            </p>
-
+            <a href="account.html">Tài khoản</a>
             <div class="actions">
                 <button type="button" class="stats-btn" onclick="loadStatistics()">
                     Xem doanh thu &amp; thống kê
@@ -431,6 +423,22 @@
             </table>
         </div>
 
+        <!-- TASK-03 -->
+        <h2 class="section-title">Quản lý khách hàng</h2>
+        <form class="actions" onsubmit="event.preventDefault(); loadCustomers()">
+            <input id="customerSearch" aria-label="Tìm khách hàng" placeholder="Tên, email hoặc số điện thoại">
+            <button>Tìm khách hàng</button>
+            <button type="button" onclick="$('customerSearch').value=''; loadCustomers()">Tất cả khách hàng</button>
+        </form>
+        <p id="customerMessage" role="status"></p>
+        <div class="table-wrapper">
+            <table>
+                <thead><tr><th>Họ tên</th><th>Email</th><th>Điện thoại</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                <tbody id="customerRows"></tbody>
+            </table>
+        </div>
+        <p id="customerInfo" aria-live="polite" style="white-space:pre-line"></p>
+
         <!-- ORDER MANAGEMENT -->
         <h2 class="section-title">Quản lý đơn hàng</h2>
 
@@ -438,6 +446,11 @@
             Quản lý đơn hàng của khách hàng và cập nhật trạng thái giao hàng.
         </p>
 
+        <form class="actions" onsubmit="event.preventDefault(); loadOrders()">
+            <input id="orderSearch" aria-label="Tìm đơn hàng" placeholder="Mã đơn (TG-1 hoặc 1), tên hoặc SĐT bắt đầu bằng 0">
+            <button>Tìm đơn hàng</button>
+            <button type="button" onclick="$('orderSearch').value=''; loadOrders()">Xóa tìm kiếm</button>
+        </form>
         <div id="orderMessage" class="message"></div>
 
         <div class="table-wrapper">
@@ -488,7 +501,15 @@
         // =====================================
 
         function getToken() {
-            return $("token").value.trim();
+            const token = Auth.getToken();
+            if (!token || !Auth.isAdmin()) leaveAdmin();
+            return token;
+        }
+
+        function leaveAdmin(status) {
+            $("dashboard").hidden = true;
+            if (status === 401) Auth.clearSession();
+            location.replace(status === 403 || Auth.isLoggedIn() ? "index.html" : "account.html");
         }
 
         // =====================================
@@ -544,7 +565,8 @@
 
         async function apiRequest(endpoint, options = {}) {
             const headers = {
-                ...(options.headers || {})
+                ...(options.headers || {}),
+                Authorization: "Bearer " + getToken()
             };
 
             if (
@@ -566,6 +588,7 @@
                     response.status === 401 ||
                     response.status === 403
                 ) {
+                    leaveAdmin(response.status);
                     throw new Error(
                         "Token không hợp lệ hoặc tài khoản không có quyền Admin."
                     );
@@ -589,7 +612,7 @@
             const token = getToken();
 
             if (!token) {
-                showStatsMessage("Vui lòng nhập Admin JWT Token trước khi xem doanh thu.");
+                showStatsMessage("Vui lòng đăng nhập lại.");
                 return;
             }
 
@@ -790,7 +813,7 @@
             const token = getToken();
 
             if (!token) {
-                showMessage("Vui lòng nhập Admin JWT Token!");
+                showMessage("Vui lòng đăng nhập lại.");
                 return;
             }
 
@@ -924,7 +947,7 @@
             const token = getToken();
 
             if (!token) {
-                showMessage("Vui lòng nhập Admin JWT Token!");
+                showMessage("Vui lòng đăng nhập lại.");
                 return;
             }
 
@@ -965,7 +988,7 @@
             const file = fileInput?.files[0];
 
             if (!token) {
-                showMessage("Vui lòng nhập Admin JWT Token!");
+                showMessage("Vui lòng đăng nhập lại.");
                 return;
             }
 
@@ -1013,34 +1036,48 @@
         // LOAD ORDERS
         // =====================================
 
+        let orderRequest = 0;
         async function loadOrders() {
+            const seq = ++orderRequest;
+            const keyword = $("orderSearch").value.trim();
+            // TG- là mã đơn. Dãy số bắt đầu bằng 0 dùng để tìm điện thoại.
+            const match = /^TG-(\d+)$/i.exec(keyword) || /^([1-9]\d{0,8})$/.exec(keyword);
+            const search = match ? String(Number(match[1])) : keyword;
+            $("orderDetail").style.display = "none";
+            $("orderList").replaceChildren();
+            showOrderMessage("Đang tải…", true);
             const token = getToken();
 
             if (!token) {
                 showOrderMessage(
-                    "Vui lòng nhập Admin JWT Token trước khi tải đơn hàng."
+                    "Vui lòng đăng nhập lại."
                 );
                 return;
             }
 
             try {
-                const data = await apiRequest("/orders", {
+                const data = await apiRequest("/orders?search=" + encodeURIComponent(search), {
                     method: "GET",
                     headers: {
                         Authorization: `Bearer ${token}`
                     }
                 });
 
+                if (seq !== orderRequest) return;
                 orders = Array.isArray(data) ? data : [];
+                if (match) {
+                    orders = orders.filter(order => String(order.order_id) === search);
+                }
 
                 renderOrders();
 
                 showOrderMessage(
-                    `Đã tải ${orders.length} đơn hàng thành công.`,
+                    orders.length ? `Đã tải ${orders.length} đơn hàng thành công.` : "Không tìm thấy đơn hàng.",
                     true
                 );
 
             } catch (error) {
+                if (seq !== orderRequest) return;
                 showOrderMessage(
                     "Không tải được đơn hàng: " + error.message
                 );
@@ -1056,7 +1093,7 @@
 
             if (!orders.length) {
                 tbody.innerHTML =
-                    '<tr><td colspan="8">Chưa có đơn hàng.</td></tr>';
+                    '<tr><td colspan="8">Không tìm thấy đơn hàng.</td></tr>';
                 return;
             }
 
@@ -1130,7 +1167,7 @@
             const token = getToken();
 
             if (!token) {
-                showOrderMessage("Vui lòng nhập Admin JWT Token!");
+                showOrderMessage("Vui lòng đăng nhập lại.");
                 return;
             }
 
@@ -1243,7 +1280,7 @@
             const token = getToken();
 
             if (!token) {
-                showOrderMessage("Vui lòng nhập Admin JWT Token!");
+                showOrderMessage("Vui lòng đăng nhập lại.");
                 return;
             }
 
@@ -1293,7 +1330,93 @@
         // INITIALIZE
         // =====================================
 
-        loadCategories();
+        let customerRequest = 0;
+        let detailRequest = 0;
+
+        async function loadCustomers(message = "") {
+            const seq = ++customerRequest;
+            ++detailRequest;
+            $("customerInfo").textContent = "";
+            $("customerRows").replaceChildren();
+            $("customerMessage").textContent = "Đang tải…";
+            try {
+                const search = $("customerSearch").value.trim();
+                const list = await apiRequest("/customers?search=" + encodeURIComponent(search));
+                if (seq !== customerRequest) return;
+                $("customerRows").innerHTML = list.map(c => `
+                    <tr>
+                        <td>${escapeHTML(c.full_name)}</td>
+                        <td>${escapeHTML(c.email)}</td>
+                        <td>${escapeHTML(c.phone_number)}</td>
+                        <td>${c.is_active ? "Hoạt động" : "Đã khóa"}</td>
+                        <td>
+                            <button onclick="customerDetail(${Number(c.user_id)})">Chi tiết</button>
+                            <button onclick="changeCustomer(${Number(c.user_id)}, ${!c.is_active}, this)">
+                                ${c.is_active ? "Khóa" : "Mở khóa"}
+                            </button>
+                        </td>
+                    </tr>`).join("");
+                $("customerMessage").textContent = message + (list.length
+                    ? " Tổng số khách hàng hiển thị: " + list.length
+                    : " Không tìm thấy khách hàng.");
+            } catch (err) {
+                if (seq === customerRequest) $("customerMessage").textContent = message + " " + err.message;
+            }
+        }
+
+        async function customerDetail(id) {
+            const seq = ++detailRequest;
+            try {
+                const c = await apiRequest("/customers/" + id);
+                if (seq !== detailRequest) return;
+                $("customerInfo").textContent = [
+                    "Khách hàng #" + id + " • " + c.full_name,
+                    c.email, c.phone_number, c.address,
+                    "Ngày tạo: " + formatDate(c.created_at),
+                    c.is_active ? "Hoạt động" : "Đã khóa"
+                ].join("\n");
+            } catch (err) {
+                if (seq === detailRequest) $("customerInfo").textContent = err.message;
+            }
+        }
+
+        async function changeCustomer(id, active, button) {
+            const action = active ? "Mở khóa" : "Khóa";
+            if (!confirm(action + " tài khoản #" + id + "?")) return;
+            button.disabled = true;
+            try {
+                await apiRequest("/customers/" + id + "/status", {
+                    method: "PUT",
+                    body: JSON.stringify({ is_active: active })
+                });
+                await loadCustomers(action + " thành công.");
+            } catch (err) {
+                $("customerMessage").textContent = err.message;
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function startAdmin() {
+            if (!Auth.isLoggedIn() || !Auth.isAdmin()) return leaveAdmin();
+            try {
+                const user = await apiRequest("/users/profile");
+                if (user.role !== "Admin" || !user.is_active) return leaveAdmin(403);
+                $("gate").hidden = true;
+                $("dashboard").hidden = false;
+                loadCategories();
+                loadCustomers();
+                loadOrders();
+            } catch (err) {
+                $("gate").textContent = "Không thể xác thực. Kiểm tra API và tải lại trang. " + err.message;
+            }
+        }
+
+        window.addEventListener("storage", e => {
+            if (!e.key || ["techgear_token", "techgear_user"].includes(e.key)) location.reload();
+        });
+        window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+        startAdmin();
 
     </script>
 
