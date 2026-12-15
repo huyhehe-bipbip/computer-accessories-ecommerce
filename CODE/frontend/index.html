@@ -2,596 +2,609 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechGear - Esports Gear & Computer Accessories</title>
+    <style>
+        :root {
+            --tg-red: #dc2626;
+            --tg-red-dark: #b91c1c;
+            --tg-red-soft: #fef2f2;
+            --tg-black: #0f172a;
+            --tg-black-deep: #111827;
+            --tg-white: #ffffff;
+            --tg-bg: #f8fafc;
+            --tg-border: #e2e8f0;
+            --tg-text: #0f172a;
+            --tg-muted: #64748b;
+            --tg-green: #15803d;
+        }
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-    <meta name="description"
-          content="TechGear - Premium gaming and computer accessories.">
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: var(--tg-bg);
+            color: var(--tg-text);
+            line-height: 1.5;
+        }
 
-    <title>TechGear | Premium Gaming Accessories</title>
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
 
-    <link rel="icon" href="images/favicon.svg">
+        .navbar {
+            background: var(--tg-black-deep);
+            color: var(--tg-white);
+            border-bottom: 2px solid var(--tg-red);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
 
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/homepage.css">
+        .nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
 
-    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"
-            defer></script>
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+        }
 
-    <script src="js/api.js" defer></script>
-    <script src="js/auth.js" defer></script>
-    <script src="js/main.js" defer></script>
+        .brand-tag {
+            background: var(--tg-red);
+            color: #fff;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 5px;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+            .nav-links a {
+                color: #d1d5db;
+                transition: color 0.15s;
+            }
+
+                .nav-links a:hover,
+                .nav-links a.active {
+                    color: var(--tg-white);
+                }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cart-pill {
+            background: #1f2937;
+            border: 1px solid #374151;
+            color: #fff;
+            padding: 7px 13px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cart-count {
+            background: var(--tg-red);
+            color: #fff;
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-size: 11px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .btn-primary {
+            background: var(--tg-red);
+            color: #fff;
+        }
+
+            .btn-primary:hover {
+                background: var(--tg-red-dark);
+            }
+
+        .btn-outline-light {
+            border-color: #4b5563;
+            color: #fff;
+            background: transparent;
+        }
+
+            .btn-outline-light:hover {
+                background: #1f2937;
+            }
+
+        .btn-dark {
+            background: var(--tg-black);
+            color: #fff;
+        }
+
+            .btn-dark:hover {
+                background: #1e293b;
+            }
+
+        .hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #450a0a 100%);
+            color: #fff;
+            padding: 56px 20px;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        .hero-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.3fr 0.7fr;
+            gap: 28px;
+            align-items: center;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(220, 38, 38, 0.2);
+            border: 1px solid var(--tg-red);
+            color: #fca5a5;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .hero h1 {
+            font-size: 36px;
+            line-height: 1.2;
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+
+        .hero p {
+            color: #cbd5e1;
+            font-size: 15.5px;
+            max-width: 600px;
+            margin-bottom: 24px;
+        }
+
+        .hero-search {
+            display: flex;
+            gap: 8px;
+            max-width: 520px;
+            margin-bottom: 18px;
+        }
+
+            .hero-search input {
+                flex: 1;
+                padding: 11px 14px;
+                border-radius: 8px;
+                border: 1px solid #334155;
+                background: #0f172a;
+                color: #fff;
+                font-size: 14px;
+            }
+
+                .hero-search input:focus {
+                    outline: none;
+                    border-color: var(--tg-red);
+                }
+
+        .hero-card {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+            .hero-card h3 {
+                font-size: 16px;
+                color: #fca5a5;
+                margin-bottom: 12px;
+            }
+
+            .hero-card ul {
+                list-style: none;
+                display: grid;
+                gap: 10px;
+                font-size: 13.5px;
+                color: #e2e8f0;
+            }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .section-top {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+            .section-top h2 {
+                font-size: 23px;
+                font-weight: 800;
+                color: var(--tg-black);
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+                .section-top h2::before {
+                    content: "";
+                    width: 5px;
+                    height: 24px;
+                    background: var(--tg-red);
+                    border-radius: 3px;
+                    display: inline-block;
+                }
+
+            .section-top p {
+                font-size: 13.5px;
+                color: var(--tg-muted);
+                margin-top: 3px;
+            }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 16px;
+        }
+
+        .category-card {
+            background: var(--tg-white);
+            border: 1px solid var(--tg-border);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+            cursor: pointer;
+        }
+
+            .category-card:hover {
+                transform: translateY(-4px);
+                border-color: var(--tg-red);
+                box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+            }
+
+        .category-thumb {
+            width: 100%;
+            height: 125px;
+            background: var(--tg-black);
+            overflow: hidden;
+        }
+
+            .category-thumb img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+            }
+
+        .category-body {
+            padding: 14px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+            .category-body h3 {
+                font-size: 15.5px;
+                font-weight: 700;
+                color: var(--tg-black);
+                margin-bottom: 4px;
+            }
+
+            .category-body p {
+                font-size: 12px;
+                color: var(--tg-muted);
+                margin-bottom: 10px;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+
+        .category-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--tg-red);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .product-card {
+            background: var(--tg-white);
+            border: 1px solid var(--tg-border);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.18s, box-shadow 0.18s;
+        }
+
+            .product-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 20px rgba(15, 23, 42, 0.07);
+            }
+
+        .product-img-box {
+            position: relative;
+            height: 185px;
+            background: var(--tg-black);
+            overflow: hidden;
+        }
+
+            .product-img-box img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+            }
+
+        .product-cat-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(15, 23, 42, 0.88);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 6px;
+            border: 1px solid #334155;
+        }
+
+        .product-info {
+            padding: 15px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--tg-black);
+            margin-bottom: 8px;
+            min-height: 42px;
+        }
+
+        .price-box {
+            margin-bottom: 12px;
+        }
+
+        .member-price {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--tg-red);
+        }
+
+        .member-label {
+            font-size: 11px;
+            background: var(--tg-red-soft);
+            color: var(--tg-red);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+            margin-left: 4px;
+        }
+
+        .guest-price {
+            font-size: 12.5px;
+            color: var(--tg-muted);
+            margin-top: 2px;
+        }
+
+        .product-actions {
+            margin-top: auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--tg-black);
+            color: #fff;
+            border-left: 4px solid var(--tg-red);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+            display: none;
+            z-index: 999;
+        }
+
+        footer {
+            background: var(--tg-black-deep);
+            color: #9ca3af;
+            text-align: center;
+            padding: 24px 20px;
+            font-size: 13px;
+            margin-top: 30px;
+            border-top: 1px solid #1f2937;
+        }
+
+        @media (max-width: 1100px) {
+            .categories-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .hero-inner {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .categories-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
 </head>
+<body>
 
-<body class="gaming-home">
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="brand">
+                <span>TECHGEAR</span>
+                <span class="brand-tag">Store</span>
+            </a>
 
-    <!-- HEADER & HERO -->
-    <section class="gaming-hero">
+            <nav class="nav-links">
+                <a href="index.html" class="active">Home</a>
+                <a href="products.html">Products</a>
+                <a href="orders.html">My Orders</a>
+                <a href="admin.html" id="adminNavLink">Admin</a>
+            </nav>
 
-        <header class="gaming-header">
-            <div class="gaming-container header-inner">
-
-                <a href="index.html" class="gaming-logo">
-                    <span class="logo-symbol">T</span>
-                    Tech<span>Gear</span>
+            <div class="nav-actions">
+                <a href="cart.html" class="cart-pill">
+                    Cart <span class="cart-count" id="navCartCount">0</span>
                 </a>
-
-                <nav class="gaming-nav" id="gamingNav">
-
-                    <a href="index.html" class="active">
-                        Home
-                    </a>
-
-                    <a href="products.html">
-                        Shop
-                    </a>
-
-                    <a href="#categories">
-                        Categories
-                    </a>
-
-                    <a href="#featured">
-                        Products
-                    </a>
-
-                    <a href="#footer">
-                        Contact
-                    </a>
-
-                </nav>
-
-                <div class="header-actions">
-
-                    <form class="gaming-search" id="searchForm">
-
-                        <input
-                            type="search"
-                            id="searchInput"
-                            placeholder="Search products..."
-                            aria-label="Search products">
-
-                        <button type="submit"
-                                aria-label="Search">
-                            <i data-lucide="search"></i>
-                        </button>
-
-                    </form>
-
-                    <a href="account.html"
-                       class="header-icon"
-                       id="account-link"
-                       aria-label="My account">
-
-                        <i data-lucide="user-round"></i>
-
-                    </a>
-
-                    <a href="cart.html"
-                       class="header-icon cart-icon"
-                       aria-label="Shopping cart">
-
-                        <i data-lucide="shopping-bag"></i>
-
-                        <span id="cartCount"
-                              class="cart-count">0</span>
-
-                    </a>
-
-                    <button class="gaming-menu-toggle"
-                            id="menuToggle"
-                            type="button"
-                            aria-label="Toggle menu"
-                            aria-controls="gamingNav"
-                            aria-expanded="false">
-
-                        <i data-lucide="menu"></i>
-
-                    </button>
-
-                </div>
-
+                <span id="authNavArea">
+                    <a href="login.html" class="btn btn-outline-light">Login</a>
+                </span>
             </div>
-        </header>
-
-        <!-- HERO CONTENT -->
-        <div class="gaming-container hero-inner">
-
-            <div class="hero-content">
-
-                <p class="hero-eyebrow">
-                    Premium Gaming. Better Performance.
-                </p>
-
-                <h1>
-                    GEAR UP.
-                    <br>
-                    <span>GAME ON.</span>
-                </h1>
-
-                <div class="hero-offer">
-                    EXCLUSIVE
-                    <strong>MEMBER</strong>
-                    PRICES
-                </div>
-
-                <p class="hero-description">
-                    Discover premium accessories built
-                    for your ultimate gaming setup.
-                </p>
-
-                <a href="products.html"
-                   class="gaming-button">
-                    Shop Now
-                    <i data-lucide="arrow-right"></i>
-                </a>
-
-            </div>
-
         </div>
+    </header>
 
-        <div class="hero-curve"></div>
+    <section class="hero">
+        <div class="hero-inner">
+            <div>
+                <span class="hero-badge">Official Esports &amp; PC Hardware Store</span>
+                <h1>Upgrade Your Setup With Pro-Grade Gear</h1>
+                <p>
+                    Explore custom mechanical keyboards, ultra-lightweight wireless mice, 240Hz OLED monitors, and pro controllers with exclusive Member pricing.
+                </p>
 
+                <form class="hero-search" onsubmit="handleHeroSearch(event)">
+                    <input type="text" id="heroSearchInput" placeholder="Search Keychron, Logitech, Razer, OLED monitor...">
+                    <button type="submit" class="btn btn-primary">Search</button>
+                </form>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <a href="products.html" class="btn btn-primary">Browse All 24 Products</a>
+                    <a href="products.html?category=1" class="btn btn-outline-light">Explore Keyboards</a>
+                </div>
+            </div>
+
+            <div class="hero-card">
+                <h3>Why Shop at TechGear?</h3>
+                <ul>
+                    <li>✔ Instant Member Discount on every item</li>
+                    <li>✔ 100% Genuine Logitech, Razer, Keychron &amp; ASUS ROG</li>
+                    <li>✔ Fast nationwide delivery &amp; real-time order tracking</li>
+                    <li>✔ Live inventory synced directly with SQL Server</li>
+                </ul>
+            </div>
+        </div>
     </section>
 
-    <main>
-
-        <!-- PRODUCT CATEGORIES -->
-        <section class="gaming-categories" id="categories">
-
-            <div class="gaming-container">
-
-                <div class="category-list">
-
-                    <a href="products.html?category=keyboard"
-                       class="gaming-category">
-
-                        <div class="category-picture category-keyboard">
-                        </div>
-
-                        <h3>Keyboards</h3>
-
-                    </a>
-
-                    <a href="products.html?category=mouse"
-                       class="gaming-category">
-
-                        <div class="category-picture category-mouse">
-                        </div>
-
-                        <h3>Gaming Mice</h3>
-
-                    </a>
-
-                    <a href="products.html?category=headset"
-                       class="gaming-category">
-
-                        <div class="category-picture category-headset">
-                        </div>
-
-                        <h3>Headsets</h3>
-
-                    </a>
-
-                    <a href="products.html?category=accessory"
-                       class="gaming-category">
-
-                        <div class="category-picture category-accessories">
-                        </div>
-
-                        <h3>Accessories</h3>
-
-                    </a>
-
-                </div>
-
-            </div>
-
-        </section>
-
-        <!-- PROMOTIONAL BANNERS -->
-        <section class="gaming-promotions">
-
-            <div class="gaming-container promotion-grid">
-
-                <article class="promotion-banner keyboard-banner">
-
-                    <div class="promotion-content">
-
-                        <p>Upgrade Your Setup</p>
-
-                        <h2>
-                            MECHANICAL
-                            <br>
-                            KEYBOARDS
-                        </h2>
-
-                        <a href="products.html?category=keyboard"
-                           class="gaming-button">
-                            Shop Now
-                        </a>
-
-                    </div>
-
-                </article>
-
-                <article class="promotion-banner accessories-banner">
-
-                    <div class="promotion-content">
-
-                        <p>Built For Performance</p>
-
-                        <h2>
-                            GAMING
-                            <br>
-                            ACCESSORIES
-                        </h2>
-
-                        <a href="products.html"
-                           class="gaming-button">
-                            Shop Now
-                        </a>
-
-                    </div>
-
-                </article>
-
-            </div>
-
-        </section>
-
-        <!-- FEATURED PRODUCTS -->
-        <section class="gaming-featured" id="featured">
-
-            <div class="gaming-container">
-
-                <div class="gaming-section-heading">
-
-                    <span class="section-eyebrow">
-                        THE TECHGEAR COLLECTION
-                    </span>
-
-                    <h2>EXPLORE OUR FEATURED PRODUCTS</h2>
-
-                    <p>
-                        Discover the perfect gear for your setup.
-                    </p>
-
-                </div>
-
-                <!-- CATEGORY FILTER TABS -->
-                <div class="featured-tabs"
-                     id="featuredTabs">
-
-                    <button type="button"
-                            class="featured-tab active"
-                            data-category="all">
-                        All Products
-                    </button>
-
-                    <button type="button"
-                            class="featured-tab"
-                            data-category="keyboard">
-                        Keyboards
-                    </button>
-
-                    <button type="button"
-                            class="featured-tab"
-                            data-category="mouse">
-                        Gaming Mice
-                    </button>
-
-                    <button type="button"
-                            class="featured-tab"
-                            data-category="headset">
-                        Headsets
-                    </button>
-
-                    <button type="button"
-                            class="featured-tab"
-                            data-category="accessory">
-                        Accessories
-                    </button>
-
-                </div>
-
-                <!-- LOADING STATE -->
-                <div class="gaming-loading"
-                     id="loadingState">
-
-                    <div class="gaming-spinner"></div>
-
-                    <p>Loading products...</p>
-
-                </div>
-
-                <!-- API PRODUCT GRID -->
-                <div class="gaming-product-grid"
-                     id="featuredProducts"
-                     hidden>
-                </div>
-
-                <!-- EMPTY STATE -->
-                <div class="gaming-state"
-                     id="emptyState"
-                     hidden>
-
-                    <i data-lucide="package-open"></i>
-
-                    <h3>No products found</h3>
-
-                    <p>
-                        Products in this category
-                        will appear here.
-                    </p>
-
-                </div>
-
-                <!-- ERROR STATE -->
-                <div class="gaming-state"
-                     id="errorState"
-                     hidden>
-
-                    <i data-lucide="alert-circle"></i>
-
-                    <h3>Unable to load products</h3>
-
-                    <p>
-                        Please check your connection
-                        and try again.
-                    </p>
-
-                    <button type="button"
-                            class="gaming-button"
-                            id="retryProducts">
-                        Try Again
-                    </button>
-
-                </div>
-
-                <div class="view-all-wrapper">
-
-                    <a href="products.html"
-                       class="gaming-outline-button">
-
-                        View All Products
-
-                        <i data-lucide="arrow-right"></i>
-
-                    </a>
-
-                </div>
-
-            </div>
-
-        </section>
-
-        <!-- MEMBER PROMOTION -->
-        <section class="gaming-member-section">
-
-            <div class="gaming-container member-inner">
-
+    <main class="container">
+        <section style="margin-bottom: 46px;">
+            <div class="section-top">
                 <div>
-
-                    <span class="member-eyebrow">
-                        TECHGEAR MEMBERSHIP
-                    </span>
-
-                    <h2>
-                        BETTER GEAR.
-                        <br>
-                        BETTER PRICES.
-                    </h2>
-
-                    <p>
-                        Join TechGear and unlock exclusive
-                        member prices on your favorite products.
-                    </p>
-
+                    <h2>Shop by Category</h2>
+                    <p>Select any of our 6 specialized gear categories to filter products instantly</p>
                 </div>
-
-                <a href="account.html"
-                   class="gaming-button"
-                   id="memberAction">
-
-                    Become a Member
-
-                    <i data-lucide="arrow-right"></i>
-
-                </a>
-
+                <a href="products.html" class="btn btn-dark">View All Categories →</a>
             </div>
 
+            <div class="categories-grid" id="featuredCategories">
+                <p style="color:#64748b;">Loading categories...</p>
+            </div>
         </section>
 
-        <!-- STORE BENEFITS -->
-        <section class="gaming-benefits">
-
-            <div class="gaming-container benefits-grid">
-
-                <article class="gaming-benefit">
-
-                    <i data-lucide="truck"></i>
-
-                    <div>
-                        <h3>Delivery Service</h3>
-                        <p>Convenient order delivery</p>
-                    </div>
-
-                </article>
-
-                <article class="gaming-benefit">
-
-                    <i data-lucide="shield-check"></i>
-
-                    <div>
-                        <h3>Secure Shopping</h3>
-                        <p>Protected member accounts</p>
-                    </div>
-
-                </article>
-
-                <article class="gaming-benefit">
-
-                    <i data-lucide="badge-percent"></i>
-
-                    <div>
-                        <h3>Member Prices</h3>
-                        <p>Exclusive member benefits</p>
-                    </div>
-
-                </article>
-
-                <article class="gaming-benefit">
-
-                    <i data-lucide="package-check"></i>
-
-                    <div>
-                        <h3>Order Tracking</h3>
-                        <p>Track your purchase</p>
-                    </div>
-
-                </article>
-
+        <section>
+            <div class="section-top">
+                <div>
+                    <h2>Featured Gear &amp; New Arrivals</h2>
+                    <p>Latest additions across Keyboards, Gaming Mice, Headsets, Monitors, Controllers &amp; Accessories</p>
+                </div>
+                <a href="products.html" class="btn btn-primary">View Full Catalog →</a>
             </div>
 
+            <div class="products-grid" id="featuredProducts">
+                <p style="color:#64748b;">Loading featured products...</p>
+            </div>
         </section>
-
     </main>
 
-    <!-- FOOTER -->
-    <footer class="gaming-footer" id="footer">
+    <div class="toast" id="toastMsg"></div>
 
-        <div class="gaming-container footer-grid">
-
-            <div class="footer-brand">
-
-                <a href="index.html"
-                   class="gaming-logo">
-
-                    <span class="logo-symbol">T</span>
-                    Tech<span>Gear</span>
-
-                </a>
-
-                <p>
-                    Your destination for gaming gear
-                    and computer accessories.
-                    Upgrade your setup with TechGear.
-                </p>
-
-            </div>
-
-            <div class="footer-column">
-
-                <h3>SHOP</h3>
-
-                <a href="products.html">
-                    All Products
-                </a>
-
-                <a href="products.html?category=keyboard">
-                    Keyboards
-                </a>
-
-                <a href="products.html?category=mouse">
-                    Gaming Mice
-                </a>
-
-                <a href="products.html?category=headset">
-                    Headsets
-                </a>
-
-                <a href="products.html?category=accessory">
-                    Accessories
-                </a>
-
-            </div>
-
-            <div class="footer-column">
-
-                <h3>MY ACCOUNT</h3>
-
-                <a href="account.html">
-                    Login / Register
-                </a>
-
-                <a href="account.html">
-                    My Profile
-                </a>
-
-                <a href="cart.html">
-                    Shopping Cart
-                </a>
-
-                <a href="checkout.html">
-                    Checkout
-                </a>
-
-            </div>
-
-            <div class="footer-column">
-
-                <h3>ABOUT TECHGEAR</h3>
-
-                <p>
-                    Computer Accessories E-commerce
-                </p>
-
-                <p>
-                    Web Programming Project
-                </p>
-
-                <p>
-                    Ho Chi Minh City, Vietnam
-                </p>
-
-            </div>
-
-        </div>
-
-        <div class="footer-bottom">
-
-            <div class="gaming-container footer-bottom-inner">
-
-                <p>
-                    &copy; <span id="current-year">2026</span>
-                    TechGear. All rights reserved.
-                </p>
-
-                <div class="footer-payments">
-
-                    <span>COD</span>
-
-                    <span>Bank Transfer</span>
-
-                </div>
-
-            </div>
-
-        </div>
-
+    <footer>
+        TechGear E-Commerce Platform &bull; Synchronized with SQL Server &amp; ASP.NET Core Web API
     </footer>
 
+    <script src="js/main.js"></script>
 </body>
 </html>

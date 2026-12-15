@@ -1,5 +1,4 @@
-
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 [ApiController]
 public class CategoriesController : ControllerBase
 {
+    private const int MaxCategoryNameLength = 100;
+
     private readonly AppDbContext _context;
 
     public CategoriesController(AppDbContext context)
@@ -14,10 +15,6 @@ public class CategoriesController : ControllerBase
         _context = context;
     }
 
-    // ==========================================
-    // 1. GET ALL CATEGORIES
-    // GET: api/categories
-    // ==========================================
     [HttpGet]
     public async Task<IActionResult> GetCategories()
     {
@@ -30,10 +27,6 @@ public class CategoriesController : ControllerBase
         return Ok(categories);
     }
 
-    // ==========================================
-    // 2. GET CATEGORY BY ID
-    // GET: api/categories/{id}
-    // ==========================================
     [HttpGet("{id}")]
     public async Task<IActionResult> GetCategory(int id)
     {
@@ -45,44 +38,45 @@ public class CategoriesController : ControllerBase
         {
             return NotFound(new
             {
-                message = "Category not found."
+                message = "Không tìm thấy danh mục."
             });
         }
 
         return Ok(category);
     }
 
-    // ==========================================
-    // 3. CREATE CATEGORY - ADMIN
-    // POST: api/categories
-    // ==========================================
     [HttpPost]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> CreateCategory(
-        [FromBody] Category category)
+    public async Task<IActionResult> CreateCategory([FromBody] Category category)
     {
-        if (category == null ||
-            string.IsNullOrWhiteSpace(category.category_name))
+        if (category == null || string.IsNullOrWhiteSpace(category.category_name))
         {
             return BadRequest(new
             {
-                message = "Category name is required."
+                message = "Tên danh mục không được để trống."
             });
         }
 
         string categoryName = category.category_name.Trim();
+
+        if (categoryName.Length > MaxCategoryNameLength)
+        {
+            return BadRequest(new
+            {
+                message = $"Tên danh mục không được vượt quá {MaxCategoryNameLength} ký tự."
+            });
+        }
+
         string normalizedName = categoryName.ToLower();
 
-        // Prevent duplicate category names.
         bool categoryExists = await _context.categories
-            .AnyAsync(c =>
-                c.category_name.Trim().ToLower() == normalizedName);
+            .AnyAsync(c => c.category_name.Trim().ToLower() == normalizedName);
 
         if (categoryExists)
         {
-            return Conflict(new
+            return BadRequest(new
             {
-                message = "Category name already exists."
+                message = $"Danh mục \"{categoryName}\" đã tồn tại. Vui lòng nhập tên khác."
             });
         }
 
@@ -100,43 +94,40 @@ public class CategoriesController : ControllerBase
         );
     }
 
-    // ==========================================
-    // 4. UPDATE CATEGORY - ADMIN
-    // PUT: api/categories/{id}
-    // ==========================================
     [HttpPut("{id}")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> UpdateCategory(
-        int id,
-        [FromBody] Category updatedCategory)
+    public async Task<IActionResult> UpdateCategory(int id, [FromBody] Category updatedCategory)
     {
-        if (updatedCategory == null ||
-            string.IsNullOrWhiteSpace(
-                updatedCategory.category_name))
+        if (updatedCategory == null || string.IsNullOrWhiteSpace(updatedCategory.category_name))
         {
             return BadRequest(new
             {
-                message = "Category name is required."
+                message = "Tên danh mục không được để trống."
             });
         }
 
-        var category = await _context.categories
-            .FindAsync(id);
+        var category = await _context.categories.FindAsync(id);
 
         if (category == null)
         {
             return NotFound(new
             {
-                message = "Category not found."
+                message = "Không tìm thấy danh mục."
             });
         }
 
-        string categoryName =
-            updatedCategory.category_name.Trim();
+        string categoryName = updatedCategory.category_name.Trim();
+
+        if (categoryName.Length > MaxCategoryNameLength)
+        {
+            return BadRequest(new
+            {
+                message = $"Tên danh mục không được vượt quá {MaxCategoryNameLength} ký tự."
+            });
+        }
 
         string normalizedName = categoryName.ToLower();
 
-        // Exclude the current category from duplicate checking.
         bool categoryExists = await _context.categories
             .AnyAsync(c =>
                 c.category_id != id &&
@@ -144,9 +135,9 @@ public class CategoriesController : ControllerBase
 
         if (categoryExists)
         {
-            return Conflict(new
+            return BadRequest(new
             {
-                message = "Category name already exists."
+                message = $"Danh mục \"{categoryName}\" đã tồn tại. Vui lòng nhập tên khác."
             });
         }
 
@@ -156,39 +147,34 @@ public class CategoriesController : ControllerBase
 
         return Ok(new
         {
-            message = "Category updated successfully.",
+            message = "Cập nhật danh mục thành công.",
             category
         });
     }
 
-    // ==========================================
-    // 5. DELETE CATEGORY - ADMIN
-    // DELETE: api/categories/{id}
-    // ==========================================
     [HttpDelete("{id}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteCategory(int id)
     {
-        var category = await _context.categories
-            .FindAsync(id);
+        var category = await _context.categories.FindAsync(id);
 
         if (category == null)
         {
             return NotFound(new
             {
-                message = "Category not found."
+                message = "Không tìm thấy danh mục."
             });
         }
 
-        // Prevent deletion of categories containing products.
-        bool hasProducts = await _context.products
-            .AnyAsync(p => p.category_id == id);
+        int productCount = await _context.products
+            .CountAsync(p => p.category_id == id);
 
-        if (hasProducts)
+        if (productCount > 0)
         {
             return BadRequest(new
             {
-                message = "Cannot delete a category that contains products."
+                message = $"Không thể xóa danh mục \"{category.category_name}\" vì đang có {productCount} sản phẩm thuộc danh mục này.",
+                product_count = productCount
             });
         }
 
@@ -202,13 +188,13 @@ public class CategoriesController : ControllerBase
         {
             return BadRequest(new
             {
-                message = "The category cannot be deleted because it is currently in use."
+                message = "Không thể xóa danh mục vì đang được sử dụng ở dữ liệu khác."
             });
         }
 
         return Ok(new
         {
-            message = "Category deleted successfully.",
+            message = "Xóa danh mục thành công.",
             category_id = id
         });
     }
