@@ -91,43 +91,56 @@ function showToast(message) {
     }, 2600);
 }
 
-function getCart() {
+function isMemberView() {
+    return Boolean(window.Auth && Auth.isLoggedIn() && !Auth.isAdmin());
+}
+
+async function updateCartBadge() {
+    const badge = document.getElementById("navCartCount");
+    const api = window.TechGearAPI;
+    if (!badge) return;
+    const hasCart = localStorage.getItem("techgear_token") || localStorage.getItem("techgear_cart_session");
+    if (!api || !hasCart) {
+        badge.textContent = 0;
+        return;
+    }
     try {
-        const raw = localStorage.getItem("cart") || localStorage.getItem("techgear_cart");
-        const parsed = JSON.parse(raw || "[]");
-        return Array.isArray(parsed) ? parsed : [];
+        const cart = await api.getCart();
+        badge.textContent = Number(cart.total_items) || 0;
     } catch (_) {
-        return [];
+        /* keep the previous value when the API is unreachable */
     }
 }
 
-function updateCartBadge() {
-    const cart = getCart();
-    const totalQty = cart.reduce((sum, item) => sum + Number(item.quantity || 1), 0);
-    const badge = document.getElementById("navCartCount");
-    if (badge) badge.textContent = totalQty;
-}
-
 function updateAuthNavbar() {
-    const token = localStorage.getItem("token") || localStorage.getItem("jwtToken");
     const authArea = document.getElementById("authNavArea");
+    const adminLink = document.getElementById("adminNavLink");
+    const auth = window.Auth;
+    const loggedIn = Boolean(auth && auth.isLoggedIn());
+
+    if (adminLink) adminLink.hidden = !(auth && loggedIn && auth.isAdmin());
     if (!authArea) return;
 
-    if (token) {
-        const userName = localStorage.getItem("full_name") || localStorage.getItem("userName") || "Member";
+    if (loggedIn) {
+        const user = auth.getUser() || {};
+        const userName = user.full_name || "My Account";
         authArea.innerHTML = `
-            <span style="font-size:13px;color:#e2e8f0;margin-right:8px;">Hi, <strong>${escapeHTML(userName)}</strong></span>
+            <a href="account.html" class="nav-user" style="font-size:13px;color:#e2e8f0;margin-right:8px;">Hi, <strong>${escapeHTML(userName)}</strong></a>
             <button type="button" class="btn btn-outline-light" onclick="logoutUser()">Logout</button>
         `;
+    } else {
+        authArea.innerHTML = `<a href="account.html" class="btn btn-outline-light">Login</a>`;
     }
 }
 
 function logoutUser() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("jwtToken");
-    localStorage.removeItem("role");
-    localStorage.removeItem("full_name");
-    window.location.reload();
+    if (window.Auth) {
+        Auth.logout();
+    } else {
+        localStorage.removeItem("techgear_token");
+        localStorage.removeItem("techgear_user");
+        window.location.href = "account.html";
+    }
 }
 
 function handleHeroSearch(event) {
@@ -140,7 +153,7 @@ function handleHeroSearch(event) {
     window.location.href = `products.html?search=${encodeURIComponent(keyword)}`;
 }
 
-function addToCart(productId) {
+async function addToCart(productId) {
     const product = allProductsCache.find(p => Number(p.product_id) === Number(productId));
     if (!product) {
         showToast("Product not found.");
@@ -150,35 +163,20 @@ function addToCart(productId) {
         showToast("This product is currently out of stock.");
         return;
     }
-
-    const isLoggedIn = Boolean(localStorage.getItem("token") || localStorage.getItem("jwtToken"));
-    const unitPrice = isLoggedIn ? Number(product.member_price) : Number(product.guest_price);
-
-    const cart = getCart();
-    const existing = cart.find(item => Number(item.product_id) === Number(productId));
-
-    if (existing) {
-        if (existing.quantity + 1 > Number(product.stock_quantity)) {
-            showToast(`Only ${product.stock_quantity} unit(s) available in stock.`);
-            return;
-        }
-        existing.quantity += 1;
-    } else {
-        cart.push({
-            product_id: Number(product.product_id),
-            product_name: product.product_name,
-            guest_price: Number(product.guest_price),
-            member_price: Number(product.member_price),
-            price: unitPrice,
-            image_url: product.image_url || "",
-            quantity: 1
-        });
+    if (!window.TechGearAPI) {
+        showToast("Cart service is unavailable. Please reload the page.");
+        return;
     }
 
-    localStorage.setItem("cart", JSON.stringify(cart));
-    localStorage.setItem("techgear_cart", JSON.stringify(cart));
-    updateCartBadge();
-    showToast(`Added "${product.product_name}" to cart!`);
+    try {
+        await window.TechGearAPI.addCartItem(Number(product.product_id), 1);
+        await updateCartBadge();
+        showToast(`Added "${product.product_name}" to cart!`);
+    } catch (error) {
+        showToast(error.status === 401
+            ? "Your session has expired. Please sign in again."
+            : (error.message || "Could not add this product to the cart."));
+    }
 }
 
 function sortCategoriesStandard(list) {
@@ -274,6 +272,26 @@ function renderFeaturedCategories(categories, products) {
     }).join("");
 }
 
+function priceBlockHTML(product) {
+    if (isMemberView()) {
+        return `
+                        <div class="member-price">
+                            ${formatPrice(product.member_price)}
+                            <span class="member-label">Member</span>
+                        </div>
+                        <div class="guest-price">
+                            Guest: ${formatPrice(product.guest_price)}
+                        </div>`;
+    }
+    return `
+                        <div class="member-price">
+                            ${formatPrice(product.guest_price)}
+                        </div>
+                        <div class="guest-price">
+                            Member: ${formatPrice(product.member_price)} &middot; <a href="account.html">Sign in</a>
+                        </div>`;
+}
+
 function renderFeaturedProducts(products, categories) {
     const grid = document.getElementById("featuredProducts");
     if (!grid) return;
@@ -297,7 +315,7 @@ function renderFeaturedProducts(products, categories) {
 
         return `
             <article class="product-card">
-                <a href="product-detail.html?id=${id}" class="product-img-box">
+                <a href="product-details.html?id=${id}" class="product-img-box">
                     <span class="product-cat-badge">${escapeHTML(catName)}</span>
                     <img
                         src="${escapeHTML(imgSrc)}"
@@ -306,20 +324,14 @@ function renderFeaturedProducts(products, categories) {
                     >
                 </a>
                 <div class="product-info">
-                    <a href="product-detail.html?id=${id}" class="product-title">
+                    <a href="product-details.html?id=${id}" class="product-title">
                         ${escapeHTML(product.product_name)}
                     </a>
                     <div class="price-box">
-                        <div class="member-price">
-                            ${formatPrice(product.member_price)}
-                            <span class="member-label">Member</span>
-                        </div>
-                        <div class="guest-price">
-                            Guest: ${formatPrice(product.guest_price)}
-                        </div>
+                        ${priceBlockHTML(product)}
                     </div>
                     <div class="product-actions">
-                        <a href="product-detail.html?id=${id}" class="btn btn-dark">Details</a>
+                        <a href="product-details.html?id=${id}" class="btn btn-dark">Details</a>
                         <button
                             type="button"
                             class="btn btn-primary"
@@ -339,4 +351,11 @@ document.addEventListener("DOMContentLoaded", () => {
     updateCartBadge();
     updateAuthNavbar();
     loadHomeData();
+});
+
+window.addEventListener("cartChanged", updateCartBadge);
+window.addEventListener("authChanged", () => {
+    updateAuthNavbar();
+    updateCartBadge();
+    if (allProductsCache.length) loadHomeData();
 });

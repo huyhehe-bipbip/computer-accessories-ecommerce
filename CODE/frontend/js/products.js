@@ -65,21 +65,55 @@ function showToast(message) {
     }, 2600);
 }
 
-function getCart() {
+function isMemberView() {
+    return Boolean(window.Auth && Auth.isLoggedIn() && !Auth.isAdmin());
+}
+
+async function updateCartBadge() {
+    const badge = $("navCartCount");
+    const api = window.TechGearAPI;
+    if (!badge) return;
+    const hasCart = localStorage.getItem("techgear_token") || localStorage.getItem("techgear_cart_session");
+    if (!api || !hasCart) {
+        badge.textContent = 0;
+        return;
+    }
     try {
-        const raw = localStorage.getItem("cart") || localStorage.getItem("techgear_cart");
-        const parsed = JSON.parse(raw || "[]");
-        return Array.isArray(parsed) ? parsed : [];
+        const cart = await api.getCart();
+        badge.textContent = Number(cart.total_items) || 0;
     } catch (_) {
-        return [];
+        /* keep the previous value when the API is unreachable */
     }
 }
 
-function updateCartBadge() {
-    const cart = getCart();
-    const totalQty = cart.reduce((sum, item) => sum + Number(item.quantity || 1), 0);
-    const badge = $("navCartCount");
-    if (badge) badge.textContent = totalQty;
+function updateAuthNavbar() {
+    const authArea = $("authNavArea");
+    const adminLink = $("adminNavLink");
+    const auth = window.Auth;
+    const loggedIn = Boolean(auth && auth.isLoggedIn());
+
+    if (adminLink) adminLink.hidden = !(auth && loggedIn && auth.isAdmin());
+    if (!authArea) return;
+
+    if (loggedIn) {
+        const user = auth.getUser() || {};
+        authArea.innerHTML = `
+            <a href="account.html" class="nav-user">Hi, <strong>${escapeHTML(user.full_name || "My Account")}</strong></a>
+            <button type="button" class="btn btn-outline-light" onclick="logoutUser()">Logout</button>
+        `;
+    } else {
+        authArea.innerHTML = `<a href="account.html" class="btn btn-outline-light">Login</a>`;
+    }
+}
+
+function logoutUser() {
+    if (window.Auth) {
+        Auth.logout();
+    } else {
+        localStorage.removeItem("techgear_token");
+        localStorage.removeItem("techgear_user");
+        window.location.href = "account.html";
+    }
 }
 
 function sortCategoriesStandard(list) {
@@ -333,7 +367,7 @@ function renderPaginatedProducts() {
 
         return `
             <article class="product-card">
-                <a href="product-detail.html?id=${id}" class="product-img-box">
+                <a href="product-details.html?id=${id}" class="product-img-box">
                     <span class="product-cat-badge">${escapeHTML(catName)}</span>
                     ${stockTag}
                     <img
@@ -343,19 +377,15 @@ function renderPaginatedProducts() {
                     >
                 </a>
                 <div class="product-info">
-                    <a href="product-detail.html?id=${id}" class="product-title">
+                    <a href="product-details.html?id=${id}" class="product-title">
                         ${escapeHTML(product.product_name)}
                     </a>
                     <p class="product-desc">${escapeHTML(product.description || "")}</p>
                     <div class="price-box">
-                        <div class="member-price">
-                            ${formatPrice(product.member_price)}
-                            <span class="member-label">Member</span>
-                        </div>
-                        <div class="guest-price">Guest: ${formatPrice(product.guest_price)}</div>
+                        ${priceBlockHTML(product)}
                     </div>
                     <div class="product-actions">
-                        <a href="product-detail.html?id=${id}" class="btn btn-dark">Details</a>
+                        <a href="product-details.html?id=${id}" class="btn btn-dark">Details</a>
                         <button
                             type="button"
                             class="btn btn-primary"
@@ -371,6 +401,20 @@ function renderPaginatedProducts() {
     }).join("");
 
     renderPaginationControls(totalPages);
+}
+
+function priceBlockHTML(product) {
+    if (isMemberView()) {
+        return `
+                        <div class="member-price">
+                            ${formatPrice(product.member_price)}
+                            <span class="member-label">Member</span>
+                        </div>
+                        <div class="guest-price">Guest: ${formatPrice(product.guest_price)}</div>`;
+    }
+    return `
+                        <div class="member-price">${formatPrice(product.guest_price)}</div>
+                        <div class="guest-price">Member: ${formatPrice(product.member_price)} &middot; <a href="account.html">Sign in</a></div>`;
 }
 
 function renderPaginationControls(totalPages) {
@@ -410,45 +454,37 @@ function goToPage(page) {
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function addToCart(productId) {
+async function addToCart(productId) {
     const product = allProducts.find(p => Number(p.product_id) === Number(productId));
     if (!product || Number(product.stock_quantity || 0) <= 0) {
         showToast("Product is unavailable.");
         return;
     }
-
-    const isLoggedIn = Boolean(localStorage.getItem("token") || localStorage.getItem("jwtToken"));
-    const unitPrice = isLoggedIn ? Number(product.member_price) : Number(product.guest_price);
-
-    const cart = getCart();
-    const existing = cart.find(item => Number(item.product_id) === Number(productId));
-
-    if (existing) {
-        if (existing.quantity + 1 > Number(product.stock_quantity)) {
-            showToast(`Only ${product.stock_quantity} unit(s) available.`);
-            return;
-        }
-        existing.quantity += 1;
-    } else {
-        cart.push({
-            product_id: Number(product.product_id),
-            product_name: product.product_name,
-            guest_price: Number(product.guest_price),
-            member_price: Number(product.member_price),
-            price: unitPrice,
-            image_url: product.image_url || "",
-            quantity: 1
-        });
+    if (!window.TechGearAPI) {
+        showToast("Cart service is unavailable. Please reload the page.");
+        return;
     }
 
-    localStorage.setItem("cart", JSON.stringify(cart));
-    localStorage.setItem("techgear_cart", JSON.stringify(cart));
-    updateCartBadge();
-    showToast(`Added "${product.product_name}" to cart!`);
+    try {
+        await window.TechGearAPI.addCartItem(Number(product.product_id), 1);
+        await updateCartBadge();
+        showToast(`Added "${product.product_name}" to cart!`);
+    } catch (error) {
+        showToast(error.status === 401
+            ? "Your session has expired. Please sign in again."
+            : (error.message || "Could not add this product to the cart."));
+    }
+}
+
+function syncPriceTierWithLogin() {
+    const tier = $("priceTierSelect");
+    if (tier) tier.value = isMemberView() ? "member" : "guest";
 }
 
 async function initCatalogPage() {
     updateCartBadge();
+    updateAuthNavbar();
+    syncPriceTierWithLogin();
 
     try {
         const [catRes, prodRes] = await Promise.all([
@@ -493,3 +529,11 @@ async function initCatalogPage() {
 }
 
 document.addEventListener("DOMContentLoaded", initCatalogPage);
+
+window.addEventListener("cartChanged", updateCartBadge);
+window.addEventListener("authChanged", () => {
+    updateAuthNavbar();
+    updateCartBadge();
+    syncPriceTierWithLogin();
+    if (allProducts.length) applyFilters(false);
+});

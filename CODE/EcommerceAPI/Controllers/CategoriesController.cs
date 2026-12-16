@@ -82,6 +82,8 @@ public class CategoriesController : ControllerBase
 
         category.category_id = 0;
         category.category_name = categoryName;
+        category.description = string.IsNullOrWhiteSpace(category.description) ? null : category.description.Trim();
+        category.image_url = string.IsNullOrWhiteSpace(category.image_url) ? null : category.image_url.Trim();
 
         _context.categories.Add(category);
 
@@ -142,6 +144,11 @@ public class CategoriesController : ControllerBase
         }
 
         category.category_name = categoryName;
+        category.description = string.IsNullOrWhiteSpace(updatedCategory.description) ? null : updatedCategory.description.Trim();
+        if (updatedCategory.image_url != null)
+        {
+            category.image_url = string.IsNullOrWhiteSpace(updatedCategory.image_url) ? null : updatedCategory.image_url.Trim();
+        }
 
         await _context.SaveChangesAsync();
 

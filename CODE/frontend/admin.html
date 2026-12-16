@@ -1532,7 +1532,7 @@
         // =====================================
 
         function detectStoredToken() {
-            const directKeys = ["token", "jwtToken", "adminToken", "accessToken", "authToken"];
+            const directKeys = ["techgear_token", "token", "jwtToken", "adminToken", "accessToken", "authToken"];
             for (const key of directKeys) {
                 const val = localStorage.getItem(key);
                 if (val && val.length > 20) {
@@ -1656,8 +1656,11 @@
             const data = await response.json().catch(() => null);
 
             if (!response.ok) {
-                if (response.status === 401 || response.status === 403) {
-                    throw new Error("Token không hợp lệ, đã hết hạn hoặc tài khoản không có quyền Admin.");
+                if (response.status === 401) {
+                    throw new Error("Phiên đăng nhập không hợp lệ hoặc đã hết hạn (401). Vui lòng đăng nhập lại bằng tài khoản Admin.");
+                }
+                if (response.status === 403) {
+                    throw new Error("Tài khoản hiện tại không có quyền Admin (403).");
                 }
                 throw new Error(
                     data?.message ||

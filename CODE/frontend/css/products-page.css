@@ -1,0 +1,179 @@
+/* TechGear - Products page fixed header (TASK-11 sticky header fix).
+   Loaded only by products.html, after style.css. Selectors are scoped to .page-products
+   except the header-height tokens below, which exist only on this page. */
+
+:root {
+    --header-height: 68px;
+}
+
+@media (max-width: 992px) {
+    :root {
+        --header-height: 114px;
+    }
+}
+
+@media (max-width: 600px) {
+    :root {
+        --header-height: 122px;
+    }
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-height) + var(--section-gap));
+}
+
+.page-products .navbar,
+.page-products header.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    min-height: var(--header-height);
+    background-color: var(--tg-black-deep);
+    color: #ffffff;
+    border-bottom: 2px solid var(--tg-red);
+    z-index: var(--z-header);
+    display: flex;
+    align-items: center;
+}
+
+.page-products .nav-container {
+    width: 100%;
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.page-products .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #ffffff;
+    flex-shrink: 0;
+}
+
+.page-products .brand-tag {
+    background-color: var(--tg-red);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 5px;
+    text-transform: uppercase;
+}
+
+.page-products .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.page-products .nav-links a {
+        color: #d1d5db;
+        padding: 4px 0;
+        transition: color 0.16s ease;
+    }
+
+.page-products .nav-links a:hover,
+.page-products .nav-links a.active {
+            color: #ffffff;
+        }
+
+.page-products .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.page-products .cart-pill {
+    background-color: #1f2937;
+    border: 1px solid #374151;
+    color: #ffffff;
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.page-products .cart-count {
+    background-color: var(--tg-red);
+    color: #ffffff;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.page-products .btn-outline-light {
+    background-color: transparent;
+    border-color: #4b5563;
+    color: #ffffff;
+}
+
+.page-products .btn-outline-light:hover:not(:disabled) {
+        background-color: #1f2937;
+    }
+
+@media (max-width: 992px) {
+    .page-products .nav-container {
+            padding: 10px 16px;
+            row-gap: 8px;
+        }
+    .page-products .nav-links {
+            order: 3;
+            width: 100%;
+            justify-content: flex-start;
+            gap: 16px;
+            padding-top: 8px;
+            border-top: 1px solid #1f2937;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+}
+
+@media (max-width: 600px) {
+    .page-products .brand {
+            font-size: 18px;
+        }
+    .page-products .nav-links {
+            font-size: 13px;
+            gap: 14px;
+        }
+}
+
+.page-products [hidden] {
+    display: none !important;
+}
+
+.page-products #authNavArea {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.page-products .nav-user {
+    font-size: 13px;
+    color: #e2e8f0;
+    white-space: nowrap;
+}
+
+.page-products .guest-price a {
+    color: var(--tg-red);
+    font-weight: 600;
+}

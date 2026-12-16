@@ -41,7 +41,13 @@ BEGIN TRY
         ADD user_id INT NULL;
     END;
 
-    -- 3. Allow nullable Guest session
+    -- 3. Guest session column (add if missing) and allow NULL
+    IF COL_LENGTH('dbo.cart_items', 'session_id') IS NULL
+    BEGIN
+        ALTER TABLE dbo.cart_items
+        ADD session_id NVARCHAR(100) NULL;
+    END;
+
     IF EXISTS (
         SELECT 1
         FROM sys.columns
@@ -108,9 +114,11 @@ BEGIN TRY
           AND name = 'UX_cart_items_guest'
     )
     BEGIN
-        CREATE UNIQUE NONCLUSTERED INDEX UX_cart_items_guest
-        ON dbo.cart_items(session_id, product_id)
-        WHERE session_id IS NOT NULL;
+        EXEC sp_executesql N'
+            CREATE UNIQUE NONCLUSTERED INDEX UX_cart_items_guest
+            ON dbo.cart_items(session_id, product_id)
+            WHERE session_id IS NOT NULL;
+        ';
     END;
 
     -- 9. Prevent duplicate Member cart products

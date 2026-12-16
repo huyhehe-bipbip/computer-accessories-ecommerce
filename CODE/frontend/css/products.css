@@ -2,7 +2,7 @@
     background-color: var(--tg-bg);
 }
 
-    .page-products .catalog-header {
+    .page-products .catalog-banner {
         background-color: var(--tg-black);
         color: #ffffff;
         padding-top: calc(var(--header-height) + 26px);
@@ -12,19 +12,19 @@
         border-bottom: 1px solid #1e293b;
     }
 
-.catalog-header-inner {
+.catalog-banner-inner {
     max-width: var(--container-max);
     margin: 0 auto;
 }
 
-.catalog-header h1 {
+.catalog-banner h1 {
     font-size: 26px;
     font-weight: 800;
     line-height: 1.25;
     margin-bottom: 6px;
 }
 
-.catalog-header p {
+.catalog-banner p {
     font-size: 13.5px;
     color: #cbd5e1;
     margin-bottom: 16px;
@@ -411,14 +411,14 @@
 }
 
 @media (max-width: 600px) {
-    .page-products .catalog-header {
+    .page-products .catalog-banner {
         padding-top: calc(var(--header-height) + 18px);
         padding-right: 16px;
         padding-bottom: 20px;
         padding-left: 16px;
     }
 
-    .catalog-header h1 {
+    .catalog-banner h1 {
         font-size: 21px;
     }
 
