@@ -1,6 +1,6 @@
--- =============================================
+﻿-- =============================================
 -- TechGear - 03_products.sql
--- Seed 6 danh muc + 24 san pham. KHONG xoa du lieu cua nguoi dung:
+-- Seed 6 danh muc + 27 san pham. KHONG xoa du lieu cua nguoi dung:
 --   * chi them danh muc/san pham con thieu (so khop theo ten), chay lai nhieu lan an toan;
 --   * khong dung toi orders, order_items, cart_items.
 --
@@ -62,6 +62,21 @@ BEGIN TRY
         category_name NVARCHAR(100), image_url NVARCHAR(500), days_ago INT);
     INSERT INTO @seed (product_name, description, guest_price, member_price, stock_quantity, category_name, image_url, days_ago)
     VALUES
+        (N'Bàn phím cơ Keychron K2',
+         N'Bàn phím cơ không dây layout 75%',
+         1850000, 1650000, 45, N'Keyboards',
+         N'/images/products/keychron-k2.webp', 27),
+
+        (N'Chuột Logitech G Pro X',
+         N'Chuột gaming không dây siêu nhẹ',
+         2990000, 2790000, 30, N'Gaming Mice',
+         N'/images/products/logitech-g-pro-x.jpg', 26),
+
+        (N'Tai nghe HyperX Cloud II',
+         N'Tai nghe gaming giả lập âm thanh vòm 7.1',
+         1990000, 1790000, 20, N'Headsets',
+         N'/images/products/hyperx-cloud-2.webp', 25),
+
         (N'Keychron Q1 Pro QMK/VIA Wireless Custom Keyboard',
          N'75% layout CNC aluminum body, double-gasket mount, hot-swappable Keychron K Pro switches, Bluetooth 5.1 & USB-C.',
          4290000, 3990000, 18, N'Keyboards', N'/images/products/keychron-q1-pro.png', 24),
@@ -165,9 +180,28 @@ BEGIN TRY
     JOIN dbo.categories c ON c.category_name = s.category_name
     WHERE NOT EXISTS (SELECT 1 FROM dbo.products p WHERE p.product_name = s.product_name);
 
+    -- Synchronize image paths for sample products.
+    UPDATE p
+    SET p.image_url = s.image_url
+    FROM dbo.products p
+    JOIN @seed s ON p.product_name = s.product_name
+    WHERE ISNULL(p.image_url, N'') <> s.image_url;
+
     COMMIT TRANSACTION;
-    PRINT N'Seed hoan tat: ' + CAST((SELECT COUNT(*) FROM dbo.categories) AS NVARCHAR(10)) + N' danh muc, '
-        + CAST((SELECT COUNT(*) FROM dbo.products) AS NVARCHAR(10)) + N' san pham.';
+    DECLARE @TotalCategories INT;
+DECLARE @TotalProducts INT;
+
+SELECT @TotalCategories = COUNT(*)
+FROM dbo.categories;
+
+SELECT @TotalProducts = COUNT(*)
+FROM dbo.products;
+
+PRINT N'Seed hoan tat: '
+    + CAST(@TotalCategories AS NVARCHAR(10))
+    + N' danh muc, '
+    + CAST(@TotalProducts AS NVARCHAR(10))
+    + N' san pham.';
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0
@@ -175,3 +209,4 @@ BEGIN CATCH
     THROW;
 END CATCH
 GO
+
