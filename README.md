@@ -1,27 +1,76 @@
-# computer-accessories-ecommerce
-E-commerce website for computer accessories (TechGear): ASP.NET Core Web API + EF Core + SQL Server, frontend HTML/CSS/JS thuần.
+# TechGear · Cửa hàng phụ kiện máy tính
 
-## Cài đặt cơ sở dữ liệu
+TechGear cho phép khách mua phụ kiện máy tính, áp dụng mã giảm giá và theo dõi đơn hàng. Quản trị viên dùng cùng hệ thống để quản lý hàng hóa, khách hàng, thanh toán và doanh số.
 
-Database duy nhất là `EcommerceDB` (khớp `CODE/EcommerceAPI/appsettings.json`). Chỉnh `Server=` trong `DefaultConnection` cho đúng máy của bạn.
+[Hướng dẫn cài đặt](SETUP.md) · [Sơ đồ cơ sở dữ liệu](DATABASE/ERD.svg) · [API theo dõi đơn hàng](DOCUMENTATION/api/BE04_order_tracking.md)
 
-Chạy lần lượt trong SSMS (hoặc `sqlcmd -S <server> -E -I -i <file>`; bắt buộc có `-I` vì migration 002 tạo filtered index):
+## Chạy nhanh trên máy đã có EcommerceDB
 
-1. `DATABASE/01_schema.sql` – tạo database và toàn bộ bảng (đã khớp `Models/*.cs` và migration 000–005)
-2. `DATABASE/02_users.sql` – tài khoản mẫu (`admin@techgear.vn` / `Admin@123`, member `nguyenvana@gmail.com` / `123456`)
-3. `DATABASE/03_products.sql` – 6 danh mục + 24 sản phẩm mẫu
-4. `DATABASE/04_orders.sql` – bảo đảm `orders`, `order_items` tồn tại
-5. `DATABASE/migrations/000_create_users.sql` → `001_product_status.sql` → `002_shopping_cart.sql` → `003_user_profile_status.sql` → `004_order_payment.sql` → `005_coupons.sql`
+Nếu cài lần đầu hoặc vừa chuyển máy, xem [SETUP.md](SETUP.md) để tạo database và cấu hình kết nối. Nếu đã chạy được TechGear, mở hai cửa sổ PowerShell tại thư mục gốc của repository.
 
-Tất cả script chạy lại nhiều lần được (idempotent). Trên DB đã có dữ liệu, `01_schema.sql` tự nâng cấp `cart_items` kiểu cũ (`cart_item_id`, `user_id NOT NULL`) và `coupons` kiểu cũ (`min_order`, `expiry_date`).
+**Cửa sổ 1** chạy API tại cổng 5262.
 
-**Cảnh báo `03_products.sql`:** mặc định chỉ thêm danh mục/sản phẩm còn thiếu (so khớp theo tên) và không đụng tới đơn hàng, giỏ hàng. Nếu đặt `@ResetCatalog = 1` ở đầu file, script sẽ XÓA toàn bộ `cart_items`, `order_items`, `products`, `categories` rồi seed lại – chỉ dùng cho DB demo.
+```powershell
+Set-Location .\CODE\EcommerceAPI
+dotnet run --launch-profile http
+```
 
-## Chạy ứng dụng
+**Cửa sổ 2** phục vụ giao diện tại cổng 5500.
 
-- API: `cd CODE/EcommerceAPI && dotnet run` (mặc định `http://localhost:5262`)
-- Frontend: mở `CODE/frontend` bằng một static server bất kỳ, ví dụ `python -m http.server 8000`, rồi vào `http://localhost:8000/index.html`
+```powershell
+Set-Location .\CODE\frontend
+py -m http.server 5500 --bind 127.0.0.1
+```
 
-## Ghi chú về hình ảnh
+Mở [cửa hàng](http://localhost:5500/index.html) hoặc [đăng nhập](http://localhost:5500/account.html) để vào [trang quản trị](http://localhost:5500/admin.html). Xem [tài khoản mẫu](SETUP.md#tai-khoan-mau) nếu dùng database mới.
 
-Ảnh trong `CODE/EcommerceAPI/wwwroot/images/products` và `images/categories` là ảnh minh họa tự sinh (xem `generate_images.ps1`), chưa phải ảnh sản phẩm thật vì chưa có nguồn ảnh được phép sử dụng. Khi có ảnh thật, chỉ cần thay file và giữ nguyên tên file. Ảnh danh mục được lấy từ cột `image_url` của bảng `categories` qua `GET /api/categories`; `STANDARD_CATEGORIES_FALLBACK` trong `js/main.js` chỉ dùng khi API lỗi.
+## Chức năng theo vai trò
+
+| Vai trò | Thao tác chính |
+| --- | --- |
+| Guest | Duyệt sản phẩm, tìm kiếm và lọc, dùng giỏ hàng theo phiên, đặt hàng và tra cứu bằng mã đơn cùng số điện thoại. |
+| Member | Mua theo giá thành viên, cập nhật hồ sơ, xem lịch sử và theo dõi đơn trong My Orders. |
+| Admin | Xem Dashboard, lọc báo cáo theo ngày, tuần, tháng, quản lý sản phẩm, danh mục, đơn hàng, khách hàng, mã giảm giá và QR. |
+
+Khách có thể chọn COD hoặc thanh toán QR mô phỏng. QR trong luồng đặt hàng dùng để trình diễn. Không chuyển tiền thật.
+
+### Đọc số liệu trên Dashboard
+
+- **Giá trị đơn chưa hủy** cộng tổng tiền của các đơn có trạng thái khác `Cancelled`. Số này bao gồm đơn đang chờ xử lý.
+- **Doanh thu đã hoàn thành** chỉ cộng các đơn có trạng thái giao hàng `Completed`. Trạng thái thanh toán `Paid` được lưu riêng.
+- **Khách hàng** đếm tài khoản có vai trò `Member`. Số tài khoản đang hoạt động còn phụ thuộc vào `is_active`.
+
+Vì vậy, nếu cả bốn đơn đều đang chờ xử lý thì giá trị đơn chưa hủy có thể lớn hơn 0 trong khi doanh thu đã hoàn thành vẫn bằng 0.
+
+## Công nghệ và mã nguồn
+
+| Thành phần | Công nghệ | Vị trí |
+| --- | --- | --- |
+| Giao diện | HTML, CSS, JavaScript, Chart.js | [CODE/frontend](CODE/frontend) |
+| API | ASP.NET Core Web API trên .NET 10, xác thực JWT | [Controllers](CODE/EcommerceAPI/Controllers) và [Services](CODE/EcommerceAPI/Services) |
+| Truy cập dữ liệu | Entity Framework Core, SQL Server | [AppDbContext.cs](CODE/EcommerceAPI/AppDbContext.cs) và [Models](CODE/EcommerceAPI/Models) |
+| Khởi tạo và nâng cấp | T-SQL, dữ liệu mẫu và migration | [DATABASE](DATABASE) |
+| Ảnh sản phẩm và danh mục | Tệp tĩnh do API phục vụ | [wwwroot/images](CODE/EcommerceAPI/wwwroot/images) |
+
+## Sơ đồ cơ sở dữ liệu
+
+![Sơ đồ 7 bảng trong EcommerceDB, gồm 6 khóa ngoại và liên kết mã giảm giá](DATABASE/ERD.svg)
+
+[Mở ERD kích thước đầy đủ](DATABASE/ERD.svg) · [Xem định nghĩa bảng và ràng buộc](DATABASE/01_schema.sql)
+
+- Mỗi dòng giỏ hàng thuộc một phiên Guest hoặc một Member. Hai chỉ mục duy nhất có điều kiện ngăn cùng chủ giỏ thêm hai dòng trùng sản phẩm.
+- Đơn Guest có thể để trống `orders.user_id`. Giá tại thời điểm mua nằm trong `order_items.unit_price`.
+- `orders.coupon_code` lưu mã áp dụng khi đặt hàng. Đường nét đứt trong sơ đồ biểu diễn liên kết theo giá trị mã. SQL Server không khai báo khóa ngoại cho cột này.
+- Khi xóa đơn, SQL Server xóa các dòng chi tiết của đơn theo `ON DELETE CASCADE`. Khi xóa sản phẩm, quy tắc này áp dụng cho dòng giỏ hàng. Chi tiết đơn đã tham chiếu sản phẩm có thể ngăn thao tác xóa sản phẩm.
+
+## Thành viên và đóng góp
+
+Các liên kết dưới đây dẫn đến những pull request tiêu biểu đã được hợp nhất. Một chức năng có thể do nhiều thành viên cùng triển khai.
+
+| Tài khoản GitHub | Phần việc tiêu biểu | Pull request |
+| --- | --- | --- |
+| [huyhehe-bipbip](https://github.com/huyhehe-bipbip) | API thống kê quản trị và cấu trúc script SQL | [#12](https://github.com/huyhehe-bipbip/computer-accessories-ecommerce/pull/12) |
+| [giahuy4556a-web](https://github.com/giahuy4556a-web) | Mô hình dữ liệu, controller và kết nối EF Core | [#4](https://github.com/huyhehe-bipbip/computer-accessories-ecommerce/pull/4) |
+| [TunZH](https://github.com/TunZH) | API sản phẩm và giỏ hàng, giao diện cửa hàng, quản lý thanh toán QR | [#9](https://github.com/huyhehe-bipbip/computer-accessories-ecommerce/pull/9), [#10](https://github.com/huyhehe-bipbip/computer-accessories-ecommerce/pull/10), [#16](https://github.com/huyhehe-bipbip/computer-accessories-ecommerce/pull/16), [#21](https://github.com/huyhehe-bipbip/computer-accessories-ecommerce/pull/21) |
+| [ibozz](https://github.com/ibozz) | Checkout, kiểm tra tồn kho, mã giảm giá và xác nhận đơn | [#15](https://github.com/huyhehe-bipbip/computer-accessories-ecommerce/pull/15), [#18](https://github.com/huyhehe-bipbip/computer-accessories-ecommerce/pull/18) |
+| [khangnhd8590-tech](https://github.com/khangnhd8590-tech) | Theo dõi đơn, tài khoản, phân quyền Admin, quản lý khách hàng, tìm đơn và giao diện Dashboard | [#14](https://github.com/huyhehe-bipbip/computer-accessories-ecommerce/pull/14), [#17](https://github.com/huyhehe-bipbip/computer-accessories-ecommerce/pull/17), [#19](https://github.com/huyhehe-bipbip/computer-accessories-ecommerce/pull/19), [#23](https://github.com/huyhehe-bipbip/computer-accessories-ecommerce/pull/23) |
