@@ -22,7 +22,6 @@
 
     let cart = null;
     let preview = null;
-    let options = null;
     let appliedCoupon = "";
     let isMember = false;
     let busy = false;
@@ -165,42 +164,10 @@
         $("bankGuide").hidden = method !== "BANK_TRANSFER";
     }
 
-    async function loadPaymentOptions() {
-        options = null;
-
-        try {
-            options = await api.getPaymentOptions();
-        } catch {
-            options = null;
-        }
-
-        const bank = document.querySelector(
-            'input[name="payment"][value="BANK_TRANSFER"]'
-        );
-        const available = Boolean(options?.bank_transfer_available);
-
-        // Backend chi cap huong dan chuyen khoan cho Member.
-        const allowed = available && isMember;
-
-        bank.disabled = !allowed;
-
-        if (!allowed && bank.checked) {
-            document.querySelector(
-                'input[name="payment"][value="COD"]'
-            ).checked = true;
-        }
-
-        if (allowed) {
-            $("bankHint").textContent =
-                "Scan a QR code after placing your order.";
-        } else if (!isMember) {
-            $("bankHint").textContent =
-                "Available for signed-in members. " +
-                "Guests can pay by COD.";
-        } else {
-            $("bankHint").textContent =
-                "Temporarily unavailable. Please choose COD.";
-        }
+    // QR mo phong luon san sang cho ca Guest va Member.
+    function setupPaymentOptions() {
+        $("bankHint").textContent =
+            "Scan a QR code after placing your order (demo payment).";
 
         syncPaymentUi();
     }
@@ -384,6 +351,10 @@
         $("cartCount").textContent = cart.total_items;
 
         if (cart.items.length === 0) {
+            $("emptyCheckoutText").textContent = cart.is_admin
+                ? "Admin accounts cannot place orders. " +
+                  "Please use a Member account or check out as a guest."
+                : "Please add products before checking out.";
             showOnly("empty");
             return;
         }
@@ -393,10 +364,11 @@
         renderItems();
         renderSummary();
 
-        await Promise.all([
-            loadPaymentOptions(),
-            isMember ? prefillMember() : Promise.resolve()
-        ]);
+        setupPaymentOptions();
+
+        if (isMember) {
+            await prefillMember();
+        }
 
         if (currentLoad !== loadId) {
             return;
@@ -562,17 +534,6 @@
         }
 
         const payment = selectedPayment();
-
-        if (
-            payment === "BANK_TRANSFER" &&
-            !(isMember && options?.bank_transfer_available)
-        ) {
-            showMessage(
-                "Bank transfer is not available. Please choose COD.",
-                true
-            );
-            return;
-        }
 
         busy = true;
         updateActionState();

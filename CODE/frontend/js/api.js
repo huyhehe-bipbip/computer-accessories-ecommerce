@@ -209,12 +209,30 @@ const TechGearAPI = (() => {
             }).finally(() => { sessionPromise = null; });
         return sessionPromise;
     }
+    // Admin khong co gio hang: tranh goi Cart API (tra 401 -> hien dau "?").
+    function isAdminSession() {
+        if (!getToken()) return false;
+        try {
+            const user = JSON.parse(localStorage.getItem("techgear_user"));
+            return String(user?.role || "").toLowerCase() === "admin";
+        } catch {
+            return false;
+        }
+    }
+    function adminCartError() {
+        const error = new Error("Admin accounts do not have a shopping cart.");
+        error.status = 403;
+        return error;
+    }
     async function cartRequest(path = "", method = "GET", body) {
+        if (isAdminSession()) throw adminCartError();
         const headers = {};
         if (!getToken()) headers["X-Cart-Session"] = await guestSession();
         return request("/cart" + path, {method, headers, ...(body === undefined ? {} : {body:JSON.stringify(body)})});
     }
-    const getCart = () => cartRequest();
+    const getCart = () => isAdminSession()
+        ? Promise.resolve({ customer_type: "Admin", is_admin: true, items: [], total_items: 0, subtotal: 0, can_checkout: false })
+        : cartRequest();
     function notifyCart() { window.dispatchEvent(new Event("cartChanged")); }
     async function mutateCart(path, method, body) {
         const result = await cartRequest(path, method, body);

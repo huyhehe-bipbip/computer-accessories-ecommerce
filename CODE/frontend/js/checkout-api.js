@@ -103,14 +103,21 @@ window.CheckoutAPI = (() => {
         return request("/checkout", { method: "POST", body: payload });
     }
 
-    function getPaymentOptions() {
-        return request("/payments/options");
+    // Thanh toan QR mo phong. Member: JWT. Guest: kem so dien thoai dat hang.
+    function getQrPaymentInfo(orderId, phoneNumber) {
+        return request(
+            `/qr-payments/${encodeURIComponent(orderId)}/info`,
+            {
+                method: "POST",
+                body: phoneNumber ? { phone_number: phoneNumber } : {}
+            }
+        );
     }
 
-    // Chi Member/Admin (Backend kiem tra chu don bang user_id).
-    function getBankTransfer(orderId) {
+    function confirmQrPayment(orderId, payload) {
         return request(
-            `/payments/${encodeURIComponent(orderId)}/bank-transfer`
+            `/qr-payments/${encodeURIComponent(orderId)}/confirm`,
+            { method: "POST", body: payload }
         );
     }
 
@@ -122,11 +129,6 @@ window.CheckoutAPI = (() => {
 
     function getProfile() {
         return request("/users/profile");
-    }
-
-    // Anh QR la API cong khai (Guest/Member deu xem duoc).
-    function qrImageUrl() {
-        return `${BASE_URL}/payments/bank-transfer/qr?t=${Date.now()}`;
     }
 
     // Luu don vua dat de trang xac nhan hien thi ngay (chi trong tab).
@@ -160,11 +162,10 @@ window.CheckoutAPI = (() => {
         getCart,
         previewCheckout,
         createOrder,
-        getPaymentOptions,
-        getBankTransfer,
+        getQrPaymentInfo,
+        confirmQrPayment,
         getMemberOrder,
         getProfile,
-        qrImageUrl,
         saveLastOrder,
         loadLastOrder,
         isMemberSession
