@@ -1,0 +1,294 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1740" height="1280" viewBox="0 0 1740 1280" role="img" aria-labelledby="title desc">
+<title id="title">TechGear · EcommerceDB Entity Relationship Diagram</title>
+<desc id="desc">Seven tables and six foreign keys defined in 01_schema.sql. The coupon code link is a logical relationship.</desc>
+<style>text{font-family:Arial, sans-serif} .key{font-weight:700} </style>
+<rect x="0" y="0" width="1740" height="1280" rx="0" fill="#f2f5f8" stroke="none"/>
+<rect x="0" y="0" width="1740" height="102" rx="0" fill="#141b27" stroke="none"/>
+<rect x="47" y="28" width="7" height="48" rx="0" fill="#e32940" stroke="none"/>
+<text x="77" y="63" font-size="35" fill="white" font-weight="800" text-anchor="start">TechGear</text>
+<text x="306" y="62" font-size="32" fill="#edf2f9" font-weight="600" text-anchor="start">Entity Relationship Diagram</text>
+<text x="1692" y="60" font-size="21" fill="#e6e9f1" font-weight="600" text-anchor="end">EcommerceDB    /    SQL Server    /    dbo</text>
+<g id="categories">
+<rect x="48" y="149" width="450" height="176" rx="13" fill="white" stroke="#d2dbe5"/>
+<rect x="48" y="149" width="450" height="49" rx="12" fill="#1e324a" stroke="none"/>
+<rect x="48" y="173" width="450" height="25" rx="0" fill="#1e324a" stroke="none"/>
+<text x="65" y="181" font-size="23" fill="white" font-weight="700" text-anchor="start">categories</text>
+<text x="478" y="180" font-size="15" fill="#ffffff" font-weight="500" text-anchor="end">4 columns</text>
+<rect x="62" y="203" width="34" height="21" rx="5" fill="#ffe5e8" stroke="none"/>
+<text x="79" y="218" font-size="13" fill="#ad102b" font-weight="700" text-anchor="middle">PK</text>
+<text x="107" y="219" font-size="17" fill="#142237" font-weight="600" text-anchor="start">category_id</text>
+<text x="457" y="219" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">INT</text>
+<rect x="49" y="228" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<rect x="62" y="232" width="34" height="21" rx="5" fill="#d7f3ec" stroke="none"/>
+<text x="79" y="247" font-size="13" fill="#12634d" font-weight="700" text-anchor="middle">UQ</text>
+<text x="107" y="248" font-size="17" fill="#142237" font-weight="600" text-anchor="start">category_name</text>
+<text x="457" y="248" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(100)</text>
+<text x="107" y="277" font-size="17" fill="#142237" font-weight="400" text-anchor="start">description</text>
+<text x="457" y="277" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(500)</text>
+<text x="478" y="277" font-size="17" fill="#963b00" font-weight="700" text-anchor="middle">?</text>
+<rect x="49" y="286" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="107" y="306" font-size="17" fill="#142237" font-weight="400" text-anchor="start">image_url</text>
+<text x="457" y="306" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(500)</text>
+<text x="478" y="306" font-size="17" fill="#963b00" font-weight="700" text-anchor="middle">?</text>
+</g>
+<g id="products">
+<rect x="48" y="455" width="450" height="379" rx="13" fill="white" stroke="#d2dbe5"/>
+<rect x="48" y="455" width="450" height="49" rx="12" fill="#1e324a" stroke="none"/>
+<rect x="48" y="479" width="450" height="25" rx="0" fill="#1e324a" stroke="none"/>
+<text x="65" y="487" font-size="23" fill="white" font-weight="700" text-anchor="start">products</text>
+<text x="478" y="486" font-size="15" fill="#ffffff" font-weight="500" text-anchor="end">11 columns</text>
+<rect x="62" y="509" width="34" height="21" rx="5" fill="#ffe5e8" stroke="none"/>
+<text x="79" y="524" font-size="13" fill="#ad102b" font-weight="700" text-anchor="middle">PK</text>
+<text x="107" y="525" font-size="17" fill="#142237" font-weight="600" text-anchor="start">product_id</text>
+<text x="457" y="525" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">INT</text>
+<rect x="49" y="534" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="107" y="554" font-size="17" fill="#142237" font-weight="400" text-anchor="start">product_name</text>
+<text x="457" y="554" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(200)</text>
+<text x="107" y="583" font-size="17" fill="#142237" font-weight="400" text-anchor="start">description</text>
+<text x="457" y="583" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(MAX)</text>
+<text x="478" y="583" font-size="17" fill="#963b00" font-weight="700" text-anchor="middle">?</text>
+<rect x="49" y="592" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="107" y="612" font-size="17" fill="#142237" font-weight="400" text-anchor="start">guest_price</text>
+<text x="457" y="612" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">DECIMAL(18,2)</text>
+<text x="107" y="641" font-size="17" fill="#142237" font-weight="400" text-anchor="start">member_price</text>
+<text x="457" y="641" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">DECIMAL(18,2)</text>
+<rect x="49" y="650" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="107" y="670" font-size="17" fill="#142237" font-weight="400" text-anchor="start">stock_quantity</text>
+<text x="457" y="670" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">INT</text>
+<rect x="62" y="683" width="34" height="21" rx="5" fill="#dce9fb" stroke="none"/>
+<text x="79" y="698" font-size="13" fill="#1a558d" font-weight="700" text-anchor="middle">FK</text>
+<text x="107" y="699" font-size="17" fill="#142237" font-weight="600" text-anchor="start">category_id</text>
+<text x="457" y="699" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">INT</text>
+<rect x="49" y="708" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="107" y="728" font-size="17" fill="#142237" font-weight="400" text-anchor="start">image_url</text>
+<text x="457" y="728" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(500)</text>
+<text x="478" y="728" font-size="17" fill="#963b00" font-weight="700" text-anchor="middle">?</text>
+<text x="107" y="757" font-size="17" fill="#142237" font-weight="400" text-anchor="start">status</text>
+<text x="457" y="757" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(20)</text>
+<rect x="49" y="766" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="107" y="786" font-size="17" fill="#142237" font-weight="400" text-anchor="start">is_active</text>
+<text x="457" y="786" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">BIT</text>
+<text x="107" y="815" font-size="17" fill="#142237" font-weight="400" text-anchor="start">created_at</text>
+<text x="457" y="815" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">DATETIME</text>
+</g>
+<g id="cart_items">
+<rect x="645" y="149" width="450" height="205" rx="13" fill="white" stroke="#d2dbe5"/>
+<rect x="645" y="149" width="450" height="49" rx="12" fill="#1e324a" stroke="none"/>
+<rect x="645" y="173" width="450" height="25" rx="0" fill="#1e324a" stroke="none"/>
+<text x="662" y="181" font-size="23" fill="white" font-weight="700" text-anchor="start">cart_items</text>
+<text x="1075" y="180" font-size="15" fill="#ffffff" font-weight="500" text-anchor="end">5 columns</text>
+<rect x="659" y="203" width="34" height="21" rx="5" fill="#ffe5e8" stroke="none"/>
+<text x="676" y="218" font-size="13" fill="#ad102b" font-weight="700" text-anchor="middle">PK</text>
+<text x="704" y="219" font-size="17" fill="#142237" font-weight="600" text-anchor="start">cart_id</text>
+<text x="1054" y="219" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">INT</text>
+<rect x="646" y="228" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="704" y="248" font-size="17" fill="#142237" font-weight="400" text-anchor="start">session_id</text>
+<text x="1054" y="248" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(100)</text>
+<text x="1075" y="248" font-size="17" fill="#963b00" font-weight="700" text-anchor="middle">?</text>
+<rect x="659" y="261" width="34" height="21" rx="5" fill="#dce9fb" stroke="none"/>
+<text x="676" y="276" font-size="13" fill="#1a558d" font-weight="700" text-anchor="middle">FK</text>
+<text x="704" y="277" font-size="17" fill="#142237" font-weight="600" text-anchor="start">user_id</text>
+<text x="1054" y="277" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">INT</text>
+<text x="1075" y="277" font-size="17" fill="#963b00" font-weight="700" text-anchor="middle">?</text>
+<rect x="646" y="286" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<rect x="659" y="290" width="34" height="21" rx="5" fill="#dce9fb" stroke="none"/>
+<text x="676" y="305" font-size="13" fill="#1a558d" font-weight="700" text-anchor="middle">FK</text>
+<text x="704" y="306" font-size="17" fill="#142237" font-weight="600" text-anchor="start">product_id</text>
+<text x="1054" y="306" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">INT</text>
+<text x="704" y="335" font-size="17" fill="#142237" font-weight="400" text-anchor="start">quantity</text>
+<text x="1054" y="335" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">INT</text>
+</g>
+<g id="order_items">
+<rect x="645" y="495" width="450" height="205" rx="13" fill="white" stroke="#d2dbe5"/>
+<rect x="645" y="495" width="450" height="49" rx="12" fill="#bc2036" stroke="none"/>
+<rect x="645" y="519" width="450" height="25" rx="0" fill="#bc2036" stroke="none"/>
+<text x="662" y="527" font-size="23" fill="white" font-weight="700" text-anchor="start">order_items</text>
+<text x="1075" y="526" font-size="15" fill="#ffffff" font-weight="500" text-anchor="end">5 columns</text>
+<rect x="659" y="549" width="34" height="21" rx="5" fill="#ffe5e8" stroke="none"/>
+<text x="676" y="564" font-size="13" fill="#ad102b" font-weight="700" text-anchor="middle">PK</text>
+<text x="704" y="565" font-size="17" fill="#142237" font-weight="600" text-anchor="start">order_item_id</text>
+<text x="1054" y="565" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">INT</text>
+<rect x="646" y="574" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<rect x="659" y="578" width="34" height="21" rx="5" fill="#dce9fb" stroke="none"/>
+<text x="676" y="593" font-size="13" fill="#1a558d" font-weight="700" text-anchor="middle">FK</text>
+<text x="704" y="594" font-size="17" fill="#142237" font-weight="600" text-anchor="start">order_id</text>
+<text x="1054" y="594" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">INT</text>
+<text x="1075" y="594" font-size="17" fill="#963b00" font-weight="700" text-anchor="middle">?</text>
+<rect x="659" y="607" width="34" height="21" rx="5" fill="#dce9fb" stroke="none"/>
+<text x="676" y="622" font-size="13" fill="#1a558d" font-weight="700" text-anchor="middle">FK</text>
+<text x="704" y="623" font-size="17" fill="#142237" font-weight="600" text-anchor="start">product_id</text>
+<text x="1054" y="623" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">INT</text>
+<text x="1075" y="623" font-size="17" fill="#963b00" font-weight="700" text-anchor="middle">?</text>
+<rect x="646" y="632" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="704" y="652" font-size="17" fill="#142237" font-weight="400" text-anchor="start">quantity</text>
+<text x="1054" y="652" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">INT</text>
+<text x="704" y="681" font-size="17" fill="#142237" font-weight="400" text-anchor="start">unit_price</text>
+<text x="1054" y="681" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">DECIMAL(18,2)</text>
+</g>
+<g id="coupons">
+<rect x="645" y="797" width="450" height="408" rx="13" fill="white" stroke="#d2dbe5"/>
+<rect x="645" y="797" width="450" height="49" rx="12" fill="#1e324a" stroke="none"/>
+<rect x="645" y="821" width="450" height="25" rx="0" fill="#1e324a" stroke="none"/>
+<text x="662" y="829" font-size="23" fill="white" font-weight="700" text-anchor="start">coupons</text>
+<text x="1075" y="828" font-size="15" fill="#ffffff" font-weight="500" text-anchor="end">12 columns</text>
+<rect x="659" y="851" width="34" height="21" rx="5" fill="#ffe5e8" stroke="none"/>
+<text x="676" y="866" font-size="13" fill="#ad102b" font-weight="700" text-anchor="middle">PK</text>
+<text x="704" y="867" font-size="17" fill="#142237" font-weight="600" text-anchor="start">coupon_id</text>
+<text x="1054" y="867" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">INT</text>
+<rect x="646" y="876" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<rect x="659" y="880" width="34" height="21" rx="5" fill="#d7f3ec" stroke="none"/>
+<text x="676" y="895" font-size="13" fill="#12634d" font-weight="700" text-anchor="middle">UQ</text>
+<text x="704" y="896" font-size="17" fill="#142237" font-weight="600" text-anchor="start">coupon_code</text>
+<text x="1054" y="896" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(50)</text>
+<text x="704" y="925" font-size="17" fill="#142237" font-weight="400" text-anchor="start">discount_type</text>
+<text x="1054" y="925" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(20)</text>
+<rect x="646" y="934" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="704" y="954" font-size="17" fill="#142237" font-weight="400" text-anchor="start">discount_value</text>
+<text x="1054" y="954" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">DECIMAL(18,2)</text>
+<text x="704" y="983" font-size="17" fill="#142237" font-weight="400" text-anchor="start">min_order_amount</text>
+<text x="1054" y="983" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">DECIMAL(18,2)</text>
+<rect x="646" y="992" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="704" y="1012" font-size="17" fill="#142237" font-weight="400" text-anchor="start">max_discount_amount</text>
+<text x="1054" y="1012" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">DECIMAL(18,2)</text>
+<text x="1075" y="1012" font-size="17" fill="#963b00" font-weight="700" text-anchor="middle">?</text>
+<text x="704" y="1041" font-size="17" fill="#142237" font-weight="400" text-anchor="start">usage_limit</text>
+<text x="1054" y="1041" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">INT</text>
+<text x="1075" y="1041" font-size="17" fill="#963b00" font-weight="700" text-anchor="middle">?</text>
+<rect x="646" y="1050" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="704" y="1070" font-size="17" fill="#142237" font-weight="400" text-anchor="start">used_count</text>
+<text x="1054" y="1070" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">INT</text>
+<text x="704" y="1099" font-size="17" fill="#142237" font-weight="400" text-anchor="start">start_date</text>
+<text x="1054" y="1099" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">DATETIME2</text>
+<text x="1075" y="1099" font-size="17" fill="#963b00" font-weight="700" text-anchor="middle">?</text>
+<rect x="646" y="1108" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="704" y="1128" font-size="17" fill="#142237" font-weight="400" text-anchor="start">end_date</text>
+<text x="1054" y="1128" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">DATETIME2</text>
+<text x="1075" y="1128" font-size="17" fill="#963b00" font-weight="700" text-anchor="middle">?</text>
+<text x="704" y="1157" font-size="17" fill="#142237" font-weight="400" text-anchor="start">is_active</text>
+<text x="1054" y="1157" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">BIT</text>
+<rect x="646" y="1166" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="704" y="1186" font-size="17" fill="#142237" font-weight="400" text-anchor="start">created_at</text>
+<text x="1054" y="1186" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">DATETIME2</text>
+</g>
+<g id="users">
+<rect x="1242" y="149" width="450" height="321" rx="13" fill="white" stroke="#d2dbe5"/>
+<rect x="1242" y="149" width="450" height="49" rx="12" fill="#1e324a" stroke="none"/>
+<rect x="1242" y="173" width="450" height="25" rx="0" fill="#1e324a" stroke="none"/>
+<text x="1259" y="181" font-size="23" fill="white" font-weight="700" text-anchor="start">users</text>
+<text x="1672" y="180" font-size="15" fill="#ffffff" font-weight="500" text-anchor="end">9 columns</text>
+<rect x="1256" y="203" width="34" height="21" rx="5" fill="#ffe5e8" stroke="none"/>
+<text x="1273" y="218" font-size="13" fill="#ad102b" font-weight="700" text-anchor="middle">PK</text>
+<text x="1301" y="219" font-size="17" fill="#142237" font-weight="600" text-anchor="start">user_id</text>
+<text x="1651" y="219" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">INT</text>
+<rect x="1243" y="228" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="1301" y="248" font-size="17" fill="#142237" font-weight="400" text-anchor="start">full_name</text>
+<text x="1651" y="248" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(100)</text>
+<rect x="1256" y="261" width="34" height="21" rx="5" fill="#d7f3ec" stroke="none"/>
+<text x="1273" y="276" font-size="13" fill="#12634d" font-weight="700" text-anchor="middle">UQ</text>
+<text x="1301" y="277" font-size="17" fill="#142237" font-weight="600" text-anchor="start">email</text>
+<text x="1651" y="277" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(150)</text>
+<rect x="1243" y="286" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="1301" y="306" font-size="17" fill="#142237" font-weight="400" text-anchor="start">password_hash</text>
+<text x="1651" y="306" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(255)</text>
+<text x="1301" y="335" font-size="17" fill="#142237" font-weight="400" text-anchor="start">phone_number</text>
+<text x="1651" y="335" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(20)</text>
+<text x="1672" y="335" font-size="17" fill="#963b00" font-weight="700" text-anchor="middle">?</text>
+<rect x="1243" y="344" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="1301" y="364" font-size="17" fill="#142237" font-weight="400" text-anchor="start">address</text>
+<text x="1651" y="364" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(500)</text>
+<text x="1672" y="364" font-size="17" fill="#963b00" font-weight="700" text-anchor="middle">?</text>
+<text x="1301" y="393" font-size="17" fill="#142237" font-weight="400" text-anchor="start">created_at</text>
+<text x="1651" y="393" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">DATETIME</text>
+<text x="1672" y="393" font-size="17" fill="#963b00" font-weight="700" text-anchor="middle">?</text>
+<rect x="1243" y="402" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="1301" y="422" font-size="17" fill="#142237" font-weight="400" text-anchor="start">role</text>
+<text x="1651" y="422" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(20)</text>
+<text x="1301" y="451" font-size="17" fill="#142237" font-weight="400" text-anchor="start">is_active</text>
+<text x="1651" y="451" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">BIT</text>
+</g>
+<g id="orders">
+<rect x="1242" y="601" width="450" height="437" rx="13" fill="white" stroke="#d2dbe5"/>
+<rect x="1242" y="601" width="450" height="49" rx="12" fill="#bc2036" stroke="none"/>
+<rect x="1242" y="625" width="450" height="25" rx="0" fill="#bc2036" stroke="none"/>
+<text x="1259" y="633" font-size="23" fill="white" font-weight="700" text-anchor="start">orders</text>
+<text x="1672" y="632" font-size="15" fill="#ffffff" font-weight="500" text-anchor="end">13 columns</text>
+<rect x="1256" y="655" width="34" height="21" rx="5" fill="#ffe5e8" stroke="none"/>
+<text x="1273" y="670" font-size="13" fill="#ad102b" font-weight="700" text-anchor="middle">PK</text>
+<text x="1301" y="671" font-size="17" fill="#142237" font-weight="600" text-anchor="start">order_id</text>
+<text x="1651" y="671" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">INT</text>
+<rect x="1243" y="680" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="1301" y="700" font-size="17" fill="#142237" font-weight="400" text-anchor="start">customer_name</text>
+<text x="1651" y="700" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(100)</text>
+<text x="1301" y="729" font-size="17" fill="#142237" font-weight="400" text-anchor="start">phone_number</text>
+<text x="1651" y="729" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(20)</text>
+<rect x="1243" y="738" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="1301" y="758" font-size="17" fill="#142237" font-weight="400" text-anchor="start">shipping_address</text>
+<text x="1651" y="758" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(500)</text>
+<text x="1301" y="787" font-size="17" fill="#142237" font-weight="400" text-anchor="start">total_amount</text>
+<text x="1651" y="787" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">DECIMAL(18,2)</text>
+<rect x="1243" y="796" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="1301" y="816" font-size="17" fill="#142237" font-weight="400" text-anchor="start">order_status</text>
+<text x="1651" y="816" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(50)</text>
+<text x="1672" y="816" font-size="17" fill="#963b00" font-weight="700" text-anchor="middle">?</text>
+<text x="1301" y="845" font-size="17" fill="#142237" font-weight="400" text-anchor="start">created_at</text>
+<text x="1651" y="845" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">DATETIME</text>
+<text x="1672" y="845" font-size="17" fill="#963b00" font-weight="700" text-anchor="middle">?</text>
+<rect x="1243" y="854" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<rect x="1256" y="858" width="34" height="21" rx="5" fill="#dce9fb" stroke="none"/>
+<text x="1273" y="873" font-size="13" fill="#1a558d" font-weight="700" text-anchor="middle">FK</text>
+<text x="1301" y="874" font-size="17" fill="#142237" font-weight="600" text-anchor="start">user_id</text>
+<text x="1651" y="874" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">INT</text>
+<text x="1672" y="874" font-size="17" fill="#963b00" font-weight="700" text-anchor="middle">?</text>
+<text x="1301" y="903" font-size="17" fill="#142237" font-weight="400" text-anchor="start">payment_method</text>
+<text x="1651" y="903" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(20)</text>
+<rect x="1243" y="912" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="1301" y="932" font-size="17" fill="#142237" font-weight="400" text-anchor="start">payment_status</text>
+<text x="1651" y="932" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(20)</text>
+<text x="1301" y="961" font-size="17" fill="#142237" font-weight="400" text-anchor="start">discount_amount</text>
+<text x="1651" y="961" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">DECIMAL(18,2)</text>
+<rect x="1243" y="970" width="448" height="29" rx="0" fill="#f4f7fa" stroke="none"/>
+<text x="1301" y="990" font-size="17" fill="#142237" font-weight="400" text-anchor="start">shipping_fee</text>
+<text x="1651" y="990" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">DECIMAL(18,2)</text>
+<text x="1301" y="1019" font-size="17" fill="#142237" font-weight="400" text-anchor="start">coupon_code</text>
+<text x="1651" y="1019" font-size="15" fill="#42566c" font-weight="400" text-anchor="end">NVARCHAR(50)</text>
+<text x="1672" y="1019" font-size="17" fill="#963b00" font-weight="700" text-anchor="middle">?</text>
+</g>
+<path d="M273 325V455" fill="none" stroke="#47627f" stroke-width="2.6" stroke-linejoin="round" />
+<text x="302" y="350" font-size="16" fill="#47627f" font-weight="700" text-anchor="middle">1</text>
+<text x="309" y="440" font-size="16" fill="#47627f" font-weight="700" text-anchor="middle">0..*</text>
+<path d="M498 519H563V299H645" fill="none" stroke="#47627f" stroke-width="2.6" stroke-linejoin="round" />
+<text x="523" y="508" font-size="16" fill="#47627f" font-weight="700" text-anchor="middle">1</text>
+<text x="613" y="288" font-size="16" fill="#47627f" font-weight="700" text-anchor="middle">0..*</text>
+<path d="M498 551H563V617H645" fill="none" stroke="#47627f" stroke-width="2.6" stroke-linejoin="round" />
+<text x="523" y="540" font-size="16" fill="#47627f" font-weight="700" text-anchor="middle">0..1</text>
+<text x="613" y="606" font-size="16" fill="#47627f" font-weight="700" text-anchor="middle">0..*</text>
+<path d="M1095 269H1168V214H1242" fill="none" stroke="#47627f" stroke-width="2.6" stroke-linejoin="round" />
+<text x="1127" y="258" font-size="16" fill="#47627f" font-weight="700" text-anchor="middle">0..*</text>
+<text x="1212" y="203" font-size="16" fill="#47627f" font-weight="700" text-anchor="middle">0..1</text>
+<path d="M1470 470V601" fill="none" stroke="#47627f" stroke-width="2.6" stroke-linejoin="round" />
+<text x="1505" y="496" font-size="16" fill="#47627f" font-weight="700" text-anchor="middle">0..1</text>
+<text x="1505" y="587" font-size="16" fill="#47627f" font-weight="700" text-anchor="middle">0..*</text>
+<path d="M1095 588H1168V665H1242" fill="none" stroke="#47627f" stroke-width="2.6" stroke-linejoin="round" />
+<text x="1127" y="576" font-size="16" fill="#47627f" font-weight="700" text-anchor="middle">0..*</text>
+<text x="1212" y="653" font-size="16" fill="#47627f" font-weight="700" text-anchor="middle">0..1</text>
+<path d="M1095 891H1168V1013H1242" fill="none" stroke="#a25910" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="9 7"/>
+<text x="1127" y="880" font-size="16" fill="#a25910" font-weight="700" text-anchor="middle">0..1</text>
+<text x="1212" y="1001" font-size="16" fill="#a25910" font-weight="700" text-anchor="middle">0..*</text>
+<rect x="48" y="890" width="450" height="315" rx="13" fill="#e4ebf2" stroke="none"/>
+<text x="67" y="925" font-size="19" fill="#192e47" font-weight="700" text-anchor="start">Diagram legend</text>
+<text x="67" y="960" font-size="16" fill="#263e57" font-weight="400" text-anchor="start">PK  Primary key      •      FK  Foreign key</text>
+<text x="67" y="987" font-size="16" fill="#263e57" font-weight="400" text-anchor="start">UQ  Unique value      •      ?  Nullable column</text>
+<text x="67" y="1014" font-size="16" fill="#263e57" font-weight="400" text-anchor="start">1  Exactly one      •      0..1  Zero or one</text>
+<text x="67" y="1041" font-size="16" fill="#263e57" font-weight="400" text-anchor="start">0..*  Zero or more</text>
+<text x="67" y="1068" font-size="16" fill="#263e57" font-weight="400" text-anchor="start"></text>
+<text x="67" y="1095" font-size="16" fill="#263e57" font-weight="400" text-anchor="start">Solid lines represent foreign keys.</text>
+<text x="67" y="1122" font-size="16" fill="#263e57" font-weight="400" text-anchor="start">The dashed line links orders to coupons by code.</text>
+<text x="67" y="1149" font-size="16" fill="#263e57" font-weight="400" text-anchor="start">SQL Server does not enforce this link through</text>
+<text x="67" y="1176" font-size="16" fill="#263e57" font-weight="400" text-anchor="start">a foreign key.</text>
+<rect x="1242" y="1080" width="450" height="125" rx="13" fill="#e4ebf2" stroke="none"/>
+<text x="1261" y="1115" font-size="19" fill="#192e47" font-weight="700" text-anchor="start">Cart ownership</text>
+<text x="1261" y="1150" font-size="16" fill="#263e57" font-weight="400" text-anchor="start">Each cart item has exactly one owner identifier,</text>
+<text x="1261" y="1177" font-size="16" fill="#263e57" font-weight="400" text-anchor="start">either a guest session_id or a member user_id.</text>
+<text x="48" y="1250" font-size="15" fill="#38516a" font-weight="700" text-anchor="start">TECHGEAR     /     DATABASE</text>
+<text x="1692" y="1250" font-size="16" fill="#38516a" font-weight="500" text-anchor="end">Source   DATABASE/01_schema.sql     •     7 tables     •     6 foreign keys</text>
+</svg>
