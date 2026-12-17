@@ -3,492 +3,1403 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TechGear - Admin</title>
-    <link rel="stylesheet" href="css/admin-coupons.css">
-
+    <title>TechGear Admin - Hệ thống Quản trị</title>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.js"></script>
     <style>
+        :root {
+            --tg-red: #dc2626;
+            --tg-red-dark: #b91c1c;
+            --tg-red-soft: #fef2f2;
+            --tg-red-border: #fecaca;
+            --tg-black: #0f172a;
+            --tg-black-deep: #111827;
+            --tg-slate: #1e293b;
+            --tg-white: #ffffff;
+            --tg-bg: #f8fafc;
+            --tg-border: #e2e8f0;
+            --tg-text: #0f172a;
+            --tg-text-muted: #64748b;
+            --tg-success: #15803d;
+            --tg-success-bg: #f0fdf4;
+            --tg-success-border: #bbf7d0;
+            --tg-warning: #b45309;
+            --tg-warning-bg: #fffbeb;
+            --sidebar-width: 265px;
+        }
+
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
         body {
-            margin: 0;
-            padding: 25px;
-            font-family: Arial, sans-serif;
-            background: #f3f4f6;
-            color: #222;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: var(--tg-bg);
+            color: var(--tg-text);
+            line-height: 1.5;
+            min-height: 100vh;
         }
 
-        .container {
-            max-width: 1200px;
-            margin: 25px auto;
-            padding: 28px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,.08);
+        /* ================= LAYOUT & SIDEBAR ================= */
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
         }
 
-        h1, h2 {
-            color: #2563eb;
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--tg-black-deep);
+            color: var(--tg-white);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 1000;
+            transition: transform 0.25s ease;
+            border-right: 1px solid #1f2937;
         }
 
-        h1 {
-            text-align: center;
+        .sidebar-brand {
+            padding: 22px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #1f2937;
+            background: var(--tg-black);
         }
 
-        label {
-            display: block;
-            margin: 15px 0 7px;
-            font-weight: bold;
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 19px;
+            letter-spacing: 0.5px;
+            color: var(--tg-white);
         }
 
-        input, textarea, select {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #ccc;
+        .brand-badge {
+            background: var(--tg-red);
+            color: var(--tg-white);
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .sidebar-close-btn {
+            display: none;
+            background: transparent;
+            border: 1px solid #374151;
+            color: #d1d5db;
+            padding: 4px 10px;
             border-radius: 6px;
-            font-size: 15px;
-        }
-
-        textarea {
-            min-height: 75px;
-            resize: vertical;
-        }
-
-        button {
-            padding: 11px 16px;
-            border: none;
-            border-radius: 6px;
-            background: #2563eb;
-            color: white;
             cursor: pointer;
+            font-size: 16px;
+        }
+
+        .sidebar-nav {
+            padding: 16px 12px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .nav-group-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #9ca3af;
+            padding: 10px 12px 6px;
+            font-weight: 700;
+        }
+
+        .nav-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 14px;
+            margin-bottom: 4px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            color: #d1d5db;
             font-size: 14px;
+            font-weight: 500;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.18s ease;
         }
 
-            button:hover {
-                background: #1d4ed8;
+            .nav-item:hover {
+                background: #1f2937;
+                color: var(--tg-white);
             }
 
-            button:disabled {
-                opacity: .6;
-                cursor: not-allowed;
+            .nav-item.active {
+                background: var(--tg-red);
+                color: var(--tg-white);
+                font-weight: 600;
+                box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35);
             }
 
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
+        .nav-item-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
-        .form-group {
+        .nav-tag {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #e5e7eb;
+            font-weight: 600;
+        }
+
+        .nav-item.active .nav-tag {
+            background: rgba(0, 0, 0, 0.25);
+            color: #fff;
+        }
+
+        .sidebar-footer {
+            padding: 14px 16px;
+            border-top: 1px solid #1f2937;
+            font-size: 12px;
+            color: #9ca3af;
+            background: var(--tg-black);
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 999;
+        }
+
+            .sidebar-backdrop.show {
+                display: block;
+            }
+
+        /* ================= MAIN CONTENT ================= */
+        .main-wrapper {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
             min-width: 0;
         }
 
-        .full-width {
+        .topbar {
+            background: var(--tg-white);
+            border-bottom: 1px solid var(--tg-border);
+            padding: 14px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: var(--tg-black);
+            color: var(--tg-white);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .page-heading h1 {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--tg-black);
+        }
+
+        .page-heading p {
+            font-size: 12px;
+            color: var(--tg-text-muted);
+        }
+
+        .content-area {
+            padding: 24px;
+            max-width: 1380px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* ================= SECTIONS ================= */
+        .admin-section {
+            display: none;
+            animation: fadeIn 0.2s ease;
+        }
+
+            .admin-section.active {
+                display: block;
+            }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+            .section-header h2 {
+                font-size: 20px;
+                font-weight: 700;
+                color: var(--tg-black);
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+                .section-header h2::before {
+                    content: "";
+                    display: inline-block;
+                    width: 4px;
+                    height: 20px;
+                    background: var(--tg-red);
+                    border-radius: 2px;
+                }
+
+        .section-subtitle {
+            font-size: 13px;
+            color: var(--tg-text-muted);
+            margin-top: 2px;
+        }
+
+        /* ================= CARDS & BUTTONS ================= */
+        .card {
+            background: var(--tg-white);
+            border: 1px solid var(--tg-border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--tg-black);
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--tg-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 15px;
+            border-radius: 7px;
+            border: 1px solid transparent;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            white-space: nowrap;
+        }
+
+            .btn:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+
+        .btn-primary {
+            background: var(--tg-red);
+            color: var(--tg-white);
+        }
+
+            .btn-primary:hover:not(:disabled) {
+                background: var(--tg-red-dark);
+            }
+
+        .btn-dark {
+            background: var(--tg-black);
+            color: var(--tg-white);
+        }
+
+            .btn-dark:hover:not(:disabled) {
+                background: #1e293b;
+            }
+
+        .btn-outline {
+            background: var(--tg-white);
+            color: var(--tg-black);
+            border-color: var(--tg-border);
+        }
+
+            .btn-outline:hover:not(:disabled) {
+                background: var(--tg-bg);
+                border-color: #cbd5e1;
+            }
+
+        .btn-danger {
+            background: #fee2e2;
+            color: var(--tg-red-dark);
+            border-color: #fecaca;
+        }
+
+            .btn-danger:hover:not(:disabled) {
+                background: var(--tg-red);
+                color: var(--tg-white);
+            }
+
+        .btn-sm {
+            padding: 6px 11px;
+            font-size: 12px;
+        }
+
+        /* ================= 4 UI STATES ================= */
+        .state-banner {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+            .state-banner.show {
+                display: flex;
+            }
+
+            .state-banner.loading {
+                background: #f1f5f9;
+                color: var(--tg-black);
+                border: 1px solid #cbd5e1;
+            }
+
+            .state-banner.success {
+                background: var(--tg-success-bg);
+                color: var(--tg-success);
+                border: 1px solid var(--tg-success-border);
+            }
+
+            .state-banner.error {
+                background: var(--tg-red-soft);
+                color: var(--tg-red-dark);
+                border: 1px solid var(--tg-red-border);
+            }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2.5px solid #cbd5e1;
+            border-top-color: var(--tg-red);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .empty-state-box {
+            text-align: center;
+            padding: 36px 20px;
+            color: var(--tg-text-muted);
+            background: var(--tg-bg);
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+        }
+
+            .empty-state-box strong {
+                display: block;
+                color: var(--tg-black);
+                font-size: 15px;
+                margin-bottom: 4px;
+            }
+
+        /* ================= KPI GRID ================= */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .kpi-card {
+            background: var(--tg-white);
+            border: 1px solid var(--tg-border);
+            border-radius: 12px;
+            padding: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .kpi-card::after {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 3px;
+                background: var(--tg-black);
+            }
+
+            .kpi-card.accent-red::after {
+                background: var(--tg-red);
+            }
+
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--tg-text-muted);
+        }
+
+        .kpi-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--tg-black);
+            margin: 6px 0 4px;
+        }
+
+        .kpi-card.accent-red .kpi-value {
+            color: var(--tg-red);
+        }
+
+        .kpi-sub {
+            font-size: 12px;
+            color: var(--tg-text-muted);
+        }
+
+        /* ================= SALES REPORT & CHART ================= */
+        .filter-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            align-items: end;
+            background: var(--tg-bg);
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid var(--tg-border);
+            margin-bottom: 18px;
+        }
+
+        .form-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--tg-black);
+            margin-bottom: 6px;
+        }
+
+        .form-field input,
+        .form-field select,
+        .form-field textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            background: var(--tg-white);
+            color: var(--tg-text);
+        }
+
+            .form-field input:focus,
+            .form-field select:focus,
+            .form-field textarea:focus {
+                outline: none;
+                border-color: var(--tg-red);
+                box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+            }
+
+        .form-field textarea {
+            min-height: 76px;
+            resize: vertical;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .report-summary-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .report-box {
+            padding: 15px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--tg-border);
+            background: var(--tg-bg);
+        }
+
+            .report-box.valid-rev {
+                background: var(--tg-red-soft);
+                border-color: var(--tg-red-border);
+            }
+
+            .report-box.completed-rev {
+                background: var(--tg-black);
+                color: var(--tg-white);
+                border-color: var(--tg-black);
+            }
+
+                .report-box.completed-rev .report-box-label,
+                .report-box.completed-rev .report-box-note {
+                    color: #d1d5db;
+                }
+
+        .report-box-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--tg-text-muted);
+        }
+
+        .report-box-value {
+            font-size: 22px;
+            font-weight: 800;
+            margin: 4px 0;
+        }
+
+        .report-box.valid-rev .report-box-value {
+            color: var(--tg-red);
+        }
+
+        .report-box-note {
+            font-size: 12px;
+            color: var(--tg-text-muted);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 320px;
+            width: 100%;
+            margin-bottom: 18px;
+            padding: 12px;
+            border: 1px solid var(--tg-border);
+            border-radius: 10px;
+            background: var(--tg-white);
+        }
+
+        /* ================= FORMS & TABLES ================= */
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .span-full {
             grid-column: 1 / -1;
         }
 
-        .actions {
+        .actions-row {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
-            margin-top: 15px;
+            align-items: center;
         }
 
-        .delete-btn {
-            background: #dc2626;
-        }
-
-            .delete-btn:hover {
-                background: #b91c1c;
-            }
-
-        .edit-btn {
-            background: #0f766e;
-        }
-
-            .edit-btn:hover {
-                background: #115e59;
-            }
-
-        .cancel-btn {
-            background: #64748b;
-        }
-
-        .stats-btn {
-            background: #059669;
-        }
-
-            .stats-btn:hover {
-                background: #047857;
-            }
-
-        .section-title {
-            margin-top: 35px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #ddd;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 15px;
-            margin-top: 18px;
-        }
-
-        .stat-card {
-            padding: 16px;
-            border-radius: 8px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-        }
-
-            .stat-card.revenue {
-                background: #ecfdf5;
-                border-color: #a7f3d0;
-            }
-
-        .stat-label {
-            font-size: 13px;
-            color: #475569;
-            font-weight: bold;
-        }
-
-        .stat-value {
-            font-size: 22px;
-            font-weight: bold;
-            color: #1e293b;
-            margin-top: 6px;
-        }
-
-        .stat-card.revenue .stat-value {
-            color: #047857;
-        }
-
-        .stat-sub {
-            font-size: 12px;
-            color: #64748b;
-            margin-top: 4px;
-        }
-
-        .table-wrapper {
+        .table-responsive {
             overflow-x: auto;
+            border: 1px solid var(--tg-border);
+            border-radius: 10px;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 18px;
-            min-width: 750px;
+            min-width: 720px;
+            background: var(--tg-white);
         }
 
         th, td {
-            padding: 12px;
-            border-bottom: 1px solid #ddd;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--tg-border);
             text-align: left;
+            font-size: 13.5px;
+            vertical-align: middle;
         }
 
         th {
-            background: #eff6ff;
+            background: var(--tg-black);
+            color: var(--tg-white);
+            font-weight: 600;
+            font-size: 12.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
         }
 
-        .product-image {
-            width: 65px;
-            height: 65px;
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .product-thumb {
+            width: 58px;
+            height: 58px;
             object-fit: contain;
             background: #f1f5f9;
-            border-radius: 6px;
+            border: 1px solid var(--tg-border);
+            border-radius: 7px;
+            padding: 2px;
         }
 
-        .image-input {
-            max-width: 180px;
-            font-size: 12px;
-        }
-
-        .image-upload {
+        .image-upload-cell {
             display: flex;
             flex-direction: column;
             gap: 6px;
-            min-width: 160px;
-        }
-
-            .image-upload button {
-                padding: 7px;
-            }
-
-        .token-box {
-            background: #eff6ff;
-            padding: 18px;
-            border-radius: 8px;
-        }
-
-        .hint {
-            color: #64748b;
-            font-size: 13px;
+            min-width: 165px;
             margin-top: 6px;
         }
 
-        .message {
-            margin-top: 15px;
-            font-weight: bold;
-            white-space: pre-wrap;
+            .image-upload-cell input[type="file"] {
+                font-size: 11.5px;
+                max-width: 185px;
+            }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
         }
 
-        .detail-box {
+        .badge-dark {
+            background: #e2e8f0;
+            color: var(--tg-black);
+        }
+
+        .badge-red {
+            background: var(--tg-red-soft);
+            color: var(--tg-red-dark);
+        }
+
+        .badge-green {
+            background: var(--tg-success-bg);
+            color: var(--tg-success);
+        }
+
+        .detail-panel {
             display: none;
-            margin-top: 20px;
+            margin-top: 18px;
             padding: 18px;
-            background: #f8fafc;
-            border: 1px solid #dbeafe;
-            border-radius: 8px;
+            background: var(--tg-bg);
+            border: 1px solid var(--tg-border);
+            border-left: 4px solid var(--tg-red);
+            border-radius: 10px;
         }
 
-        @media (max-width: 650px) {
-            body {
-                padding: 10px;
+            .detail-panel h3 {
+                margin-bottom: 10px;
+                color: var(--tg-black);
+                font-size: 16px;
             }
 
-            .container {
-                padding: 16px;
+        .detail-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 8px;
+            margin-bottom: 14px;
+            font-size: 13.5px;
+        }
+
+        .category-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .category-chip {
+            background: var(--tg-bg);
+            border: 1px solid var(--tg-border);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12.5px;
+        }
+
+            .category-chip strong {
+                color: var(--tg-red);
             }
 
-            .form-grid {
+        /* ================= RESPONSIVE ================= */
+        @media (max-width: 900px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+                .sidebar.open {
+                    transform: translateX(0);
+                }
+
+            .sidebar-close-btn {
+                display: inline-block;
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .mobile-menu-btn {
+                display: inline-flex;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .topbar {
+                padding: 12px 14px;
+            }
+
+            .content-area {
+                padding: 14px;
+            }
+
+            .form-grid-2 {
                 grid-template-columns: 1fr;
             }
 
-            .full-width {
-                grid-column: auto;
+            .chart-wrapper {
+                height: 250px;
             }
         }
     </style>
-</head>
-
-<body>
+    <link rel="stylesheet" href="css/admin-coupons.css">
+    <link rel="stylesheet" href="css/admin.css">
     <script src="js/auth.js"></script>
-    <script src="js/admin-coupons.js" defer></script>
-    <p id="gate" role="status" style="text-align:center">Đang kiểm tra quyền quản trị…</p>
+</head>
+<body>
 
-    <div class="container" id="dashboard" hidden>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
 
-        <h1>TechGear Admin</h1>
-        <p style="text-align:center">
-            Quản lý sản phẩm và đơn hàng cửa hàng TechGear
+    <div role="status" id="gate">Đang kiểm tra quyền quản trị…</div>
+    <div class="admin-layout" id="workspace" hidden>
+        <!-- ==================== SIDEBAR ==================== -->
+        <aside class="sidebar" id="adminSidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <a href="index.html" class="storeBrand"><i>T</i>Tech<span>Gear</span></a>
+                    <span class="brand-badge">Admin</span>
+                </div>
+                <button type="button" class="sidebar-close-btn" onclick="closeSidebar()" aria-label="Đóng menu">✕</button>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Điều hướng quản trị">
+                <div class="nav-group-label">Điều hành</div><button class="nav-item" data-target="section-dashboard" onclick="switchSection(this.dataset.target,this)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Tổng quan</button>
+<button class="nav-item" data-target="section-reports" onclick="switchSection(this.dataset.target,this)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3v18h18 M7 15l5-6 4 3 5-7"/></svg>Báo cáo</button>
+<div class="nav-group-label">Cửa hàng</div><button class="nav-item" data-target="section-products" onclick="switchSection(this.dataset.target,this)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M8 4l9 5"/></svg>Sản phẩm</button>
+<button class="nav-item" data-target="section-categories" onclick="switchSection(this.dataset.target,this)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 6h8l2 3h10v11H2z"/></svg>Danh mục</button>
+<button class="nav-item" data-target="section-orders" onclick="switchSection(this.dataset.target,this)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h14v18l-4-2-3 2-3-2-4 2z M9 8h6 M9 12h6"/></svg>Đơn hàng</button>
+<button class="nav-item" data-target="section-customers" onclick="switchSection(this.dataset.target,this)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2 M14 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4q6 3 0 6 M18 14q4 1 4 6"/></svg>Khách hàng</button>
+<button class="nav-item" data-target="section-coupons" onclick="switchSection(this.dataset.target,this)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4z M15 6v2m0 3v2m0 3v2"/></svg>Mã giảm giá</button>
+<button class="nav-item" data-target="section-qr-payment" onclick="switchSection(this.dataset.target,this)">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h3v3h4v4 M14 20v1 M21 14v1"/></svg>Thanh toán QR</button>
+            </nav>
+            <div class="sidebar-footer"><a href="index.html">↗ &nbsp; Về cửa hàng</a></div>
+        </aside>
+
+        <!-- ==================== MAIN WORKSPACE ==================== -->
+        <div class="main-wrapper">
+            <!-- TOP HEADER -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="mobile-menu-btn" onclick="openSidebar()" aria-label="Mở menu">☰</button>
+                    <div class="page-heading"><h1 id="topbarTitle">Tổng quan</h1></div>
+                </div>
+                <div class="identity">
+                    <a href="account.html"><span id="initial"></span><span id="adminName"></span></a>
+                    <button class="btn btn-outline btn-sm" onclick="Auth.logout()">Đăng xuất</button>
+                </div>
+            </header>
+
+            <main class="content-area">
+
+                <!-- =====================================================================
+                     KHU VỰC 1: TỔNG QUAN & BÁO CÁO DOANH SỐ (TASK-06 & TASK-07)
+                ====================================================================== -->
+                <section id="section-dashboard" class="admin-section active">
+                    <div class="section-header">
+                        <div><h2>Hoạt động cửa hàng</h2><p class="section-subtitle" id="today"></p></div>
+                        <button class="btn btn-primary" onclick="refreshDashboard()">↻ &nbsp; Làm mới</button>
+                    </div>
+                    <div id="statsStateBanner" class="state-banner"></div>
+
+                    <!-- KPI Cards (TASK-06: Tổng số khách hàng + Doanh thu + Đơn hàng + Sản phẩm) -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card accent-red">
+                            <div class="kpi-head"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3v18h18 M7 15l5-6 4 3 5-7"/></svg><div class="metric-label">Giá trị đơn chưa hủy</div></div>
+                            <div class="kpi-value" id="statTotalRevenue">—</div>
+                            <div class="kpi-sub" id="statCompletedRevenue">—</div>
+                        </div>
+
+                        <div class="kpi-card">
+                            <div class="kpi-head"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2 M14 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4q6 3 0 6 M18 14q4 1 4 6"/></svg><div class="metric-label">Tổng số khách hàng</div></div>
+                            <div class="kpi-value" id="statTotalCustomers">—</div>
+                            <div class="kpi-sub" id="statCustomerNote">—</div>
+                        </div>
+
+                        <div class="kpi-card">
+                            <div class="kpi-head"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h14v18l-4-2-3 2-3-2-4 2z M9 8h6 M9 12h6"/></svg><div class="metric-label">Tổng đơn hàng</div></div>
+                            <div class="kpi-value" id="statTotalOrders">—</div>
+                            <div class="kpi-sub" id="statOrderBreakdown">—</div>
+                        </div>
+
+                        <div class="kpi-card">
+                            <div class="kpi-head"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M8 4l9 5"/></svg><div class="metric-label">Tổng sản phẩm</div></div>
+                            <div class="kpi-value" id="statTotalProducts">—</div>
+                            <div class="kpi-sub" id="statLowStock">—</div>
+                        </div>
+                    </div>
+
+                    <div class="analytics">
+                        <div class="card">
+                            <div class="card-title">Doanh số
+                                <select id="trendPeriod" aria-label="Kỳ doanh số" onchange="loadTrend()">
+                                    <option value="day">Theo ngày</option><option value="week">Theo tuần</option><option value="month">Theo tháng</option>
+                                </select>
+                            </div>
+                            <div class="legend"><span>Đơn chưa hủy</span><span>Đã hoàn thành</span></div>
+                            <div class="plot" id="trend"></div>
+                            <small>Hiển thị tối đa 7 kỳ gần nhất có đơn hàng</small>
+                        </div>
+                        <div class="card"><div class="card-title">Trạng thái đơn hàng</div><div id="distribution"></div></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Đơn hàng gần đây <button class="link" onclick="showOrders()">Xem tất cả →</button></div>
+                        <div class="table-responsive"><table><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày đặt</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead><tbody id="recent"></tbody></table></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">
+                            <span>Phân bổ sản phẩm theo danh mục</span>
+                            <span class="badge badge-dark" id="statCategoryCountBadge">0 danh mục</span>
+                        </div>
+                        <div id="statCategoryChips" class="category-chips">
+                            <span class="section-subtitle">Nhấn "Làm mới số liệu" để tải thống kê danh mục.</span>
+                        </div>
+                    </div>
+
+                    </section>
+                <section id="section-reports" class="admin-section">
+                    <div class="section-header"><h2>Báo cáo doanh số</h2></div>
+                    <div class="card">
+                        <div class="card-title">
+                            <span>Báo cáo doanh số theo kỳ &amp; khoảng thời gian</span>
+                            <div class="actions-row">
+                                <button type="button" class="btn btn-outline btn-sm" id="btnChartBar" onclick="setChartType('bar')">Biểu đồ Cột</button>
+                                <button type="button" class="btn btn-outline btn-sm" id="btnChartLine" onclick="setChartType('line')">Biểu đồ Đường</button>
+                            </div>
+                        </div>
+
+                        <!-- Bộ lọc thời gian -->
+                        <div class="filter-bar">
+                            <div class="form-field">
+                                <label for="reportPeriod">Kỳ báo cáo</label>
+                                <select id="reportPeriod">
+                                    <option value="day">Theo ngày</option>
+                                    <option value="week">Theo tuần</option>
+                                    <option value="month">Theo tháng</option>
+                                </select>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="reportStartDate">Từ ngày</label>
+                                <input type="date" id="reportStartDate">
+                            </div>
+
+                            <div class="form-field">
+                                <label for="reportEndDate">Đến ngày</label>
+                                <input type="date" id="reportEndDate">
+                            </div>
+
+                            <div class="filter-actions">
+                                <button type="button" class="btn btn-primary" onclick="loadSalesReport()">
+                                    Lọc báo cáo
+                                </button>
+                                <button type="button" class="btn btn-outline" onclick="resetSalesReportFilters()">
+                                    Đặt lại
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 4 Trạng thái UI cho Báo cáo doanh số -->
+                        <div id="reportStateBanner" class="state-banner"></div>
+
+                        <!-- Phân biệt Giá trị đơn chưa hủy vs Doanh thu đã hoàn thành -->
+                        <div class="report-summary-strip">
+                            <div class="report-box valid-rev">
+                                <div class="report-box-label">GIÁ TRỊ ĐƠN CHƯA HỦY (TRONG KỲ)</div>
+                                <div class="report-box-value" id="reportValidRevenue">0 đ</div>
+                                <div class="report-box-note">Không bao gồm đơn hàng đã hủy (Cancelled)</div>
+                            </div>
+
+                            <div class="report-box completed-rev">
+                                <div class="report-box-label">DOANH THU ĐÃ HOÀN THÀNH (THỰC NHẬN)</div>
+                                <div class="report-box-value" id="reportCompletedRevenue">0 đ</div>
+                                <div class="report-box-note">Chỉ tính các đơn ở trạng thái Completed</div>
+                            </div>
+
+                            <div class="report-box">
+                                <div class="report-box-label">SỐ ĐƠN HỢP LỆ / ĐÃ HỦY</div>
+                                <div class="report-box-value" id="reportOrderCounts">0 / 0</div>
+                                <div class="report-box-note" id="reportStatusDetail">Hoàn thành: 0 | Đang giao: 0 | Chờ: 0</div>
+                            </div>
+                        </div>
+
+                        <!-- Biểu đồ Chart.js -->
+                        <div class="chart-wrapper" id="salesChartContainer">
+                            <canvas id="salesReportChart"></canvas>
+                        </div>
+
+                        <!-- Bảng chi tiết doanh số -->
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Thời gian</th>
+                                        <th>Số đơn hợp lệ</th>
+                                        <th>Giá trị đơn chưa hủy</th>
+                                        <th>Doanh thu đã hoàn thành</th>
+                                        <th>Tỷ lệ hoàn thành</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="salesReportTableBody">
+                                    <tr>
+                                        <td colspan="5">
+                                            <div class="empty-state-box">
+                                                <strong>Chưa tải dữ liệu báo cáo</strong>
+                                                Nhấn "Lọc báo cáo" để xem doanh số.
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =====================================================================
+                     KHU VỰC 2: QUẢN LÝ SẢN PHẨM
+                ====================================================================== -->
+                <section id="section-products" class="admin-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Quản lý sản phẩm</h2>
+                            <p class="section-subtitle">Thêm mới, cập nhật thông tin, giá bán, tồn kho và hình ảnh sản phẩm TechGear</p>
+                        </div>
+                        <div class="actions-row">
+                            <button class="btn btn-outline btn-sm" onclick="loadProducts()">Làm mới</button>
+                            <button class="btn btn-primary" onclick="openEditor('product')">+ Thêm sản phẩm</button>
+                        </div>
+                    </div>
+
+                    <!-- 4 Trạng thái UI cho Sản phẩm -->
+                    <div id="productStateBanner" class="state-banner"></div>
+
+                    <!-- Form Thêm / Sửa Sản phẩm -->
+                    <dialog class="editor" id="productEditor" aria-labelledby="formTitle">
+                        <div class="card">
+                        <div class="card-title">
+                            <span id="formTitle">Thêm sản phẩm mới</span>
+                            <button type="button" class="btn btn-outline btn-sm" id="cancelButton" onclick="resetForm()" style="display:none;">
+                                Hủy chỉnh sửa
+                            </button>
+                            <button class="btn btn-outline btn-sm" onclick="$('productEditor').close()">Đóng</button>
+                        </div>
+
+                        <form id="productForm">
+                            <div class="form-grid-2">
+                                <div class="form-field span-full">
+                                    <label for="productName">Tên sản phẩm *</label>
+                                    <input type="text" id="productName" required placeholder="Ví dụ: Bàn phím cơ Keychron Q1 Pro">
+                                </div>
+
+                                <div class="form-field span-full">
+                                    <label for="description">Mô tả sản phẩm</label>
+                                    <textarea id="description" placeholder="Nhập thông số kỹ thuật, mô tả chi tiết sản phẩm..."></textarea>
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="guestPrice">Giá khách thường (VND) *</label>
+                                    <input type="number" id="guestPrice" min="0" step="1000" required placeholder="0">
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="memberPrice">Giá Member (VND) *</label>
+                                    <input type="number" id="memberPrice" min="0" step="1000" required placeholder="0">
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="stock">Số lượng tồn kho *</label>
+                                    <input type="number" id="stock" min="0" required placeholder="0">
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="categoryId">Danh mục sản phẩm *</label>
+                                    <select id="categoryId" required>
+                                        <option value="">Đang tải danh mục...</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="actions-row" style="margin-top:16px;">
+                                <button type="submit" class="btn btn-primary" id="saveButton">
+                                    Thêm sản phẩm
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    </dialog>
+
+                    <!-- Danh sách sản phẩm -->
+                    <div class="card">
+                        <div class="card-title">
+                            <span>Danh sách sản phẩm hiện có</span>
+                            <span class="badge badge-dark" id="productTotalBadge">0 sản phẩm</span>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Ảnh</th>
+                                        <th>Tên sản phẩm</th>
+                                        <th>Giá khách</th>
+                                        <th>Giá Member</th>
+                                        <th>Tồn kho</th>
+                                        <th>Danh mục</th>
+                                        <th>Thao tác &amp; Ảnh</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productList">
+                                    <tr>
+                                        <td colspan="8">
+                                            <div class="empty-state-box">
+                                                <strong>Chưa có dữ liệu sản phẩm</strong>
+                                                Nhấn "Tải danh sách sản phẩm" để hiển thị.
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =====================================================================
+                     KHU VỰC 3: QUẢN LÝ DANH MỤC (TASK-02)
+                ====================================================================== -->
+                <section id="section-categories" class="admin-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Quản lý danh mục</h2>
+                            <p class="section-subtitle">Xem, thêm, sửa, xóa danh mục (chặn trùng tên và chặn xóa danh mục đang có sản phẩm)</p>
+                        </div>
+                        <div class="actions-row">
+                            <button class="btn btn-outline btn-sm" onclick="loadCategories()">Làm mới</button>
+                            <button class="btn btn-primary" onclick="openEditor('category')">+ Thêm danh mục</button>
+                        </div>
+                    </div>
+
+                    <!-- 4 Trạng thái UI cho Danh mục -->
+                    <div id="categoryStateBanner" class="state-banner"></div>
+
+                    <!-- Form Thêm / Sửa Danh mục -->
+                    <dialog class="editor" id="categoryEditor" aria-labelledby="categoryFormTitle">
+                        <div class="card">
+                        <div class="card-title">
+                            <span id="categoryFormTitle">Thêm danh mục mới</span>
+                            <button type="button" class="btn btn-outline btn-sm" id="cancelCategoryBtn" onclick="resetCategoryForm()" style="display:none;">
+                                Hủy sửa danh mục
+                            </button>
+                            <button class="btn btn-outline btn-sm" onclick="$('categoryEditor').close()">Đóng</button>
+                        </div>
+
+                        <form id="categoryForm">
+                            <div class="form-grid-2">
+                                <div class="form-field">
+                                    <label for="catNameInput">Tên danh mục *</label>
+                                    <input type="text" id="catNameInput" required placeholder="Ví dụ: Keyboards, Gaming Mice...">
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="catDescInput">Mô tả ngắn (tùy chọn)</label>
+                                    <input type="text" id="catDescInput" placeholder="Mô tả nhóm sản phẩm thuộc danh mục này">
+                                </div>
+                            </div>
+
+                            <div class="actions-row" style="margin-top:14px;">
+                                <button type="submit" class="btn btn-primary" id="saveCategoryBtn">
+                                    Thêm danh mục
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    </dialog>
+
+                    <!-- Bảng danh sách danh mục -->
+                    <div class="card">
+                        <div class="card-title">
+                            <span>Danh sách danh mục</span>
+                            <span class="badge badge-dark" id="categoryTotalBadge">0 danh mục</span>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Tên danh mục</th>
+                                        <th>Mô tả</th>
+                                        <th>Số sản phẩm</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="categoryListBody">
+                                    <tr>
+                                        <td colspan="5">
+                                            <div class="empty-state-box">
+                                                <strong>Đang chờ tải danh mục</strong>
+                                                Nhấn "Tải danh sách danh mục" để xem.
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =====================================================================
+                     KHU VỰC 4: QUẢN LÝ ĐƠN HÀNG (Giữ tương thích TASK-05 của Duy Khang)
+                ====================================================================== -->
+                <section id="section-orders" class="admin-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Quản lý đơn hàng</h2>
+                            <p class="section-subtitle">Theo dõi đơn hàng khách đặt, xem chi tiết sản phẩm và cập nhật trạng thái giao hàng</p>
+                        </div>
+                        <button type="button" class="btn btn-dark btn-sm" onclick="loadOrders()">
+                            Tải danh sách đơn hàng
+                        </button>
+                    </div>
+
+                    <!-- 4 Trạng thái UI cho Đơn hàng -->
+                    <div id="orderStateBanner" class="state-banner"></div>
+
+                    <form class="finder" id="orderSearchSlot">
+    <input type="search" id="orderSearch" aria-label="Tìm đơn hàng" placeholder="Mã đơn (TG-1), tên hoặc số điện thoại">
+    <button class="btn btn-primary">Tìm đơn hàng</button>
+    <button type="reset" class="btn btn-outline">Xóa tìm kiếm</button>
+</form><div class="card">
+                        <div class="card-title">
+                            <span>Danh sách đơn hàng</span>
+                            <span class="badge badge-dark" id="orderTotalBadge">0 đơn hàng</span>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table style="min-width:980px;">
+                                <thead>
+                                    <tr>
+                                        <th>Mã đơn</th>
+                                        <th>Khách hàng</th>
+                                        <th>Số điện thoại</th>
+                                        <th>Địa chỉ</th>
+                                        <th>Tổng tiền</th>
+                                        <th>Ngày đặt</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orderList">
+                                    <tr>
+                                        <td colspan="8">
+                                            <div class="empty-state-box">
+                                                <strong>Chưa tải danh sách đơn hàng</strong>
+                                                Nhấn "Tải danh sách đơn hàng" để xem.
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        </div>
+                </section>
+
+                <section id="section-customers" class="admin-section">
+                    <div class="section-header"><h2>Quản lý khách hàng</h2></div>
+                    <form class="finder" id="customerSearchSlot">
+    <input type="search" id="customerSearch" aria-label="Tìm khách hàng" placeholder="Họ tên, email hoặc số điện thoại">
+    <button class="btn btn-primary">Tìm khách hàng</button>
+    <button type="reset" class="btn btn-outline">Xóa tìm kiếm</button>
+</form>
+                    <div id="customerStateBanner" class="state-banner"></div>
+                    <div class="card" id="customerManagementContainer">
+                        <div class="card-title">Khách hàng <span id="customerCount" class="badge badge-dark"></span></div>
+                        <div class="table-responsive"><table><thead><tr><th>Họ tên</th><th>Email</th><th>Điện thoại</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="customerList"></tbody></table></div>
+                    </div>
+                    <dialog id="customerDialog" aria-label="Thông tin khách hàng">
+                        <div class="card-title">Thông tin khách hàng<button class="btn btn-outline" onclick="$('customerDialog').close()">Đóng</button></div>
+                        <div id="customerDetail"></div>
+                    </dialog>
+                </section>
+                <section id="section-coupons" class="admin-section">
+                    <div id="couponAdmin" class="card"></div>
+                </section>
+                <section id="section-qr-payment" class="admin-section">
+
+    <div class="section-header">
+        <div>
+            <h2>Quản lý thanh toán QR</h2>
+            <p class="section-subtitle">
+                Ảnh chuyển khoản tĩnh. Trang xác nhận đơn hàng tạo mã QR mô phỏng riêng cho từng đơn.
+            </p>
+        </div>
+
+        <button type="button"
+            class="btn btn-dark btn-sm"
+            onclick="loadQrSettings()">
+            Tải lại dữ liệu
+        </button>
+    </div>
+
+    <div id="qrStateBanner" class="state-banner"></div>
+
+    <div class="card" style="padding:24px;">
+
+        <h3 style="margin-bottom:16px;">
+            Cấu hình thanh toán
+        </h3>
+
+        <p>
+            <strong>Trạng thái QR:</strong>
+            <span id="qrAvailability">Đang kiểm tra...</span>
         </p>
 
-        <div class="token-box">
-            <a href="account.html">Tài khoản</a>
-            <div class="actions">
-                <button type="button" class="stats-btn" onclick="loadStatistics()">
-                    Xem doanh thu &amp; thống kê
-                </button>
-
-                <button type="button" onclick="loadProducts()">
-                    Tải danh sách sản phẩm
-                </button>
-
-                <button type="button" onclick="loadOrders()">
-                    Tải danh sách đơn hàng
-                </button>
-            </div>
-        </div>
-
-        <!-- STATISTICS & REVENUE -->
-        <h2 class="section-title">Thống kê &amp; Doanh thu</h2>
-        <div id="statsMessage" class="message"></div>
-
-        <div class="stats-grid">
-            <div class="stat-card revenue">
-                <div class="stat-label">Tổng doanh thu (trừ đơn hủy)</div>
-                <div class="stat-value" id="statTotalRevenue">0 đ</div>
-                <div class="stat-sub" id="statCompletedRevenue">Đã trừ các đơn hủy</div>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-label">Tổng đơn hàng</div>
-                <div class="stat-value" id="statTotalOrders">0</div>
-                <div class="stat-sub" id="statOrderBreakdown">Tất cả đơn hàng</div>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-label">Tổng sản phẩm</div>
-                <div class="stat-value" id="statTotalProducts">0</div>
-                <div class="stat-sub" id="statLowStock">Sắp hết hàng (&lt;5): 0</div>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-label">Sản phẩm theo danh mục</div>
-                <div class="stat-sub" id="statCategoryList" style="margin-top:8px;font-size:13px;color:#1e293b;">
-                    Nhấn "Xem doanh thu &amp; thống kê" để tải.
-                </div>
-            </div>
-        </div>
-
-        <!-- PRODUCT FORM -->
-        <h2 class="section-title" id="formTitle">
-            Thêm sản phẩm mới
-        </h2>
-
-        <form id="productForm">
-            <div class="form-grid">
-
-                <div class="form-group full-width">
-                    <label>Tên sản phẩm</label>
-                    <input type="text"
-                           id="productName"
-                           required
-                           placeholder="Nhập tên sản phẩm">
-                </div>
-
-                <div class="form-group full-width">
-                    <label>Mô tả sản phẩm</label>
-                    <textarea id="description"
-                              placeholder="Nhập mô tả sản phẩm"></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label>Giá khách thường (VND)</label>
-                    <input type="number"
-                           id="guestPrice"
-                           min="0"
-                           step="1000"
-                           required>
-                </div>
-
-                <div class="form-group">
-                    <label>Giá Member (VND)</label>
-                    <input type="number"
-                           id="memberPrice"
-                           min="0"
-                           step="1000"
-                           required>
-                </div>
-
-                <div class="form-group">
-                    <label>Số lượng tồn kho</label>
-                    <input type="number"
-                           id="stock"
-                           min="0"
-                           required>
-                </div>
-
-                <div class="form-group">
-                    <label>Danh mục sản phẩm</label>
-                    <select id="categoryId" required>
-                        <option value="">Đang tải danh mục...</option>
-                    </select>
-                </div>
-
-            </div>
-
-            <div class="actions">
-                <button type="submit" id="saveButton">
-                    Thêm sản phẩm
-                </button>
-
-                <button type="button"
-                        class="cancel-btn"
-                        id="cancelButton"
-                        onclick="resetForm()"
-                        style="display:none">
-                    Hủy chỉnh sửa
-                </button>
-            </div>
-        </form>
-
-        <div id="message" class="message"></div>
-
-        <!-- PRODUCT LIST -->
-        <h2 class="section-title">Danh sách sản phẩm</h2>
-
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Ảnh</th>
-                        <th>Tên sản phẩm</th>
-                        <th>Giá khách</th>
-                        <th>Giá Member</th>
-                        <th>Tồn kho</th>
-                        <th>Danh mục</th>
-                        <th>Thao tác</th>
-                    </tr>
-                </thead>
-
-                <tbody id="productList">
-                    <tr>
-                        <td colspan="8">
-                            Nhấn "Tải danh sách sản phẩm" để xem.
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <!-- TASK-03 -->
-        <h2 class="section-title">Quản lý khách hàng</h2>
-        <form class="actions" onsubmit="event.preventDefault(); loadCustomers()">
-            <input id="customerSearch" aria-label="Tìm khách hàng" placeholder="Tên, email hoặc số điện thoại">
-            <button>Tìm khách hàng</button>
-            <button type="button" onclick="$('customerSearch').value=''; loadCustomers()">Tất cả khách hàng</button>
-        </form>
-        <p id="customerMessage" role="status"></p>
-        <div class="table-wrapper">
-            <table>
-                <thead><tr><th>Họ tên</th><th>Email</th><th>Điện thoại</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
-                <tbody id="customerRows"></tbody>
-            </table>
-        </div>
-        <p id="customerInfo" aria-live="polite" style="white-space:pre-line"></p>
-
-        <!-- ORDER MANAGEMENT -->
-        <h2 class="section-title">Quản lý đơn hàng</h2>
-
-        <p class="hint">
-            Quản lý đơn hàng của khách hàng và cập nhật trạng thái giao hàng.
+        <p style="margin-top:8px;">
+            <strong>Ảnh QR:</strong>
+            <span id="qrUploadedStatus">Đang kiểm tra...</span>
         </p>
 
-        <form class="actions" onsubmit="event.preventDefault(); loadOrders()">
-            <input id="orderSearch" aria-label="Tìm đơn hàng" placeholder="Mã đơn (TG-1 hoặc 1), tên hoặc SĐT bắt đầu bằng 0">
-            <button>Tìm đơn hàng</button>
-            <button type="button" onclick="$('orderSearch').value=''; loadOrders()">Xóa tìm kiếm</button>
-        </form>
-        <div id="orderMessage" class="message"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:32px;margin-top:24px;">
 
-        <div class="table-wrapper">
-            <table style="min-width:1000px">
-                <thead>
-                    <tr>
-                        <th>Mã đơn</th>
-                        <th>Khách hàng</th>
-                        <th>Số điện thoại</th>
-                        <th>Địa chỉ</th>
-                        <th>Tổng tiền</th>
-                        <th>Ngày đặt</th>
-                        <th>Trạng thái</th>
-                        <th>Thao tác</th>
-                    </tr>
-                </thead>
+            <div style="flex:1;min-width:min(220px,100%);">
+                <h3>Ảnh QR hiện tại</h3>
 
-                <tbody id="orderList">
-                    <tr>
-                        <td colspan="8">
-                            Nhấn "Tải danh sách đơn hàng" để xem.
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+                <div style="margin-top:16px;padding:20px;border:1px solid #e2e8f0;border-radius:12px;text-align:center;">
+
+                    <img id="currentQrImage"
+                        alt="Ảnh QR thanh toán hiện tại"
+                        style="display:none;width:100%;max-width:260px;height:auto;margin:auto;">
+
+                    <p id="qrImageEmpty">
+                        Chưa có ảnh QR
+                    </p>
+
+                </div>
+            </div>
+
+            <div style="flex:1;min-width:min(220px,100%);">
+                <h3>Cập nhật ảnh QR</h3>
+
+                <p style="margin:12px 0;color:#64748b;">
+                    Chọn ảnh PNG hoặc JPEG, dung lượng tối đa 2 MB.
+                </p>
+
+                <input id="qrFileInput"
+                    type="file"
+                    accept="image/png,image/jpeg"
+                    onchange="previewQrFile()">
+
+                <div style="margin-top:16px;">
+
+                    <img id="newQrPreview"
+                        alt="Xem trước ảnh QR mới"
+                        style="display:none;width:100%;max-width:220px;height:auto;border:1px solid #e2e8f0;border-radius:8px;">
+
+                </div>
+
+                <button id="uploadQrButton"
+                    type="button"
+                    class="btn btn-primary"
+                    style="margin-top:16px;"
+                    onclick="uploadQrImage()">
+                    Cập nhật ảnh QR
+                </button>
+
+            </div>
+
         </div>
 
-        <!-- ORDER DETAIL -->
-        <div id="orderDetail" class="detail-box">
-            <h3 id="orderDetailTitle">Chi tiết đơn hàng</h3>
-            <div id="orderDetailContent"></div>
+        <div style="margin-top:24px;padding:16px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;color:#9a3412;">
+            <strong>Lưu ý:</strong>
+            Đây là chức năng thanh toán mô phỏng.
+            Không thực hiện giao dịch ngân hàng thật.
+            Việc kích hoạt QR được quản lý bằng cấu hình Backend.
         </div>
 
-        <!-- COUPON MANAGEMENT (TASK-04): js/admin-coupons.js -->
-        <section id="couponAdmin"></section>
+    </div>
 
+</section>
+            <dialog id="orderDialog" aria-labelledby="orderDetailTitle">
+                        <div id="orderDetail">
+                            <div class="card-title"><h3 id="orderDetailTitle">Chi tiết đơn hàng</h3>
+                            <button class="btn btn-outline" onclick="$('orderDialog').close()">Đóng</button></div>
+                            <div class="state-banner" id="paymentNotice"></div>
+                            <div id="orderDetailContent"></div>
+                        </div>
+                    </dialog>
+            </main>
+        </div>
     </div>
 
     <script>
@@ -497,47 +1408,86 @@
         let products = [];
         let categories = [];
         let orders = [];
+        let statsData = null;
+        let lastReportData = null;
         let editingId = null;
+        let editingCategoryId = null;
+        let salesChartInstance = null;
+        let currentChartType = "bar";
 
         const $ = id => document.getElementById(id);
 
-        // =====================================
-        // TOKEN
-        // =====================================
+        function goHome() { location.replace("index.html"); }
+        function openSidebar() {
+            $("adminSidebar").classList.add("open");
+            $("sidebarBackdrop").classList.add("show");
+        }
+
+        function closeSidebar() {
+            $("adminSidebar").classList.remove("open");
+            $("sidebarBackdrop").classList.remove("show");
+        }
+
+        function switchSection(sectionId, navBtn) {
+            document.querySelectorAll(".admin-section").forEach(sec => {
+                sec.classList.remove("active");
+            });
+            const target = $(sectionId);
+            if (target) target.classList.add("active");
+
+            document.querySelectorAll(".nav-item").forEach(btn => {
+                btn.classList.remove("active");
+            });
+            if (navBtn) {
+                navBtn.classList.add("active");
+            } else {
+                const matched = document.querySelector(`.nav-item[data-target="${sectionId}"]`);
+                if (matched) matched.classList.add("active");
+            }
+
+            $("topbarTitle").textContent = document.querySelector(".nav-item.active").textContent.trim();
+            closeSidebar();
+            window.scrollTo(0,0);
+            if (sectionId === "section-reports") loadSalesReport();
+            if (sectionId === "section-dashboard") refreshDashboard();
+            if (sectionId === "section-customers") loadCustomers();
+            if (sectionId === "section-coupons") window.AdminCoupons?.reload();
+            if (sectionId === "section-qr-payment") loadQrSettings();
+            if (sectionId === "section-orders") loadOrders();
+        }
 
         function getToken() {
-            const token = Auth.getToken();
-            if (!token || !Auth.isAdmin()) leaveAdmin();
-            return token;
+            if (!Auth.isLoggedIn() || !Auth.isAdmin()) {
+                location.replace("account.html");
+                return "";
+            }
+            return Auth.getToken();
         }
 
-        function leaveAdmin(status) {
-            $("dashboard").hidden = true;
-            if (status === 401) Auth.clearSession();
-            location.replace(status === 403 || Auth.isLoggedIn() ? "index.html" : "account.html");
+        function setBannerState(bannerId, state, message = "") {
+            const el = $(bannerId);
+            if (!el) return;
+
+            if (!state || state === "clear") {
+                el.className = "state-banner";
+                el.innerHTML = "";
+                return;
+            }
+
+            clearTimeout(el.dismiss);
+            if (state === "success") el.dismiss = setTimeout(() => setBannerState(bannerId, "clear"), 2800);
+            el.className = `state-banner show ${state}`;
+            if (state === "loading") {
+                el.innerHTML = `<span class="spinner"></span><span>${escapeHTML(message || "Đang tải dữ liệu...")}</span>`;
+            } else if (state === "success") {
+                el.innerHTML = `<span>✔</span><span>${escapeHTML(message)}</span>`;
+            } else if (state === "error") {
+                el.innerHTML = `<span>⚠</span><span>${escapeHTML(message)}</span>`;
+            }
         }
 
         // =====================================
-        // MESSAGE
-        // =====================================
-
-        function showMessage(message, success = false) {
-            $("message").textContent = message;
-            $("message").style.color = success ? "green" : "red";
-        }
-
-        function showOrderMessage(message, success = false) {
-            $("orderMessage").textContent = message;
-            $("orderMessage").style.color = success ? "green" : "red";
-        }
-
-        function showStatsMessage(message, success = false) {
-            $("statsMessage").textContent = message;
-            $("statsMessage").style.color = success ? "green" : "red";
-        }
-
-        // =====================================
-        // COMMON FUNCTIONS
+        // COMMON UTILITIES
         // =====================================
 
         function escapeHTML(value) {
@@ -556,16 +1506,14 @@
 
         function formatDate(value) {
             if (!value) return "";
-
             const date = new Date(value);
-
             return Number.isNaN(date.getTime())
                 ? escapeHTML(value)
                 : date.toLocaleString("vi-VN");
         }
 
         // =====================================
-        // API REQUEST
+        // API REQUEST WRAPPER
         // =====================================
 
         async function apiRequest(endpoint, options = {}) {
@@ -574,10 +1522,7 @@
                 Authorization: "Bearer " + getToken()
             };
 
-            if (
-                options.body &&
-                !(options.body instanceof FormData)
-            ) {
+            if (options.body && !(options.body instanceof FormData)) {
                 headers["Content-Type"] = "application/json";
             }
 
@@ -589,20 +1534,20 @@
             const data = await response.json().catch(() => null);
 
             if (!response.ok) {
-                if (
-                    response.status === 401 ||
-                    response.status === 403
-                ) {
-                    leaveAdmin(response.status);
-                    throw new Error(
-                        "Token không hợp lệ hoặc tài khoản không có quyền Admin."
-                    );
+                if (response.status === 401) {
+                    Auth.clearSession();
+                    location.replace("account.html");
+                    throw new Error("Phiên đăng nhập không hợp lệ hoặc đã hết hạn (401). Vui lòng đăng nhập lại bằng tài khoản Admin.");
                 }
-
+                if (response.status === 403) {
+                    goHome();
+                    throw new Error("Tài khoản hiện tại không có quyền Admin (403).");
+                }
                 throw new Error(
                     data?.message ||
+                    data?.error ||
                     data?.title ||
-                    `Lỗi API: ${response.status}`
+                    `Lỗi máy chủ (HTTP ${response.status})`
                 );
             }
 
@@ -610,195 +1555,611 @@
         }
 
         // =====================================
-        // LOAD STATISTICS & REVENUE
+        // TASK-06: CUSTOMER & SYSTEM STATISTICS
         // =====================================
 
         async function loadStatistics() {
+            const current = latest("stats");
             const token = getToken();
-
             if (!token) {
-                showStatsMessage("Vui lòng đăng nhập lại.");
+                setBannerState("statsStateBanner", "error", "Vui lòng đăng nhập lại.");
                 return;
             }
+
+            setBannerState("statsStateBanner", "loading", "Đang tải thống kê tổng quan từ SQL Server...");
 
             try {
                 const data = await apiRequest("/admin/statistics", {
                     method: "GET",
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
+                    headers: { Authorization: `Bearer ${token}` }
                 });
 
-                $("statTotalRevenue").textContent = formatPrice(data.total_revenue);
+                if (!current()) return;
+                statsData = data || {};
 
-                if (data.completed_revenue !== undefined) {
-                    $("statCompletedRevenue").textContent =
-                        `Đã hoàn thành: ${formatPrice(data.completed_revenue)}`;
-                }
+                $("statTotalRevenue").textContent = formatPrice(data.total_revenue ?? data.totalRevenue ?? 0);
+                $("statCompletedRevenue").textContent =
+                    `Đã hoàn thành: ${formatPrice(data.completed_revenue ?? data.completedRevenue ?? 0)}`;
 
-                $("statTotalOrders").textContent = data.total_orders ?? 0;
+                // TASK-06: Tổng số khách hàng thực tế từ database
+                const customerCount =
+                    data.total_customers ??
+                    data.totalCustomers ??
+                    data.total_users ??
+                    data.totalUsers ??
+                    0;
+                $("statTotalCustomers").textContent = Number(customerCount).toLocaleString("vi-VN");
+                $("statCustomerNote").textContent = data.total_users !== undefined && data.total_customers !== undefined
+                    ? `${data.active_customers ?? "–"} đang hoạt động`
+                    : "Tài khoản thành viên";
 
-                if (data.completed_orders !== undefined) {
-                    $("statOrderBreakdown").textContent =
-                        `Hoàn thành: ${data.completed_orders} | Chờ xử lý: ${data.pending_orders ?? 0}`;
-                }
+                $("statTotalOrders").textContent = data.total_orders ?? data.totalOrders ?? 0;
+                $("statOrderBreakdown").textContent =
+                    `Hoàn thành: ${data.completed_orders ?? 0} | Chờ xử lý: ${data.pending_orders ?? 0}`;
 
-                $("statTotalProducts").textContent = data.total_products ?? 0;
+                $("statTotalProducts").textContent = data.total_products ?? data.totalProducts ?? 0;
                 $("statLowStock").textContent =
-                    `Sắp hết hàng (<5): ${data.low_stock_products ?? 0}`;
+                    `Sắp hết hàng (<5): ${data.low_stock_products ?? data.lowStockProducts ?? 0}`;
 
                 const cats = Array.isArray(data.products_by_category)
                     ? data.products_by_category
                     : [];
+                $("statCategoryCountBadge").textContent = `${cats.length} danh mục`;
 
-                $("statCategoryList").innerHTML = cats.length
-                    ? cats.map(c =>
-                        `<div>• ${escapeHTML(c.category_name)}: <strong>${c.product_count}</strong> SP</div>`
-                    ).join("")
-                    : "Chưa có danh mục.";
+                if (cats.length > 0) {
+                    $("statCategoryChips").innerHTML = cats.map(c => `
+                        <div class="category-chip">
+                            ${escapeHTML(c.category_name)}: <strong>${c.product_count}</strong> SP
+                        </div>
+                    `).join("");
+                } else {
+                    $("statCategoryChips").innerHTML =
+                        `<span class="section-subtitle">Chưa có dữ liệu danh mục trong hệ thống.</span>`;
+                }
 
-                showStatsMessage("Đã cập nhật số liệu doanh thu từ SQL Server.", true);
+                // Re-render bảng danh mục nếu đã tải để đồng bộ số lượng SP
+                if (categories.length > 0) {
+                    renderCategoriesTable();
+                }
+
+                setBannerState("statsStateBanner", "clear");
             } catch (error) {
-                showStatsMessage("Không tải được thống kê: " + error.message);
+                if (!current()) return;
+                setBannerState("statsStateBanner", "error", "Không tải được thống kê: " + error.message);
             }
         }
 
         // =====================================
-        // LOAD CATEGORIES
+        // TASK-07: SALES REPORT (BÁO CÁO DOANH SỐ)
         // =====================================
 
-        async function loadCategories() {
+        function setChartType(type) {
+            currentChartType = type;
+            $("btnChartBar").classList.toggle("selected", type === "bar");
+            $("btnChartLine").classList.toggle("selected", type === "line");
+            if (lastReportData) {
+                renderSalesReport(lastReportData);
+            }
+        }
+
+        function resetSalesReportFilters() {
+            $("reportPeriod").value = "day";
+            $("reportStartDate").value = "";
+            $("reportEndDate").value = "";
+            loadSalesReport();
+        }
+
+        async function loadSalesReport() {
+            const token = getToken();
+            if (!token) {
+                setBannerState("reportStateBanner", "error", "Vui lòng đăng nhập lại.");
+                return;
+            }
+
+            const current = latest("report");
+            const period = $("reportPeriod").value || "day";
+            const startDate = $("reportStartDate").value;
+            const endDate = $("reportEndDate").value;
+
+            if (startDate && endDate && startDate > endDate) {
+                setBannerState("reportStateBanner", "error", "Ngày bắt đầu không được lớn hơn ngày kết thúc.");
+                return;
+            }
+
+            const params = new URLSearchParams({ period });
+            if (startDate) params.append("startDate", startDate);
+            if (endDate) params.append("endDate", endDate);
+
+            setBannerState("reportStateBanner", "loading", "Đang tổng hợp báo cáo doanh số...");
+
             try {
-                const data = await apiRequest("/categories");
-
-                categories = Array.isArray(data) ? data : [];
-
-                $("categoryId").innerHTML =
-                    '<option value="">-- Chọn danh mục --</option>';
-
-                categories.forEach(category => {
-                    const id = category.category_id ?? category.id;
-                    const name = category.category_name ?? category.name;
-
-                    if (id == null) return;
-
-                    const option = document.createElement("option");
-
-                    option.value = id;
-                    option.textContent = name || `Danh mục ${id}`;
-
-                    $("categoryId").appendChild(option);
+                const data = await apiRequest(`/admin/sales-report?${params.toString()}`, {
+                    method: "GET",
+                    headers: { Authorization: `Bearer ${token}` }
                 });
 
+                if (!current()) return;
+                lastReportData = data;
+                renderSalesReport(data);
+                setBannerState("reportStateBanner", "success", "Đã cập nhật báo cáo doanh số thành công.");
             } catch (error) {
-                $("categoryId").innerHTML =
-                    '<option value="">Không tải được danh mục</option>';
+                if (!current()) return;
+                setBannerState("reportStateBanner", "error", "Không tải được báo cáo doanh số: " + error.message);
+            }
+        }
 
-                showMessage(
-                    "Không tải được danh mục: " + error.message
+        function renderSalesReport(data) {
+            const validRev = Number(data?.valid_revenue ?? data?.validRevenue ?? data?.total_revenue ?? 0);
+            const completedRev = Number(data?.completed_revenue ?? data?.completedRevenue ?? 0);
+            const totalOrders = Number(data?.total_orders ?? data?.totalOrders ?? 0);
+            const cancelledOrders = Number(data?.cancelled_orders ?? data?.cancelledOrders ?? 0);
+            const completedOrders = Number(data?.completed_orders ?? data?.completedOrders ?? 0);
+            const shippingOrders = Number(data?.shipping_orders ?? data?.shippingOrders ?? 0);
+            const pendingOrders = Number(data?.pending_orders ?? data?.pendingOrders ?? 0);
+            const validOrderCount = Math.max(0, totalOrders - cancelledOrders);
+
+            $("reportValidRevenue").textContent = formatPrice(validRev);
+            $("reportCompletedRevenue").textContent = formatPrice(completedRev);
+            $("reportOrderCounts").textContent = `${validOrderCount} hợp lệ / ${cancelledOrders} hủy`;
+            $("reportStatusDetail").textContent =
+                `Hoàn thành: ${completedOrders} | Đang giao: ${shippingOrders} | Chờ xử lý: ${pendingOrders}`;
+
+            const rows = Array.isArray(data?.breakdown) ? data.breakdown
+                : Array.isArray(data?.items) ? data.items
+                    : Array.isArray(data?.report) ? data.report
+                        : Array.isArray(data?.daily_revenue) ? data.daily_revenue
+                            : [];
+
+            const tbody = $("salesReportTableBody");
+            if (!rows.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state-box">
+                                <strong>Không có dữ liệu doanh số trong khoảng thời gian đã chọn</strong>
+                                Thử mở rộng khoảng ngày lọc hoặc tạo thêm đơn hàng kiểm thử.
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                renderSalesChart([], [], []);
+                return;
+            }
+
+            const labels = [];
+            const validSeries = [];
+            const completedSeries = [];
+
+            tbody.innerHTML = rows.map(item => {
+                const label = item.label || item.period_label || (item.date ? new Date(item.date).toLocaleDateString("vi-VN") : "N/A");
+                const count = Number(item.order_count ?? item.orderCount ?? 0);
+                const vRev = Number(item.valid_revenue ?? item.validRevenue ?? item.revenue ?? 0);
+                const cRev = Number(item.completed_revenue ?? item.completedRevenue ?? 0);
+                const ratio = vRev > 0 ? Math.round((cRev / vRev) * 100) : 0;
+
+                labels.push(label);
+                validSeries.push(vRev);
+                completedSeries.push(cRev);
+
+                return `
+                    <tr>
+                        <td><strong>${escapeHTML(label)}</strong></td>
+                        <td>${count} đơn</td>
+                        <td style="color:#dc2626;font-weight:700;">${formatPrice(vRev)}</td>
+                        <td style="color:#0f172a;font-weight:700;">${formatPrice(cRev)}</td>
+                        <td><span class="badge ${ratio >= 70 ? 'badge-green' : 'badge-dark'}">${ratio}%</span></td>
+                    </tr>
+                `;
+            }).join("");
+
+            renderSalesChart(labels, validSeries, completedSeries);
+        }
+
+        function renderSalesChart(labels, validSeries, completedSeries) {
+            const canvas = $("salesReportChart");
+            if (!canvas) return;
+            if (typeof Chart === "undefined") {
+                canvas.parentElement.style.display = "none";
+                return;
+            }
+
+            if (salesChartInstance) {
+                salesChartInstance.destroy();
+                salesChartInstance = null;
+            }
+
+            salesChartInstance = new Chart(canvas.getContext("2d"), {
+                type: currentChartType,
+                data: {
+                    labels: labels.length ? labels : ["Chưa có dữ liệu"],
+                    datasets: [
+                        {
+                            label: "Giá trị đơn chưa hủy (VND)",
+                            data: validSeries.length ? validSeries : [0],
+                            backgroundColor: "rgba(220, 38, 38, 0.82)",
+                            borderColor: "#dc2626",
+                            borderWidth: 2,
+                            borderRadius: 5,
+                            tension: 0.3
+                        },
+                        {
+                            label: "Doanh thu đã hoàn thành (VND)",
+                            data: completedSeries.length ? completedSeries : [0],
+                            backgroundColor: "rgba(15, 23, 42, 0.88)",
+                            borderColor: "#0f172a",
+                            borderWidth: 2,
+                            borderRadius: 5,
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: "index",
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            position: "top",
+                            labels: { font: { weight: "600" } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => `${ctx.dataset.label}: ${Number(ctx.raw || 0).toLocaleString("vi-VN")} đ`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: value => Number(value).toLocaleString("vi-VN") + " đ"
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+
+        // =====================================
+        // TASK-02: CATEGORY MANAGEMENT
+        // =====================================
+
+        function getCategoryProductCount(catId) {
+            if (statsData && Array.isArray(statsData.products_by_category)) {
+                const found = statsData.products_by_category.find(
+                    c => String(c.category_id) === String(catId)
                 );
+                if (found && found.product_count !== undefined) {
+                    return Number(found.product_count);
+                }
+            }
+            if (products.length > 0) {
+                return products.filter(p => String(p.category_id) === String(catId)).length;
+            }
+            return null;
+        }
+
+        function populateProductCategoryDropdown() {
+            const select = $("categoryId");
+            const previousVal = select.value;
+
+            select.innerHTML = '<option value="">-- Chọn danh mục --</option>';
+            categories.forEach(category => {
+                const id = category.category_id ?? category.id;
+                const name = category.category_name ?? category.name;
+                if (id == null) return;
+
+                const option = document.createElement("option");
+                option.value = id;
+                option.textContent = name || `Danh mục ${id}`;
+                select.appendChild(option);
+            });
+
+            if (previousVal && categories.some(c => String(c.category_id ?? c.id) === String(previousVal))) {
+                select.value = previousVal;
+            }
+        }
+
+        async function loadCategories() {
+            setBannerState("categoryStateBanner", "loading", "Đang tải danh sách danh mục...");
+
+            try {
+                const data = await apiRequest("/categories");
+                categories = Array.isArray(data) ? data : [];
+
+                populateProductCategoryDropdown();
+                renderCategoriesTable();
+
+                if (products.length > 0) {
+                    renderProducts();
+                }
+
+                setBannerState("categoryStateBanner", "clear");
+            } catch (error) {
+                $("categoryId").innerHTML = '<option value="">Không tải được danh mục</option>';
+                setBannerState("categoryStateBanner", "error", "Không tải được danh mục: " + error.message);
+            }
+        }
+
+        function renderCategoriesTable() {
+            const tbody = $("categoryListBody");
+            $("categoryTotalBadge").textContent = `${categories.length} danh mục`;
+
+            if (!categories.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state-box">
+                                <strong>Chưa có danh mục sản phẩm nào</strong>
+                                Hãy sử dụng biểu mẫu phía trên để tạo danh mục đầu tiên.
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = categories.map(cat => {
+                const id = Number(cat.category_id ?? cat.id);
+                const name = cat.category_name ?? cat.name ?? "";
+                const desc = cat.description ?? "";
+                const count = getCategoryProductCount(id);
+                const countDisplay = count === null
+                    ? `<span class="badge badge-dark">Chưa đồng bộ</span>`
+                    : `<span class="badge ${count > 0 ? 'badge-red' : 'badge-green'}">${count} sản phẩm</span>`;
+
+                return `
+                    <tr>
+                        <td><strong>#${escapeHTML(id)}</strong></td>
+                        <td><strong>${escapeHTML(name)}</strong></td>
+                        <td>${desc ? escapeHTML(desc) : '<span style="color:#94a3b8;">—</span>'}</td>
+                        <td>${countDisplay}</td>
+                        <td>
+                            <div class="actions-row">
+                                <button type="button" class="btn btn-dark btn-sm" onclick="editCategory(${id})">
+                                    Sửa
+                                </button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="deleteCategory(${id})">
+                                    Xóa
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        $("categoryForm").addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const token = getToken();
+            if (!token) {
+                setBannerState("categoryStateBanner", "error", "Vui lòng đăng nhập lại.");
+                return;
+            }
+
+            const name = $("catNameInput").value.trim();
+            const description = $("catDescInput").value.trim();
+
+            if (!name) {
+                setBannerState("categoryStateBanner", "error", "Tên danh mục không được để trống!");
+                return;
+            }
+
+            // Kiểm tra trùng tên ở Frontend (không phân biệt hoa/thường)
+            const isDuplicate = categories.some(c => {
+                const cId = Number(c.category_id ?? c.id);
+                const cName = String(c.category_name ?? c.name ?? "").trim().toLowerCase();
+                return cName === name.toLowerCase() && cId !== Number(editingCategoryId);
+            });
+
+            if (isDuplicate) {
+                setBannerState("categoryStateBanner", "error", `Danh mục "${name}" đã tồn tại! Vui lòng đặt tên khác.`);
+                return;
+            }
+
+            const isEdit = editingCategoryId !== null;
+            const endpoint = isEdit ? `/categories/${editingCategoryId}` : "/categories";
+            const method = isEdit ? "PUT" : "POST";
+            const payload = isEdit
+                ? { category_id: editingCategoryId, category_name: name, description }
+                : { category_name: name, description };
+
+            try {
+                $("saveCategoryBtn").disabled = true;
+                $("saveCategoryBtn").textContent = "Đang lưu...";
+                setBannerState("categoryStateBanner", "loading", isEdit ? "Đang cập nhật danh mục..." : "Đang thêm danh mục mới...");
+
+                await apiRequest(endpoint, {
+                    method,
+                    headers: { Authorization: `Bearer ${token}` },
+                    body: JSON.stringify(payload)
+                });
+
+                resetCategoryForm();
+                await loadCategories();
+                if (getToken()) loadStatistics();
+
+                setBannerState(
+                    "categoryStateBanner",
+                    "success",
+                    isEdit ? `Đã cập nhật danh mục "${name}" thành công!` : `Đã thêm danh mục "${name}" thành công!`
+                );
+            } catch (error) {
+                setBannerState("categoryStateBanner", "error", error.message);
+            } finally {
+                $("saveCategoryBtn").disabled = false;
+                $("saveCategoryBtn").textContent = editingCategoryId === null ? "Thêm danh mục" : "Lưu thay đổi";
+            }
+        });
+
+        function editCategory(id) {
+            const cat = categories.find(c => Number(c.category_id ?? c.id) === Number(id));
+            if (!cat) {
+                setBannerState("categoryStateBanner", "error", "Không tìm thấy danh mục cần sửa!");
+                return;
+            }
+
+            openEditor("category");
+            editingCategoryId = Number(id);
+            $("catNameInput").value = cat.category_name ?? cat.name ?? "";
+            $("catDescInput").value = cat.description ?? "";
+            $("categoryFormTitle").textContent = `Chỉnh sửa danh mục #${id}`;
+            $("saveCategoryBtn").textContent = "Lưu thay đổi";
+            $("cancelCategoryBtn").style.display = "inline-flex";
+            $("catNameInput").focus();
+        }
+
+        function resetCategoryForm() {
+            $("categoryEditor").close();
+            editingCategoryId = null;
+            $("categoryForm").reset();
+            $("categoryFormTitle").textContent = "Thêm danh mục mới";
+            $("saveCategoryBtn").textContent = "Thêm danh mục";
+            $("cancelCategoryBtn").style.display = "none";
+        }
+
+        async function deleteCategory(id) {
+            const token = getToken();
+            if (!token) {
+                setBannerState("categoryStateBanner", "error", "Vui lòng đăng nhập lại.");
+                return;
+            }
+
+            const cat = categories.find(c => Number(c.category_id ?? c.id) === Number(id));
+            const catName = cat ? (cat.category_name ?? cat.name) : `#${id}`;
+
+            // Chặn xóa sớm nếu đã biết danh mục đang chứa sản phẩm
+            const count = getCategoryProductCount(id);
+            if (count !== null && count > 0) {
+                setBannerState(
+                    "categoryStateBanner",
+                    "error",
+                    `Không thể xóa danh mục "${catName}" vì đang chứa ${count} sản phẩm. Hãy chuyển hoặc xóa các sản phẩm đó trước.`
+                );
+                return;
+            }
+
+            if (!confirm(`Bạn có chắc chắn muốn xóa danh mục "${catName}" không?`)) {
+                return;
+            }
+
+            setBannerState("categoryStateBanner", "loading", `Đang xóa danh mục "${catName}"...`);
+
+            try {
+                await apiRequest(`/categories/${id}`, {
+                    method: "DELETE",
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+
+                if (editingCategoryId === Number(id)) {
+                    resetCategoryForm();
+                }
+
+                await loadCategories();
+                if (getToken()) loadStatistics();
+
+                setBannerState("categoryStateBanner", "success", `Đã xóa danh mục "${catName}" thành công!`);
+            } catch (error) {
+                // Bắt thông báo lỗi HTTP 400 từ Backend (ví dụ: danh mục đang có sản phẩm)
+                setBannerState("categoryStateBanner", "error", error.message);
             }
         }
 
         // =====================================
-        // LOAD PRODUCTS
+        // PRODUCT MANAGEMENT
         // =====================================
 
         async function loadProducts() {
+            setBannerState("productStateBanner", "loading", "Đang tải danh sách sản phẩm...");
+
             try {
                 const data = await apiRequest("/products");
-
                 products = Array.isArray(data) ? data : [];
 
                 renderProducts();
+                if (categories.length > 0) renderCategoriesTable();
 
-                showMessage(
-                    "Đã tải " + products.length + " sản phẩm thành công.",
-                    true
-                );
-
+                setBannerState("productStateBanner", "success", `Đã tải ${products.length} sản phẩm thành công.`);
             } catch (error) {
-                showMessage(
-                    "Không tải được sản phẩm: " + error.message
-                );
+                setBannerState("productStateBanner", "error", "Không tải được sản phẩm: " + error.message);
             }
         }
 
-        // =====================================
-        // RENDER PRODUCTS
-        // =====================================
-
         function renderProducts() {
             const tbody = $("productList");
+            $("productTotalBadge").textContent = `${products.length} sản phẩm`;
 
             if (!products.length) {
-                tbody.innerHTML =
-                    '<tr><td colspan="8">Chưa có sản phẩm.</td></tr>';
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state-box">
+                                <strong>Chưa có sản phẩm nào trong kho</strong>
+                                Hãy sử dụng biểu mẫu phía trên để thêm sản phẩm mới.
+                            </div>
+                        </td>
+                    </tr>
+                `;
                 return;
             }
 
             tbody.innerHTML = products.map(product => {
                 const id = Number(product.product_id);
-
-                const category = categories.find(c =>
-                    String(c.category_id ?? c.id) ===
-                    String(product.category_id)
+                const category = categories.find(
+                    c => String(c.category_id ?? c.id) === String(product.category_id)
                 );
-
                 const categoryName = category
                     ? (category.category_name ?? category.name)
                     : product.category_id;
 
                 const imageUrl = product.image_url
-                    ? `http://localhost:5262${product.image_url.startsWith("/") ? "" : "/"}${product.image_url}`
+                    ? (product.image_url.startsWith("http")
+                        ? product.image_url
+                        : `http://localhost:5262${product.image_url.startsWith("/") ? "" : "/"}${product.image_url}`)
                     : "";
+
+                const stock = Number(product.stock_quantity ?? 0);
 
                 return `
                     <tr>
-                        <td>${escapeHTML(id)}</td>
-
+                        <td><strong>#${escapeHTML(id)}</strong></td>
                         <td>
                             ${imageUrl
-                        ? `<img class="product-image" src="${escapeHTML(imageUrl)}" alt="Product">`
-                        : "Chưa có ảnh"
+                        ? `<img class="product-thumb" src="${escapeHTML(imageUrl)}" alt="Product">`
+                        : `<span style="font-size:12px;color:#94a3b8;">Chưa có ảnh</span>`
                     }
                         </td>
-
-                        <td>${escapeHTML(product.product_name)}</td>
+                        <td><strong>${escapeHTML(product.product_name)}</strong></td>
                         <td>${formatPrice(product.guest_price)}</td>
                         <td>${formatPrice(product.member_price)}</td>
-                        <td>${escapeHTML(product.stock_quantity)}</td>
-                        <td>${escapeHTML(categoryName)}</td>
-
                         <td>
-                            <div class="actions">
-                                <button
-                                    class="edit-btn"
-                                    onclick="editProduct(${id})"
-                                >
+                            <span class="badge ${stock < 5 ? 'badge-red' : 'badge-green'}">
+                                ${escapeHTML(stock)}
+                            </span>
+                        </td>
+                        <td><span class="badge badge-dark">${escapeHTML(categoryName)}</span></td>
+                        <td>
+                            <div class="actions-row">
+                                <button type="button" class="btn btn-dark btn-sm" onclick="editProduct(${id})">
                                     Sửa
                                 </button>
-
-                                <button
-                                    class="delete-btn"
-                                    onclick="deleteProduct(${id})"
-                                >
+                                <button type="button" class="btn btn-danger btn-sm" onclick="deleteProduct(${id})">
                                     Xóa
                                 </button>
                             </div>
 
-                            <div class="image-upload">
+                            <div class="image-upload-cell">
                                 <input
                                     type="file"
-                                    class="image-input"
                                     id="image-${id}"
                                     accept=".jpg,.jpeg,.png,.webp"
                                 >
-
-                                <button
-                                    type="button"
-                                    onclick="uploadImage(${id})"
-                                >
+                                <button type="button" class="btn btn-outline btn-sm" onclick="uploadImage(${id})">
                                     Tải ảnh lên
                                 </button>
                             </div>
@@ -808,17 +2169,12 @@
             }).join("");
         }
 
-        // =====================================
-        // ADD / UPDATE PRODUCT
-        // =====================================
-
         $("productForm").addEventListener("submit", async function (event) {
             event.preventDefault();
 
             const token = getToken();
-
             if (!token) {
-                showMessage("Vui lòng đăng nhập lại.");
+                setBannerState("productStateBanner", "error", "Vui lòng đăng nhập lại.");
                 return;
             }
 
@@ -832,80 +2188,56 @@
             };
 
             if (!product.product_name || !product.category_id) {
-                showMessage(
-                    "Vui lòng nhập tên và chọn danh mục sản phẩm!"
-                );
+                setBannerState("productStateBanner", "error", "Vui lòng nhập tên và chọn danh mục sản phẩm!");
                 return;
             }
 
-            if (
-                product.guest_price < 0 ||
-                product.member_price < 0 ||
-                product.stock_quantity < 0
-            ) {
-                showMessage(
-                    "Giá và số lượng không được nhỏ hơn 0!"
-                );
+            if (product.guest_price < 0 || product.member_price < 0 || product.stock_quantity < 0) {
+                setBannerState("productStateBanner", "error", "Giá và số lượng tồn kho không được nhỏ hơn 0!");
                 return;
             }
 
-            const endpoint = editingId === null
-                ? "/products"
-                : `/products/${editingId}`;
-
+            const endpoint = editingId === null ? "/products" : `/products/${editingId}`;
             const method = editingId === null ? "POST" : "PUT";
 
             try {
                 $("saveButton").disabled = true;
                 $("saveButton").textContent = "Đang lưu...";
+                setBannerState("productStateBanner", "loading", "Đang lưu thông tin sản phẩm...");
 
                 await apiRequest(endpoint, {
                     method,
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    },
+                    headers: { Authorization: `Bearer ${token}` },
                     body: JSON.stringify(product)
                 });
 
-                showMessage(
-                    editingId === null
-                        ? "Thêm sản phẩm thành công!"
-                        : "Cập nhật sản phẩm thành công!",
-                    true
-                );
-
+                const wasAdding = editingId === null;
                 resetForm();
                 await loadProducts();
+                if (getToken()) loadStatistics();
 
+                setBannerState(
+                    "productStateBanner",
+                    "success",
+                    wasAdding ? "Thêm sản phẩm mới thành công!" : "Cập nhật sản phẩm thành công!"
+                );
             } catch (error) {
-                showMessage(error.message);
-
+                setBannerState("productStateBanner", "error", error.message);
             } finally {
                 $("saveButton").disabled = false;
-
-                $("saveButton").textContent =
-                    editingId === null
-                        ? "Thêm sản phẩm"
-                        : "Lưu thay đổi";
+                $("saveButton").textContent = editingId === null ? "Thêm sản phẩm" : "Lưu thay đổi";
             }
         });
 
-        // =====================================
-        // EDIT PRODUCT
-        // =====================================
-
         function editProduct(id) {
-            const product = products.find(
-                p => Number(p.product_id) === Number(id)
-            );
-
+            const product = products.find(p => Number(p.product_id) === Number(id));
             if (!product) {
-                showMessage("Không tìm thấy sản phẩm!");
+                setBannerState("productStateBanner", "error", "Không tìm thấy sản phẩm!");
                 return;
             }
 
+            openEditor("product");
             editingId = id;
-
             $("productName").value = product.product_name || "";
             $("description").value = product.description || "";
             $("guestPrice").value = product.guest_price ?? 0;
@@ -913,79 +2245,49 @@
             $("stock").value = product.stock_quantity ?? 0;
             $("categoryId").value = product.category_id ?? "";
 
-            $("formTitle").textContent =
-                "Chỉnh sửa sản phẩm #" + id;
-
+            $("formTitle").textContent = "Chỉnh sửa sản phẩm #" + id;
             $("saveButton").textContent = "Lưu thay đổi";
-            $("cancelButton").style.display = "inline-block";
+            $("cancelButton").style.display = "inline-flex";
 
-            window.scrollTo({
-                top: 0,
-                behavior: "smooth"
-            });
-
-            showMessage(
-                "Đang chỉnh sửa sản phẩm #" + id,
-                true
-            );
+            $("productName").focus();
+            setBannerState("productStateBanner", "success", "Đang chỉnh sửa sản phẩm #" + id);
         }
 
-        // =====================================
-        // RESET FORM
-        // =====================================
-
         function resetForm() {
+            $("productEditor").close();
             editingId = null;
-
             $("productForm").reset();
-
             $("formTitle").textContent = "Thêm sản phẩm mới";
             $("saveButton").textContent = "Thêm sản phẩm";
             $("cancelButton").style.display = "none";
         }
 
-        // =====================================
-        // DELETE PRODUCT
-        // =====================================
-
         async function deleteProduct(id) {
             const token = getToken();
-
             if (!token) {
-                showMessage("Vui lòng đăng nhập lại.");
+                setBannerState("productStateBanner", "error", "Vui lòng đăng nhập lại.");
                 return;
             }
 
-            const confirmed = confirm(
-                "Bạn có chắc chắn muốn xóa sản phẩm #" + id + " không?"
-            );
+            if (!confirm("Bạn có chắc chắn muốn xóa sản phẩm #" + id + " không?")) return;
 
-            if (!confirmed) return;
+            setBannerState("productStateBanner", "loading", "Đang xóa sản phẩm #" + id + "...");
 
             try {
                 await apiRequest(`/products/${id}`, {
                     method: "DELETE",
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
+                    headers: { Authorization: `Bearer ${token}` }
                 });
 
-                showMessage("Xóa sản phẩm thành công!", true);
-
-                if (editingId === id) {
-                    resetForm();
-                }
-
+                if (editingId === id) resetForm();
                 await loadProducts();
+                if (getToken()) loadStatistics();
 
+                setBannerState("productStateBanner", "success", "Xóa sản phẩm #" + id + " thành công!");
             } catch (error) {
-                showMessage(error.message);
+                setBannerState("productStateBanner", "error", error.message);
             }
         }
-
-        // =====================================
-        // UPLOAD PRODUCT IMAGE
-        // =====================================
 
         async function uploadImage(id) {
             const token = getToken();
@@ -993,124 +2295,65 @@
             const file = fileInput?.files[0];
 
             if (!token) {
-                showMessage("Vui lòng đăng nhập lại.");
+                setBannerState("productStateBanner", "error", "Vui lòng đăng nhập lại.");
                 return;
             }
 
             if (!file) {
-                showMessage("Vui lòng chọn ảnh sản phẩm!");
+                setBannerState("productStateBanner", "error", "Vui lòng chọn tệp ảnh sản phẩm trước khi tải lên!");
                 return;
             }
 
-            const allowedTypes = [
-                "image/jpeg",
-                "image/png",
-                "image/webp"
-            ];
-
+            const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
             if (!allowedTypes.includes(file.type)) {
-                showMessage("Chỉ chấp nhận JPG, PNG hoặc WEBP!");
+                setBannerState("productStateBanner", "error", "Chỉ chấp nhận định dạng ảnh JPG, PNG hoặc WEBP!");
                 return;
             }
 
             const formData = new FormData();
             formData.append("image", file);
 
+            setBannerState("productStateBanner", "loading", "Đang tải ảnh lên cho sản phẩm #" + id + "...");
+
             try {
                 await apiRequest(`/products/${id}/image`, {
                     method: "POST",
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    },
+                    headers: { Authorization: `Bearer ${token}` },
                     body: formData
                 });
 
-                showMessage(
-                    "Tải ảnh sản phẩm #" + id + " thành công!",
-                    true
-                );
-
                 await loadProducts();
-
+                setBannerState("productStateBanner", "success", "Tải ảnh sản phẩm #" + id + " thành công!");
             } catch (error) {
-                showMessage(error.message);
+                setBannerState("productStateBanner", "error", error.message);
             }
         }
 
         // =====================================
-        // LOAD ORDERS
+        // ORDER MANAGEMENT (Giữ tương thích TASK-05)
         // =====================================
 
-        let orderRequest = 0;
-        async function loadOrders() {
-            const seq = ++orderRequest;
-            const keyword = $("orderSearch").value.trim();
-            // TG- là mã đơn. Dãy số bắt đầu bằng 0 dùng để tìm điện thoại.
-            const match = /^TG-(\d+)$/i.exec(keyword) || /^([1-9]\d{0,8})$/.exec(keyword);
-            const search = match ? String(Number(match[1])) : keyword;
-            $("orderDetail").style.display = "none";
-            $("orderList").replaceChildren();
-            showOrderMessage("Đang tải…", true);
-            const token = getToken();
-
-            if (!token) {
-                showOrderMessage(
-                    "Vui lòng đăng nhập lại."
-                );
-                return;
-            }
-
-            try {
-                const data = await apiRequest("/orders?search=" + encodeURIComponent(search), {
-                    method: "GET",
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                });
-
-                if (seq !== orderRequest) return;
-                orders = Array.isArray(data) ? data : [];
-                if (match) {
-                    orders = orders.filter(order => String(order.order_id) === search);
-                }
-
-                renderOrders();
-
-                showOrderMessage(
-                    orders.length ? `Đã tải ${orders.length} đơn hàng thành công.` : "Không tìm thấy đơn hàng.",
-                    true
-                );
-
-            } catch (error) {
-                if (seq !== orderRequest) return;
-                showOrderMessage(
-                    "Không tải được đơn hàng: " + error.message
-                );
-            }
-        }
-
-        // =====================================
-        // RENDER ORDERS
-        // =====================================
-
-        function renderOrders() {
+        function renderOrders(listToRender = orders) {
             const tbody = $("orderList");
+            $("orderTotalBadge").textContent = `${listToRender.length} đơn hàng`;
 
-            if (!orders.length) {
-                tbody.innerHTML =
-                    '<tr><td colspan="8">Không tìm thấy đơn hàng.</td></tr>';
+            if (!listToRender.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state-box">
+                                <strong>Không có đơn hàng nào để hiển thị</strong>
+                                Hệ thống chưa ghi nhận đơn hàng hoặc không khớp điều kiện tìm kiếm.
+                            </div>
+                        </td>
+                    </tr>
+                `;
                 return;
             }
 
-            const statuses = [
-                "Pending",
-                "Processing",
-                "Shipping",
-                "Completed",
-                "Cancelled"
-            ];
+            const statuses = ["Pending", "Processing", "Shipping", "Completed", "Cancelled"];
 
-            tbody.innerHTML = orders.map(order => {
+            tbody.innerHTML = listToRender.map(order => {
                 const id = Number(order.order_id);
                 const current = order.order_status || "Pending";
 
@@ -1125,37 +2368,24 @@
 
                 return `
                     <tr>
-                        <td>TG-${escapeHTML(id)}</td>
+                        <td><strong>TG-${escapeHTML(id)}</strong></td>
                         <td>${escapeHTML(order.customer_name)}</td>
                         <td>${escapeHTML(order.phone_number)}</td>
                         <td>${escapeHTML(order.shipping_address)}</td>
-                        <td>${formatPrice(order.total_amount)}</td>
+                        <td style="font-weight:700;color:#dc2626;">${formatPrice(order.total_amount)}</td>
                         <td>${formatDate(order.created_at)}</td>
-
                         <td>
-                            <select
-                                id="order-status-${id}"
-                                style="min-width:130px"
-                            >
+                            <select id="order-status-${id}" style="padding:6px 8px;border-radius:6px;border:1px solid #cbd5e1;min-width:125px;">
                                 ${options}
                             </select>
                         </td>
-
                         <td>
-                            <div class="actions">
-                                <button
-                                    type="button"
-                                    class="edit-btn"
-                                    onclick="viewOrder(${id})"
-                                >
+                            <div class="actions-row">
+                                <button type="button" class="btn btn-dark btn-sm" onclick="viewOrder(${id})">
                                     Chi tiết
                                 </button>
-
-                                <button
-                                    type="button"
-                                    onclick="updateOrderStatus(${id})"
-                                >
-                                    Lưu trạng thái
+                                <button type="button" class="btn btn-primary btn-sm" onclick="updateOrderStatus(${id})">
+                                    Lưu
                                 </button>
                             </div>
                         </td>
@@ -1164,77 +2394,43 @@
             }).join("");
         }
 
-        // =====================================
-        // VIEW ORDER DETAIL
-        // =====================================
-
         async function viewOrder(id) {
+            setBannerState("paymentNotice","clear");
             const token = getToken();
-
             if (!token) {
-                showOrderMessage("Vui lòng đăng nhập lại.");
+                setBannerState("orderStateBanner", "error", "Vui lòng đăng nhập lại.");
                 return;
             }
+
+            setBannerState("orderStateBanner", "loading", `Đang tải chi tiết đơn hàng TG-${id}...`);
 
             try {
                 const order = await apiRequest(`/orders/${id}`, {
                     method: "GET",
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
+                    headers: { Authorization: `Bearer ${token}` }
                 });
 
-                const items = Array.isArray(order.order_items)
-                    ? order.order_items
-                    : [];
-
+                const items = Array.isArray(order.order_items) ? order.order_items : [];
                 const rows = items.map(item => `
                     <tr>
-                        <td>
-                            ${escapeHTML(
-                    item.product_name ||
-                    ("Sản phẩm #" + item.product_id)
-                )}
-                        </td>
-
+                        <td>${escapeHTML(item.product_name || ("Sản phẩm #" + item.product_id))}</td>
                         <td>${escapeHTML(item.quantity)}</td>
                         <td>${formatPrice(item.unit_price)}</td>
-
-                        <td>
-                            ${formatPrice(
-                    Number(item.unit_price || 0) *
-                    Number(item.quantity || 0)
-                )}
-                        </td>
+                        <td style="font-weight:600;">${formatPrice(Number(item.unit_price || 0) * Number(item.quantity || 0))}</td>
                     </tr>
                 `).join("");
 
-                $("orderDetailTitle").textContent =
-                    `Chi tiết đơn hàng TG-${id}`;
-
+                $("orderDetailTitle").textContent = `Chi tiết đơn hàng TG-${id}`;
                 $("orderDetailContent").innerHTML = `
-                    <p>
-                        <strong>Khách hàng:</strong>
-                        ${escapeHTML(order.customer_name)}
-                    </p>
+                    <div class="detail-meta">
+                        <div><strong>Khách hàng:</strong> ${escapeHTML(order.customer_name)}</div>
+                        <div><strong>Số điện thoại:</strong> ${escapeHTML(order.phone_number)}</div>
+                        <div><strong>Trạng thái:</strong> <span class="badge badge-red">${escapeHTML(order.order_status)}</span></div>
+                        <div class="span-full"><strong>Địa chỉ giao hàng:</strong> ${escapeHTML(order.shipping_address)}</div>
+                    </div>
 
-                    <p>
-                        <strong>Số điện thoại:</strong>
-                        ${escapeHTML(order.phone_number)}
-                    </p>
-
-                    <p>
-                        <strong>Địa chỉ:</strong>
-                        ${escapeHTML(order.shipping_address)}
-                    </p>
-
-                    <p>
-                        <strong>Trạng thái:</strong>
-                        ${escapeHTML(order.order_status)}
-                    </p>
-
-                    <div class="table-wrapper">
-                        <table style="min-width:550px">
+                    <div class="table-responsive">
+                        <table style="min-width:520px;">
                             <thead>
                                 <tr>
                                     <th>Sản phẩm</th>
@@ -1243,187 +2439,69 @@
                                     <th>Thành tiền</th>
                                 </tr>
                             </thead>
-
                             <tbody>
-                                ${rows ||
-                    '<tr><td colspan="4">Không có sản phẩm.</td></tr>'
-                    }
+                                ${rows || '<tr><td colspan="4">Không có sản phẩm trong đơn.</td></tr>'}
                             </tbody>
                         </table>
                     </div>
 
-                    <p>
+                    <p style="margin-top:12px;text-align:right;font-size:15px;">
                         <strong>Tổng thanh toán:</strong>
-                        ${formatPrice(order.total_amount)}
+                        <span style="color:#dc2626;font-weight:800;font-size:17px;">${formatPrice(order.total_amount)}</span>
                     </p>
                 `;
 
+                $("orderDetailContent").insertAdjacentHTML("beforeend", renderPaymentInformation(order));
                 $("orderDetail").style.display = "block";
-
-                $("orderDetail").scrollIntoView({
-                    behavior: "smooth",
-                    block: "start"
-                });
-
-                showOrderMessage(
-                    `Đã tải chi tiết đơn hàng TG-${id}.`,
-                    true
-                );
-
+                if (!$("orderDialog").open) $("orderDialog").showModal();
+                setBannerState("orderStateBanner", "success", `Đã tải chi tiết đơn hàng TG-${id}.`);
             } catch (error) {
-                showOrderMessage(
-                    "Không tải được chi tiết đơn hàng: " + error.message
-                );
+                setBannerState($("section-dashboard").classList.contains("active") ? "statsStateBanner" : "orderStateBanner", "error", "Không tải được chi tiết đơn hàng: " + error.message);
             }
         }
 
-        // =====================================
-        // UPDATE ORDER STATUS
-        // =====================================
-
         async function updateOrderStatus(id) {
             const token = getToken();
-
             if (!token) {
-                showOrderMessage("Vui lòng đăng nhập lại.");
+                setBannerState("orderStateBanner", "error", "Vui lòng đăng nhập lại.");
                 return;
             }
 
             const select = $(`order-status-${id}`);
             const newStatus = select?.value;
-
             if (!newStatus) {
-                showOrderMessage(
-                    "Không đọc được trạng thái đơn hàng."
-                );
+                setBannerState("orderStateBanner", "error", "Không đọc được trạng thái đơn hàng.");
                 return;
             }
 
-            if (!confirm(
-                `Bạn có chắc muốn cập nhật đơn TG-${id} thành "${newStatus}" không?`
-            )) {
+            if (!confirm(`Bạn có chắc muốn cập nhật đơn TG-${id} thành "${newStatus}" không?`)) {
                 return;
             }
+
+            setBannerState("orderStateBanner", "loading", `Đang cập nhật trạng thái đơn TG-${id}...`);
 
             try {
                 await apiRequest(`/orders/${id}/status`, {
                     method: "PUT",
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    },
-                    body: JSON.stringify({
-                        order_status: newStatus
-                    })
+                    headers: { Authorization: `Bearer ${token}` },
+                    body: JSON.stringify({ order_status: newStatus })
                 });
-
-                showOrderMessage(
-                    `Cập nhật đơn TG-${id} thành "${newStatus}" thành công.`,
-                    true
-                );
 
                 await loadOrders();
                 await loadStatistics();
 
+                setBannerState("orderStateBanner", "success", `Cập nhật đơn TG-${id} thành "${newStatus}" thành công.`);
             } catch (error) {
-                showOrderMessage(
-                    "Không cập nhật được trạng thái: " + error.message
-                );
+                setBannerState("orderStateBanner", "error", "Không cập nhật được trạng thái: " + error.message);
             }
         }
 
         // =====================================
-        // INITIALIZE
+        // Initialization is handled by js/admin.js
         // =====================================
-
-        let customerRequest = 0;
-        let detailRequest = 0;
-
-        async function loadCustomers(message = "") {
-            const seq = ++customerRequest;
-            ++detailRequest;
-            $("customerInfo").textContent = "";
-            $("customerRows").replaceChildren();
-            $("customerMessage").textContent = "Đang tải…";
-            try {
-                const search = $("customerSearch").value.trim();
-                const list = await apiRequest("/customers?search=" + encodeURIComponent(search));
-                if (seq !== customerRequest) return;
-                $("customerRows").innerHTML = list.map(c => `
-                    <tr>
-                        <td>${escapeHTML(c.full_name)}</td>
-                        <td>${escapeHTML(c.email)}</td>
-                        <td>${escapeHTML(c.phone_number)}</td>
-                        <td>${c.is_active ? "Hoạt động" : "Đã khóa"}</td>
-                        <td>
-                            <button onclick="customerDetail(${Number(c.user_id)})">Chi tiết</button>
-                            <button onclick="changeCustomer(${Number(c.user_id)}, ${!c.is_active}, this)">
-                                ${c.is_active ? "Khóa" : "Mở khóa"}
-                            </button>
-                        </td>
-                    </tr>`).join("");
-                $("customerMessage").textContent = message + (list.length
-                    ? " Tổng số khách hàng hiển thị: " + list.length
-                    : " Không tìm thấy khách hàng.");
-            } catch (err) {
-                if (seq === customerRequest) $("customerMessage").textContent = message + " " + err.message;
-            }
-        }
-
-        async function customerDetail(id) {
-            const seq = ++detailRequest;
-            try {
-                const c = await apiRequest("/customers/" + id);
-                if (seq !== detailRequest) return;
-                $("customerInfo").textContent = [
-                    "Khách hàng #" + id + " • " + c.full_name,
-                    c.email, c.phone_number, c.address,
-                    "Ngày tạo: " + formatDate(c.created_at),
-                    c.is_active ? "Hoạt động" : "Đã khóa"
-                ].join("\n");
-            } catch (err) {
-                if (seq === detailRequest) $("customerInfo").textContent = err.message;
-            }
-        }
-
-        async function changeCustomer(id, active, button) {
-            const action = active ? "Mở khóa" : "Khóa";
-            if (!confirm(action + " tài khoản #" + id + "?")) return;
-            button.disabled = true;
-            try {
-                await apiRequest("/customers/" + id + "/status", {
-                    method: "PUT",
-                    body: JSON.stringify({ is_active: active })
-                });
-                await loadCustomers(action + " thành công.");
-            } catch (err) {
-                $("customerMessage").textContent = err.message;
-            } finally {
-                button.disabled = false;
-            }
-        }
-
-        async function startAdmin() {
-            if (!Auth.isLoggedIn() || !Auth.isAdmin()) return leaveAdmin();
-            try {
-                const user = await apiRequest("/users/profile");
-                if (user.role !== "Admin" || !user.is_active) return leaveAdmin(403);
-                $("gate").hidden = true;
-                $("dashboard").hidden = false;
-                loadCategories();
-                loadCustomers();
-                loadOrders();
-            } catch (err) {
-                $("gate").textContent = "Không thể xác thực. Kiểm tra API và tải lại trang. " + err.message;
-            }
-        }
-
-        window.addEventListener("storage", e => {
-            if (!e.key || ["techgear_token", "techgear_user"].includes(e.key)) location.reload();
-        });
-        window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
-        startAdmin();
 
     </script>
-
+    <script src="js/admin-payment.js"></script>
+    <script src="js/admin.js"></script>
 </body>
 </html>
