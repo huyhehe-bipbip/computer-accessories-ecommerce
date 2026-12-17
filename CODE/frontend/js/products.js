@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 (() => {
     const API_BASE_URL = "http://localhost:5262/api";
@@ -76,7 +76,7 @@
         if (
             text.includes("chuot") ||
             text.includes("mouse") ||
-            text === "mice"
+            text.includes("mice")
         ) return "mice";
 
         if (
@@ -90,6 +90,17 @@
             text.includes("accessor")
         ) return "accessories";
 
+        if (
+            text.includes("man hinh") ||
+            text.includes("monitor")
+        ) return "monitors";
+
+        if (
+            text.includes("tay cam") ||
+            text.includes("controller") ||
+            text.includes("gamepad")
+        ) return "controllers";
+
         return text;
     }
 
@@ -98,7 +109,9 @@
             keyboards: "Keyboards",
             mice: "Gaming Mice",
             headsets: "Headsets",
-            accessories: "Accessories"
+            accessories: "Accessories",
+            monitors: "Monitors",
+            controllers: "Controllers"
         };
 
         return labels[getCategoryKey(value)] ||
@@ -227,9 +240,21 @@
             ],
 
             accessories: [
-                "M3 6h18v12H3z",
+                "M9 2v4M15 2v4",
+                "M7 6h10v4a5 5 0 0 1-10 0z",
+                "M12 15v3a4 4 0 0 0 4 4h4"
+            ],
+
+            monitors: [
+                "M3 3h18v14H3z",
+                "M12 17v4",
+                "M8 21h8"
+            ],
+
+            controllers: [
+                "M6 7h12a4 4 0 0 1 4 4l1 6a3 3 0 0 1-5 3l-4-4h-4l-4 4a3 3 0 0 1-5-3l1-6a4 4 0 0 1 4-4z",
                 "M7 10v4M5 12h4",
-                "M15 11h.01M18 13h.01"
+                "M16 11h.01M19 13h.01"
             ],
 
             default: [
