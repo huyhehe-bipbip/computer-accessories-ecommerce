@@ -648,7 +648,26 @@ public class OrdersController : ControllerBase
                         product.stock_quantity += item.quantity;
                     }
                 }
+// Hoàn lại một lượt sử dụng mã giảm giá khi hủy đơn
+if (!string.IsNullOrWhiteSpace(order.coupon_code))
+{
+    var code = order.coupon_code;
 
+    var restored = await _context.coupons
+        .Where(c => c.coupon_code == code
+                 && c.used_count > 0)
+        .ExecuteUpdateAsync(update => update.SetProperty(
+            c => c.used_count,
+            c => c.used_count - 1));
+
+    if (restored != 1)
+    {
+        return Conflict(new
+        {
+            message = "Cannot restore coupon usage. Check the coupon record before cancelling."
+        });
+    }
+}
                 order.payment_status =
                     paymentStatus == "Paid" ||
                     paymentStatus == "Refunded"
