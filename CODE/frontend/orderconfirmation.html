@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="css/orderconfirmation.css">
     <script src="js/api.js" defer></script>
     <script src="js/auth.js" defer></script>
+    <script src="js/qr-code.js" defer></script>
     <script src="js/checkout-api.js" defer></script>
     <script src="js/orderconfirmation.js" defer></script>
 </head>
@@ -73,8 +74,8 @@
 
             <section class="confirm-hero">
                 <div class="success-icon" aria-hidden="true">✓</div>
-                <h1>Thank you! Your order has been placed.</h1>
-                <p>
+                <h1 id="heroTitle">Thank you! Your order has been placed.</h1>
+                <p id="heroText">
                     Order <strong id="confOrderId"></strong> is
                     <strong id="confStatus"></strong>.
                     Keep your order ID<span id="guestHint">
@@ -146,7 +147,9 @@
                     </section>
 
                     <section id="bankPanel" class="checkout-panel guide-panel" hidden>
-                        <h2>Pay by Bank Transfer</h2>
+                        <h2>Pay by QR Bank Transfer
+                            <span class="demo-badge">Demo</span>
+                        </h2>
 
                         <div id="bankLoading" class="bank-state">
                             Loading payment details...
@@ -161,14 +164,28 @@
                         </div>
 
                         <div id="bankDetails" hidden>
-                            <img id="qrImage" class="qr-image"
-                                 alt="Bank transfer QR code">
-                            <p id="qrMissing" class="bank-note" hidden>
-                                The QR image is not available right now.
-                                Please contact the store for payment details.
-                            </p>
+
+                            <div id="paymentPaid" class="payment-paid"
+                                 role="status" hidden>
+                                <strong>Payment received</strong>
+                                <p id="paymentPaidText"></p>
+                            </div>
+
+                            <div id="qrBlock">
+                                <img id="qrImage" class="qr-image"
+                                     alt="Simulated payment QR code"
+                                     width="240" height="240">
+                                <p class="qr-caption">
+                                    Simulated QR code. No real money is
+                                    transferred.
+                                </p>
+                            </div>
 
                             <dl class="info-list">
+                                <div>
+                                    <dt>Order</dt>
+                                    <dd id="bankOrderCode"></dd>
+                                </div>
                                 <div>
                                     <dt>Amount</dt>
                                     <dd id="bankAmount" class="strong"></dd>
@@ -183,14 +200,38 @@
                                         </button>
                                     </dd>
                                 </div>
+                                <div>
+                                    <dt>Bank</dt>
+                                    <dd id="bankName"></dd>
+                                </div>
+                                <div>
+                                    <dt>Account</dt>
+                                    <dd><span id="bankAccount"></span>
+                                        &middot; <span id="bankAccountName"></span>
+                                    </dd>
+                                </div>
                             </dl>
 
-                            <p class="bank-note">
-                                Scan the QR code with your banking app and
-                                enter the exact amount and transfer content
-                                above. Your order is processed after we
-                                confirm the payment.
-                            </p>
+                            <div id="paymentSteps" class="bank-guide">
+                                <strong>How to pay</strong>
+                                <ol>
+                                    <li>Scan the QR code with your banking app,
+                                        or transfer manually.</li>
+                                    <li>Enter the exact amount and the transfer
+                                        content shown above.</li>
+                                    <li>After the transfer, press
+                                        <em>I have completed the payment</em>
+                                        to confirm (demo only).</li>
+                                </ol>
+                            </div>
+
+                            <p id="bankMessage" class="bank-message"
+                               role="status" aria-live="polite" hidden></p>
+
+                            <button type="button" id="confirmPayment"
+                                    class="primary-button confirm-pay-button">
+                                I have completed the payment
+                            </button>
                         </div>
                     </section>
 

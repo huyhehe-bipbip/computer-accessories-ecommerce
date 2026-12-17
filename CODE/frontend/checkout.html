@@ -78,7 +78,7 @@
         <section id="emptyCheckout" class="empty-cart" hidden>
             <div class="empty-icon" aria-hidden="true">🛒</div>
             <h2>Your cart is empty</h2>
-            <p>Please add products before checking out.</p>
+            <p id="emptyCheckoutText">Please add products before checking out.</p>
             <a href="products.html" class="primary-button">
                 Continue Shopping
             </a>
@@ -146,10 +146,10 @@
 
                 <label class="payment-option" id="optionBank">
                     <input type="radio" name="payment"
-                           value="BANK_TRANSFER" disabled>
+                           value="BANK_TRANSFER">
                     <span class="payment-text">
                         <strong>Bank Transfer (QR)</strong>
-                        <small id="bankHint">Checking availability...</small>
+                        <small id="bankHint">Scan a QR code after placing your order.</small>
                     </span>
                 </label>
 
@@ -157,10 +157,11 @@
                     <strong>How bank transfer works</strong>
                     <ol>
                         <li>Place your order.</li>
-                        <li>Scan the QR code shown on the confirmation page.</li>
+                        <li>Scan the QR code shown on the next page.</li>
                         <li>Transfer the exact amount with the transfer
                             content provided.</li>
-                        <li>We confirm your payment and process your order.</li>
+                        <li>Confirm your payment on the order page.
+                            This is a demo: no real money is transferred.</li>
                     </ol>
                 </div>
 
