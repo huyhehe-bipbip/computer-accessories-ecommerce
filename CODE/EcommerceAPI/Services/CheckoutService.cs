@@ -366,7 +366,12 @@ public class CheckoutService
             }
 
             quote.Coupon = coupon;
-            quote.Discount = discount;
+
+            // VND khong co don vi le: lam tron de tong tien la so nguyen.
+            quote.Discount = Math.Round(
+                discount,
+                0,
+                MidpointRounding.AwayFromZero);
         }
 
         quote.Total = quote.Subtotal - quote.Discount + quote.ShippingFee;
@@ -381,6 +386,7 @@ public class CheckoutService
             {
                 product_id = l.Product.product_id,
                 product_name = l.Product.product_name,
+                image_url = l.Product.image_url,
                 quantity = l.Quantity,
                 unit_price = l.UnitPrice,
                 line_total = l.UnitPrice * l.Quantity
@@ -474,14 +480,6 @@ public class CheckoutService
                 "Phuong thuc thanh toan phai la COD hoac BANK_TRANSFER.");
         }
 
-        // Ma QR chuyen khoan chi cap cho Member (PaymentsController).
-        if (paymentMethod == "BANK_TRANSFER" && !actor.IsMember)
-        {
-            return ServiceResult.Fail(
-                400,
-                "Chuyen khoan chi danh cho Member. Khach vang lai vui long chon COD.");
-        }
-
         try
         {
             var (quote, error) = await BuildQuoteAsync(
@@ -526,11 +524,14 @@ public class CheckoutService
             if (quote.Coupon != null)
             {
                 int couponId = quote.Coupon.coupon_id;
+                DateTime now = DateTime.Now;
 
                 int affected = await _context.coupons
                     .Where(c =>
                         c.coupon_id == couponId &&
                         c.is_active &&
+                        (c.start_date == null || c.start_date <= now) &&
+                        (c.end_date == null || c.end_date > now) &&
                         (c.usage_limit == null ||
                          c.used_count < c.usage_limit))
                     .ExecuteUpdateAsync(s => s.SetProperty(
