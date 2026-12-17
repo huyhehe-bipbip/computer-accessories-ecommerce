@@ -1,0 +1,328 @@
+/* =========================================
+   TECHGEAR ADMIN - COUPON MANAGEMENT (TASK-04)
+   Moi quy tac nam trong .coupon-admin de khong anh huong
+   cac khu vuc admin khac (va khong bi style chung cua admin.html ghi de).
+   Mau do - den - trang cua TechGear.
+========================================= */
+
+.coupon-admin {
+    --cp-red: #df142d;
+    --cp-red-dark: #b50f23;
+    --cp-dark: #151515;
+    --cp-border: #e4e4e7;
+    --cp-muted: #6b7280;
+    margin-top: 36px;
+}
+
+.coupon-admin .hint {
+    color: var(--cp-muted);
+}
+
+.coupon-admin .coupon-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0;
+}
+
+.coupon-admin .coupon-toolbar input[type="search"] {
+    flex: 1 1 200px;
+    width: auto;
+    max-width: 320px;
+}
+
+.coupon-admin .coupon-toolbar select {
+    flex: 0 1 190px;
+    width: auto;
+}
+
+.coupon-admin input,
+.coupon-admin select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--cp-border);
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+    color: var(--cp-dark);
+}
+
+.coupon-admin input:focus,
+.coupon-admin select:focus {
+    outline: none;
+    border-color: var(--cp-red);
+    box-shadow: 0 0 0 3px #df142d22;
+}
+
+.coupon-admin input:disabled {
+    background: #f4f4f5;
+    font-weight: 700;
+}
+
+.coupon-admin button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background: var(--cp-red);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.coupon-admin button:hover:not(:disabled) {
+    background: var(--cp-red-dark);
+}
+
+.coupon-admin button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.coupon-admin button.secondary {
+    background: #fff;
+    color: var(--cp-dark);
+    border: 1px solid var(--cp-border);
+}
+
+.coupon-admin button.secondary:hover:not(:disabled) {
+    background: #f4f4f5;
+}
+
+.coupon-admin .coupon-count {
+    margin-left: auto;
+    color: var(--cp-muted);
+    font-size: 13px;
+}
+
+/* Messages */
+
+.coupon-admin .coupon-message {
+    margin: 10px 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #f4f4f5;
+}
+
+.coupon-admin .coupon-message.success {
+    background: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+.coupon-admin .coupon-message.error {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+/* Form */
+
+.coupon-admin .coupon-form {
+    border: 1px solid var(--cp-border);
+    border-left: 4px solid var(--cp-red);
+    border-radius: 10px;
+    padding: 18px;
+    margin: 14px 0 20px;
+    background: #fafafa;
+}
+
+.coupon-admin .coupon-form h3 {
+    margin: 0 0 14px;
+    color: var(--cp-dark);
+}
+
+.coupon-admin .coupon-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+}
+
+.coupon-admin .field label {
+    display: block;
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.coupon-admin .field small {
+    display: block;
+    margin-top: 4px;
+    color: var(--cp-muted);
+    font-size: 12px;
+}
+
+.coupon-admin .coupon-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 0 6px;
+    font-weight: 600;
+}
+
+.coupon-admin .coupon-check input {
+    width: auto;
+    accent-color: var(--cp-red);
+}
+
+.coupon-admin .coupon-form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+/* Table */
+
+.coupon-admin .coupon-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--cp-border);
+    border-radius: 10px;
+}
+
+.coupon-admin .coupon-table {
+    width: 100%;
+    min-width: 860px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.coupon-admin .coupon-table th {
+    background: var(--cp-dark);
+    color: #fff;
+    text-align: left;
+    padding: 11px 12px;
+    white-space: nowrap;
+}
+
+.coupon-admin .coupon-table td {
+    padding: 11px 12px;
+    border-top: 1px solid var(--cp-border);
+    vertical-align: middle;
+}
+
+.coupon-admin .coupon-state {
+    text-align: center;
+    color: var(--cp-muted);
+    padding: 26px 12px;
+}
+
+.coupon-admin .coupon-link {
+    background: none;
+    color: var(--cp-red);
+    padding: 0;
+    text-decoration: underline;
+}
+
+.coupon-admin .coupon-link:hover:not(:disabled) {
+    background: none;
+}
+
+.coupon-admin .coupon-actions {
+    white-space: nowrap;
+}
+
+.coupon-admin .coupon-actions button {
+    padding: 6px 12px;
+    font-size: 13px;
+    margin-right: 6px;
+    background: #fff;
+    color: var(--cp-dark);
+    border: 1px solid var(--cp-border);
+}
+
+.coupon-admin .coupon-actions button.danger {
+    color: #b91c1c;
+    border-color: #fecaca;
+}
+
+.coupon-admin .coupon-actions button.success {
+    color: #15803d;
+    border-color: #bbf7d0;
+}
+
+.coupon-admin .coupon-actions button:hover:not(:disabled) {
+    background: #f4f4f5;
+}
+
+/* Badges */
+
+.coupon-admin .coupon-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.coupon-admin .coupon-badge.active { background: #dcfce7; color: #15803d; }
+.coupon-admin .coupon-badge.off { background: #f4f4f5; color: #52525b; }
+.coupon-admin .coupon-badge.soon { background: #e0f2fe; color: #0369a1; }
+.coupon-admin .coupon-badge.expired { background: #fef3c7; color: #b45309; }
+.coupon-admin .coupon-badge.full { background: #fee2e2; color: #b91c1c; }
+
+/* Mobile: moi dong tro thanh mot the */
+
+@media (max-width: 700px) {
+    .coupon-admin .coupon-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .coupon-admin .coupon-toolbar input[type="search"],
+    .coupon-admin .coupon-toolbar select {
+        flex: 1 1 100%;
+        max-width: none;
+    }
+
+    .coupon-admin .coupon-count {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .coupon-admin .coupon-table {
+        min-width: 0;
+    }
+
+    .coupon-admin .coupon-table thead {
+        display: none;
+    }
+
+    .coupon-admin .coupon-table,
+    .coupon-admin .coupon-table tbody,
+    .coupon-admin .coupon-table tr,
+    .coupon-admin .coupon-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .coupon-admin .coupon-table tr {
+        border-top: 6px solid #f4f4f5;
+        padding: 6px 0;
+    }
+
+    .coupon-admin .coupon-table td {
+        border: none;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 6px 12px;
+        text-align: right;
+    }
+
+    .coupon-admin .coupon-table td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--cp-muted);
+        text-align: left;
+    }
+
+    .coupon-admin .coupon-table td.coupon-state {
+        display: block;
+        text-align: center;
+    }
+
+    .coupon-admin .coupon-table td.coupon-state::before {
+        content: none;
+    }
+}

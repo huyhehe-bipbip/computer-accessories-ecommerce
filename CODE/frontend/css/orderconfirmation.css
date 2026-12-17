@@ -222,3 +222,88 @@ code {
         gap: 2px;
     }
 }
+
+/* =========================================
+   QR PAYMENT (TASK-10) & ORDER IMAGES (TASK-13)
+========================================= */
+
+.demo-badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: var(--primary-dark);
+    font-size: 12px;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+.qr-caption {
+    text-align: center;
+    font-size: 12px;
+    margin: -8px 0 16px;
+}
+
+#qrBlock[hidden],
+#paymentSteps[hidden],
+#paymentPaid[hidden] {
+    display: none;
+}
+
+.guide-panel .bank-guide {
+    margin: 16px 0;
+}
+
+.guide-panel .bank-guide li {
+    margin-bottom: 4px;
+}
+
+.confirm-pay-button {
+    width: 100%;
+    margin-top: 4px;
+}
+
+.confirm-pay-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.bank-message {
+    margin: 10px 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f4f4f5;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.bank-message.error {
+    background: #fef2f2;
+    color: var(--danger);
+}
+
+.payment-paid {
+    border: 1px solid #bbf7d0;
+    background: #f0fdf4;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+}
+
+.payment-paid strong {
+    color: var(--success);
+    font-size: 16px;
+}
+
+.payment-paid p {
+    margin-top: 4px;
+}
+
+.order-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
