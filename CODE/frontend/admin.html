@@ -1301,7 +1301,7 @@
         <div>
             <h2>Quản lý thanh toán QR</h2>
             <p class="section-subtitle">
-                Ảnh chuyển khoản tĩnh. Trang xác nhận đơn hàng tạo mã QR mô phỏng riêng cho từng đơn.
+                Khách và thành viên sẽ thấy ảnh này trên đơn QR mô phỏng đang chờ thanh toán. Khi chưa có ảnh, hệ thống tự tạo QR theo đơn.
             </p>
         </div>
 
@@ -1321,7 +1321,7 @@
         </h3>
 
         <p>
-            <strong>Trạng thái QR:</strong>
+            <strong>Chuyển khoản tĩnh (Backend):</strong>
             <span id="qrAvailability">Đang kiểm tra...</span>
         </p>
 
@@ -1384,7 +1384,7 @@
             <strong>Lưu ý:</strong>
             Đây là chức năng thanh toán mô phỏng.
             Không thực hiện giao dịch ngân hàng thật.
-            Việc kích hoạt QR được quản lý bằng cấu hình Backend.
+            Chỉ dùng ảnh thử nghiệm. Ảnh hiển thị trong bản mô phỏng độc lập với trạng thái chuyển khoản tĩnh.
         </div>
 
     </div>
@@ -1429,6 +1429,8 @@
         }
 
         function switchSection(sectionId, navBtn) {
+            if (sectionId === "section-qr-payment") sessionStorage.setItem("techgear_admin_qr_section", "1");
+            else sessionStorage.removeItem("techgear_admin_qr_section");
             document.querySelectorAll(".admin-section").forEach(sec => {
                 sec.classList.remove("active");
             });
@@ -2502,6 +2504,6 @@
 
     </script>
     <script src="js/admin-payment.js"></script>
-    <script src="js/admin.js"></script>
+    <script src="js/admin.js?v=qr15fix2"></script>
 </body>
 </html>
