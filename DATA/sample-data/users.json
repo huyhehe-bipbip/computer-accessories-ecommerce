@@ -1,0 +1,22 @@
+[
+  {
+    "full_name": "TechGear Demo Admin 1",
+    "email": "admin1@example.com",
+    "role": "Admin"
+  },
+  {
+    "full_name": "TechGear Demo Member 2",
+    "email": "member2@example.com",
+    "role": "Member"
+  },
+  {
+    "full_name": "TechGear Demo Member 3",
+    "email": "member3@example.com",
+    "role": "Member"
+  },
+  {
+    "full_name": "TechGear Demo Member 4",
+    "email": "member4@example.com",
+    "role": "Member"
+  }
+]

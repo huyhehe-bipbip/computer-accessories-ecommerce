@@ -1,0 +1,32 @@
+[
+  {
+    "category_name": "Keyboards",
+    "description": "Custom mechanical, optical, and wireless gaming keyboards",
+    "image_url": "/images/categories/keyboards.png"
+  },
+  {
+    "category_name": "Gaming Mice",
+    "description": "Ultra-lightweight wireless and wired esports gaming mice",
+    "image_url": "/images/categories/gaming-mice.png"
+  },
+  {
+    "category_name": "Headsets",
+    "description": "Low-latency wireless headsets and studio gaming audio gear",
+    "image_url": "/images/categories/headsets.png"
+  },
+  {
+    "category_name": "Monitors",
+    "description": "High-refresh-rate OLED and IPS esports gaming monitors",
+    "image_url": "/images/categories/monitors.png"
+  },
+  {
+    "category_name": "Controllers",
+    "description": "Pro wireless gamepads for PC, PlayStation, and Xbox",
+    "image_url": "/images/categories/controllers.png"
+  },
+  {
+    "category_name": "Accessories",
+    "description": "Esports mousepads, Stream Decks, coiled cables, and GPU brackets",
+    "image_url": "/images/categories/accessories.png"
+  }
+]
