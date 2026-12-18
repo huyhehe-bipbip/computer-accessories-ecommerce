@@ -1,0 +1,272 @@
+[
+  {
+    "product_name": "Bàn phím cơ Keychron K2",
+    "description": "Bàn phím cơ không dây layout 75%",
+    "guest_price": 1850000,
+    "member_price": 1650000,
+    "stock_quantity": 45,
+    "category_name": "Keyboards",
+    "image_url": "/images/products/keychron-k2.webp",
+    "days_ago": 27
+  },
+  {
+    "product_name": "Chuột Logitech G Pro X",
+    "description": "Chuột gaming không dây siêu nhẹ",
+    "guest_price": 2990000,
+    "member_price": 2790000,
+    "stock_quantity": 30,
+    "category_name": "Gaming Mice",
+    "image_url": "/images/products/logitech-g-pro-x.jpg",
+    "days_ago": 26
+  },
+  {
+    "product_name": "Tai nghe HyperX Cloud II",
+    "description": "Tai nghe gaming giả lập âm thanh vòm 7.1",
+    "guest_price": 1990000,
+    "member_price": 1790000,
+    "stock_quantity": 20,
+    "category_name": "Headsets",
+    "image_url": "/images/products/hyperx-cloud-2.webp",
+    "days_ago": 25
+  },
+  {
+    "product_name": "Keychron Q1 Pro QMK/VIA Wireless Custom Keyboard",
+    "description": "75% layout CNC aluminum body, double-gasket mount, hot-swappable Keychron K Pro switches, Bluetooth 5.1 & USB-C.",
+    "guest_price": 4290000,
+    "member_price": 3990000,
+    "stock_quantity": 18,
+    "category_name": "Keyboards",
+    "image_url": "/images/products/keychron-q1-pro.png",
+    "days_ago": 24
+  },
+  {
+    "product_name": "Logitech G Pro X TKL Lightspeed Gaming Keyboard",
+    "description": "Tournament-grade tenkeyless wireless mechanical keyboard with GX Tactile switches, PBT keycaps, and LIGHTSYNC RGB.",
+    "guest_price": 3890000,
+    "member_price": 3590000,
+    "stock_quantity": 22,
+    "category_name": "Keyboards",
+    "image_url": "/images/products/logitech-g-pro-x-tkl.png",
+    "days_ago": 23
+  },
+  {
+    "product_name": "Razer Huntsman V3 Pro Tenkeyless Analog Optical",
+    "description": "Gen-2 Razer Analog Optical Switches with Rapid Trigger mode, adjustable actuation (0.1–4.0 mm), and magnetic wrist rest.",
+    "guest_price": 5490000,
+    "member_price": 5150000,
+    "stock_quantity": 12,
+    "category_name": "Keyboards",
+    "image_url": "/images/products/razer-huntsman-v3-pro.png",
+    "days_ago": 22
+  },
+  {
+    "product_name": "ASUS ROG Azoth 75% Wireless Custom Gaming Keyboard",
+    "description": "OLED display with three-way control knob, silicone gasket mount, pre-lubed ROG NX switches, and SpeedNova 2.4GHz wireless.",
+    "guest_price": 6290000,
+    "member_price": 5890000,
+    "stock_quantity": 4,
+    "category_name": "Keyboards",
+    "image_url": "/images/products/asus-rog-azoth.png",
+    "days_ago": 21
+  },
+  {
+    "product_name": "Logitech G Pro X Superlight 2 Lightspeed Wireless",
+    "description": "60g ultra-lightweight esports mouse powered by HERO 2 sensor (32,000 DPI), LIGHTFORCE hybrid switches, and 95-hour battery.",
+    "guest_price": 3590000,
+    "member_price": 3290000,
+    "stock_quantity": 30,
+    "category_name": "Gaming Mice",
+    "image_url": "/images/products/logitech-gpx-superlight-2.png",
+    "days_ago": 20
+  },
+  {
+    "product_name": "Razer Viper V3 Pro Ultra-Lightweight Esports Mouse",
+    "description": "54g symmetrical design co-engineered with esports pros, Focus Pro 35K Optical Sensor Gen-2, and 8000 Hz HyperPolling dongle.",
+    "guest_price": 3990000,
+    "member_price": 3690000,
+    "stock_quantity": 20,
+    "category_name": "Gaming Mice",
+    "image_url": "/images/products/razer-viper-v3-pro.png",
+    "days_ago": 19
+  },
+  {
+    "product_name": "ASUS ROG Harpe Ace Aim Lab Edition Wireless",
+    "description": "54g bio-based nylon shell, ROG AimPoint 36,000 DPI optical sensor, SpeedNova wireless, and Aim Lab Settings Optimizer.",
+    "guest_price": 2890000,
+    "member_price": 2650000,
+    "stock_quantity": 15,
+    "category_name": "Gaming Mice",
+    "image_url": "/images/products/asus-rog-harpe-ace.png",
+    "days_ago": 18
+  },
+  {
+    "product_name": "Pulsar X2V2 Wireless Gaming Mouse Medium",
+    "description": "53g symmetrical claw/fingertip grip mouse with PAW3395 sensor, optical switches, and lag-free 2.4GHz wireless connection.",
+    "guest_price": 2390000,
+    "member_price": 2190000,
+    "stock_quantity": 14,
+    "category_name": "Gaming Mice",
+    "image_url": "/images/products/pulsar-x2v2.png",
+    "days_ago": 17
+  },
+  {
+    "product_name": "HyperX Cloud III Wireless Gaming Headset",
+    "description": "Up to 120-hour battery life, angled 53mm drivers, DTS Headphone:X Spatial Audio, and ultra-clear 10mm detachable mic.",
+    "guest_price": 3490000,
+    "member_price": 3190000,
+    "stock_quantity": 25,
+    "category_name": "Headsets",
+    "image_url": "/images/products/hyperx-cloud-3-wireless.png",
+    "days_ago": 16
+  },
+  {
+    "product_name": "SteelSeries Arctis Nova Pro Wireless Multi-System",
+    "description": "Active Noise Cancellation, Dual-Battery Infinity Power System, Hi-Fi neodymium drivers, and OLED Base Station.",
+    "guest_price": 8490000,
+    "member_price": 7990000,
+    "stock_quantity": 8,
+    "category_name": "Headsets",
+    "image_url": "/images/products/steelseries-arctis-nova-pro.png",
+    "days_ago": 15
+  },
+  {
+    "product_name": "Logitech G733 Lightspeed RGB Wireless Headset",
+    "description": "278g lightweight suspension headband, PRO-G 40mm drivers, Blue VO!CE mic filters, and dual-zone LIGHTSYNC RGB.",
+    "guest_price": 2990000,
+    "member_price": 2750000,
+    "stock_quantity": 19,
+    "category_name": "Headsets",
+    "image_url": "/images/products/logitech-g733.png",
+    "days_ago": 14
+  },
+  {
+    "product_name": "Razer BlackShark V2 Pro (2023) Esports Headset",
+    "description": "Razer HyperClear Super Wideband Mic, TriForce Titanium 50mm drivers, pro-tuned FPS audio profiles, and 70-hour battery.",
+    "guest_price": 4590000,
+    "member_price": 4250000,
+    "stock_quantity": 3,
+    "category_name": "Headsets",
+    "image_url": "/images/products/razer-blackshark-v2-pro.png",
+    "days_ago": 13
+  },
+  {
+    "product_name": "LG UltraGear 27GR95QE-B 27\" OLED QHD 240Hz",
+    "description": "27-inch QHD (2560x1440) OLED display, 240Hz refresh rate, 0.03ms (GtG) response time, NVIDIA G-SYNC Compatible & FreeSync Premium.",
+    "guest_price": 18990000,
+    "member_price": 17990000,
+    "stock_quantity": 7,
+    "category_name": "Monitors",
+    "image_url": "/images/products/lg-ultragear-27gr95qe.png",
+    "days_ago": 12
+  },
+  {
+    "product_name": "ASUS ROG Swift PG27AQDM 27\" 1440p 240Hz OLED",
+    "description": "Anti-glare micro-texture OLED panel, custom heatsink, 1000 nits peak brightness, 240Hz refresh rate, and 0.03ms response.",
+    "guest_price": 21490000,
+    "member_price": 20290000,
+    "stock_quantity": 6,
+    "category_name": "Monitors",
+    "image_url": "/images/products/asus-rog-pg27aqdm.png",
+    "days_ago": 11
+  },
+  {
+    "product_name": "Samsung Odyssey G7 28\" 4K UHD IPS 144Hz",
+    "description": "28-inch 4K UHD (3840x2160) Fast IPS panel, 144Hz, 1ms GtG, HDMI 2.1 for PC & next-gen consoles, DisplayHDR 400.",
+    "guest_price": 12490000,
+    "member_price": 11690000,
+    "stock_quantity": 11,
+    "category_name": "Monitors",
+    "image_url": "/images/products/samsung-odyssey-g7.png",
+    "days_ago": 10
+  },
+  {
+    "product_name": "BenQ ZOWIE XL2546K 24.5\" 240Hz DyAc+ Esports",
+    "description": "24.5-inch Fast TN 240Hz esports monitor with DyAc+ motion clarity, XL Setting to Share, and adjustable S-Switch.",
+    "guest_price": 11290000,
+    "member_price": 10590000,
+    "stock_quantity": 9,
+    "category_name": "Monitors",
+    "image_url": "/images/products/benq-zowie-xl2546k.png",
+    "days_ago": 9
+  },
+  {
+    "product_name": "Sony DualSense Wireless Controller (PS5 / PC)",
+    "description": "Haptic feedback, adaptive triggers, built-in microphone, USB-C & Bluetooth connectivity for PC and PlayStation 5.",
+    "guest_price": 1790000,
+    "member_price": 1650000,
+    "stock_quantity": 35,
+    "category_name": "Controllers",
+    "image_url": "/images/products/sony-dualsense.png",
+    "days_ago": 8
+  },
+  {
+    "product_name": "Sony DualSense Edge Pro Wireless Controller",
+    "description": "Customizable stick caps, replaceable stick modules, adjustable trigger stops, remappable back buttons, and braided locking cable.",
+    "guest_price": 5290000,
+    "member_price": 4950000,
+    "stock_quantity": 10,
+    "category_name": "Controllers",
+    "image_url": "/images/products/sony-dualsense-edge.png",
+    "days_ago": 7
+  },
+  {
+    "product_name": "Xbox Wireless Controller Carbon Black + USB-C",
+    "description": "Textured triggers and bumpers, hybrid D-pad, Share button, Bluetooth + USB-C cable for Windows PC and Xbox Series X|S.",
+    "guest_price": 1590000,
+    "member_price": 1450000,
+    "stock_quantity": 28,
+    "category_name": "Controllers",
+    "image_url": "/images/products/xbox-wireless-controller.png",
+    "days_ago": 6
+  },
+  {
+    "product_name": "8BitDo Ultimate 2.4G Wireless Controller with Dock",
+    "description": "Hall Effect joysticks, multifunctional charging dock, 2 pro back paddle buttons, and custom profile switching for PC.",
+    "guest_price": 1290000,
+    "member_price": 1150000,
+    "stock_quantity": 24,
+    "category_name": "Controllers",
+    "image_url": "/images/products/8bitdo-ultimate-24g.png",
+    "days_ago": 5
+  },
+  {
+    "product_name": "Artisan Ninja FX Zero Soft XL Gaming Mousepad",
+    "description": "Japanese esports cloth mousepad (490 x 420 x 4 mm) with balanced glide, high stopping power, and non-slip Poron base.",
+    "guest_price": 1490000,
+    "member_price": 1350000,
+    "stock_quantity": 16,
+    "category_name": "Accessories",
+    "image_url": "/images/products/artisan-zero-xl.png",
+    "days_ago": 4
+  },
+  {
+    "product_name": "Elgato Stream Deck MK.2 Studio Controller",
+    "description": "15 customizable LCD keys for instant OBS, Discord, Spotify, and macro triggers with detachable USB-C cable and stand.",
+    "guest_price": 3990000,
+    "member_price": 3690000,
+    "stock_quantity": 13,
+    "category_name": "Accessories",
+    "image_url": "/images/products/elgato-stream-deck-mk2.png",
+    "days_ago": 3
+  },
+  {
+    "product_name": "Keychron Coiled Aviator USB-C Custom Cable",
+    "description": "Double-sleeved braided coiled mechanical keyboard cable with detachable 5-pin aviator connector and USB-C to USB-A.",
+    "guest_price": 690000,
+    "member_price": 590000,
+    "stock_quantity": 40,
+    "category_name": "Accessories",
+    "image_url": "/images/products/keychron-coiled-cable.png",
+    "days_ago": 2
+  },
+  {
+    "product_name": "ASUS ROG Herculx Anti-Sag Graphics Card Holder",
+    "description": "Tool-free adjustable height (72–128mm) heavy-duty GPU support bracket with magnetic spirit level and Aura Sync ARGB.",
+    "guest_price": 990000,
+    "member_price": 890000,
+    "stock_quantity": 21,
+    "category_name": "Accessories",
+    "image_url": "/images/products/asus-rog-herculx.png",
+    "days_ago": 1
+  }
+]
