@@ -190,18 +190,103 @@ async function confirmQrPayment(id, expectedAmount) {
     }
 }
 
-let qrPreviewUrl = null;
+// Admin QR preview. Decode off-screen and only display verified crops.
+const adminQrFocus = (() => {
+    const decoderUrl = new URL("jsQR.js", document.currentScript.src);
+    let decoder;
+    function ensureDecoder() {
+        if (window.jsQR) return Promise.resolve();
+        if (!decoder) decoder = new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = decoderUrl.href;
+            script.onload = () => window.jsQR ? resolve() : script.onerror();
+            script.onerror = () => {
+                decoder = null;
+                reject(new Error("Không tải được js/jsQR.js. Hãy kiểm tra tệp rồi thử lại."));
+            };
+            document.head.append(script);
+        });
+        return decoder;
+    }
+
+    async function focusCode(image) {
+        if (!window.jsQR) return null;
+        const w = image.naturalWidth, h = image.naturalHeight;
+        const surface = document.createElement("canvas");
+        const ctx = surface.getContext("2d", {willReadFrequently:true});
+        const read = () => window.jsQR(ctx.getImageData(0,0,surface.width,surface.height).data,
+            surface.width,surface.height,{inversionAttempts:"dontInvert"});
+        for (const limit of new Set([1024, 680, 1450].map(n=>Math.min(n, Math.max(w,h))))) {
+            const ratio = limit / Math.max(w,h);
+            surface.width = Math.max(1,Math.round(w*ratio));
+            surface.height = Math.max(1,Math.round(h*ratio));
+            ctx.fillStyle = "white";
+            ctx.fillRect(0,0,surface.width,surface.height);
+            ctx.drawImage(image,0,0,surface.width,surface.height);
+            const code = read();
+            if (!code) continue;
+            const q = code.location;
+            const corners = [q.topLeftCorner,q.topRightCorner,q.bottomLeftCorner,q.bottomRightCorner];
+            const xs = corners.map(p=>p.x*w/surface.width);
+            const ys = corners.map(p=>p.y*h/surface.height);
+            const x = Math.min(...xs), y = Math.min(...ys);
+            const width = Math.max(...xs)-x, height = Math.max(...ys)-y;
+            const side = Math.max(width,height);
+            if (side < 30 || Math.min(width,height) < side*.88) continue;
+            const modules = 17 + 4*code.version;
+            const unit = Math.max(3,Math.floor(720/(modules+10)));
+            const size = (modules+1)*unit;
+            const span = side*(1+1/modules);
+            surface.width = surface.height = size+8*unit;
+            ctx.fillStyle = "white";
+            ctx.fillRect(0,0,surface.width,surface.height);
+            ctx.drawImage(image,x+(width-span)/2,y+(height-span)/2,span,span,4*unit,4*unit,size,size);
+            const verified = read();
+            if (verified && code.binaryData.length === verified.binaryData.length &&
+                code.binaryData.every((b,i)=>b === verified.binaryData[i])) {
+                return surface.toDataURL("image/png");
+            }
+        }
+        return null;
+    }
+
+    return async function (blob) {
+        await ensureDecoder();
+        const url = URL.createObjectURL(blob);
+        try {
+            const image = new Image();
+            image.src = url;
+            await image.decode().catch(() => { throw new Error("Không thể đọc ảnh QR."); });
+            const result = await focusCode(image);
+            if (!result) throw new Error("Không nhận diện được mã QR. Hãy chọn ảnh rõ, đủ bốn góc mã.");
+            return result;
+        } finally {
+            URL.revokeObjectURL(url);
+        }
+    };
+})();
+
+let qrLoadVersion = 0;
+let qrSelection = null;
+const adminQrInput = $("qrFileInput");
+if (adminQrInput) {
+    adminQrInput.accept = "image/png,image/jpeg,image/webp";
+    const hint = adminQrInput.previousElementSibling;
+    if (hint?.matches("p")) hint.textContent = "Chọn ảnh PNG, JPEG hoặc WebP, tối đa 2 MB. Kiểm tra mã đã cắt trước khi cập nhật.";
+}
 
 async function loadQrSettings() {
-    setBannerState(
-        "qrStateBanner",
-        "loading",
-        "Đang tải cấu hình QR..."
-    );
-
+    const version = ++qrLoadVersion;
+    const image = $("currentQrImage");
+    const empty = $("qrImageEmpty");
+    image.style.display = "none";
+    image.removeAttribute("src");
+    empty.textContent = "Đang tải ảnh QR…";
+    empty.style.display = "block";
+    setBannerState("qrStateBanner", "loading", "Đang tải cấu hình QR...");
     try {
         const data = await apiRequest("/payments/options");
-
+        if (version !== qrLoadVersion) return false;
         const available = data.bank_transfer_available === true;
         const uploaded = data.qr_uploaded === true;
 
@@ -214,40 +299,24 @@ async function loadQrSettings() {
         $("qrUploadedStatus").textContent =
             uploaded ? "Đã có ảnh QR" : "Chưa có ảnh QR";
 
-        const image = $("currentQrImage");
-        const empty = $("qrImageEmpty");
-
         if (uploaded) {
-            image.onerror = () => {
-                image.style.display = "none";
-                empty.textContent = "Không tải được ảnh QR.";
-                empty.style.display = "block";
-            };
-
-            image.src =
-                API_URL + "/payments/bank-transfer/qr?t=" + Date.now();
-
+            const response = await fetch(API_URL + "/payments/bank-transfer/qr?t=" + Date.now(), {cache:"no-store"});
+            if (!response.ok) throw new Error("Không tải được ảnh QR hiện tại.");
+            const crop = await adminQrFocus(await response.blob());
+            if (version !== qrLoadVersion) return false;
+            image.src = crop;
             image.style.display = "block";
             empty.style.display = "none";
         } else {
-            image.removeAttribute("src");
-            image.style.display = "none";
             empty.textContent = "Chưa có ảnh QR";
-            empty.style.display = "block";
         }
-
-        setBannerState(
-            "qrStateBanner",
-            "success",
-            "Đã tải cấu hình QR thành công."
-        );
-
+        setBannerState("qrStateBanner", "success", "Đã tải cấu hình QR thành công.");
+        return uploaded;
     } catch (error) {
-        setBannerState(
-            "qrStateBanner",
-            "error",
-            error.message
-        );
+        if (version !== qrLoadVersion) return false;
+        empty.textContent = error.message;
+        setBannerState("qrStateBanner", "error", error.message);
+        return false;
     }
 }
 
@@ -256,8 +325,8 @@ function validateQrFile(file) {
         throw new Error("Vui lòng chọn ảnh QR.");
     }
 
-    if (!["image/png", "image/jpeg"].includes(file.type)) {
-        throw new Error("Chỉ hỗ trợ ảnh PNG hoặc JPEG.");
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+        throw new Error("Chỉ hỗ trợ ảnh PNG, JPEG hoặc WebP.");
     }
 
     if (file.size === 0 || file.size > 2 * 1024 * 1024) {
@@ -266,58 +335,41 @@ function validateQrFile(file) {
 }
 
 function clearQrPreview() {
-    if (qrPreviewUrl) {
-        URL.revokeObjectURL(qrPreviewUrl);
-        qrPreviewUrl = null;
-    }
-
+    qrSelection = null;
     const preview = $("newQrPreview");
-    preview.removeAttribute("src");
     preview.style.display = "none";
+    preview.removeAttribute("src");
 }
 
-function previewQrFile() {
+async function previewQrFile() {
     const input = $("qrFileInput");
     const file = input.files[0];
-
+    const button = $("uploadQrButton");
     clearQrPreview();
-
+    button.disabled = false;
     if (!file) return;
-
+    const selection = {file};
+    qrSelection = selection;
+    button.disabled = true;
     try {
         validateQrFile(file);
-
-        qrPreviewUrl = URL.createObjectURL(file);
-
+        setBannerState("qrStateBanner", "loading", "Đang nhận diện mã QR…");
+        const crop = await adminQrFocus(file);
+        if (qrSelection !== selection) return;
+        const bytes = Uint8Array.from(atob(crop.split(",")[1]), ch => ch.charCodeAt(0));
+        selection.png = new File([bytes], "qr.png", {type:"image/png"});
+        validateQrFile(selection.png);
         const preview = $("newQrPreview");
-
-        preview.onerror = () => {
-            clearQrPreview();
-            input.value = "";
-
-            setBannerState(
-                "qrStateBanner",
-                "error",
-                "Không thể đọc ảnh đã chọn."
-            );
-        };
-
-        preview.src = qrPreviewUrl;
+        preview.src = crop;
         preview.style.display = "block";
-
-        setBannerState(
-            "qrStateBanner",
-            "clear"
-        );
-
+        setBannerState("qrStateBanner", "clear");
     } catch (error) {
+        if (qrSelection !== selection) return;
         input.value = "";
-
-        setBannerState(
-            "qrStateBanner",
-            "error",
-            error.message
-        );
+        clearQrPreview();
+        setBannerState("qrStateBanner", "error", error.message);
+    } finally {
+        if (!qrSelection || qrSelection === selection) button.disabled = false;
     }
 }
 
@@ -347,12 +399,16 @@ async function uploadQrImage() {
         return;
     }
 
+    if (input.disabled || qrSelection?.file !== file || !qrSelection.png) {
+        setBannerState("qrStateBanner", "error", "Vui lòng chờ ảnh xem trước hoặc chọn lại ảnh QR.");
+        return;
+    }
     if (!confirm("Bạn có chắc muốn thay đổi ảnh QR thanh toán?")) {
         return;
     }
 
     const formData = new FormData();
-    formData.append("file", file);
+    formData.append("file", qrSelection.png);
 
     button.disabled = true;
     input.disabled = true;
@@ -375,7 +431,7 @@ async function uploadQrImage() {
         input.value = "";
         clearQrPreview();
 
-        await loadQrSettings();
+        if (!await loadQrSettings()) return;
 
         setBannerState(
             "qrStateBanner",

@@ -167,7 +167,7 @@
     // QR mo phong luon san sang cho ca Guest va Member.
     function setupPaymentOptions() {
         $("bankHint").textContent =
-            "Scan a QR code after placing your order (demo payment).";
+            "Preview the QR image after ordering. Demo only. Do not send money.";
 
         syncPaymentUi();
     }

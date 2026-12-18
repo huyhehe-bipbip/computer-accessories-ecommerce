@@ -7,12 +7,13 @@
     <link rel="icon" href="images/favicon.svg">
     <link rel="stylesheet" href="css/cart.css">
     <link rel="stylesheet" href="css/checkout.css">
-    <link rel="stylesheet" href="css/orderconfirmation.css">
+    <link rel="stylesheet" href="css/orderconfirmation.css?v=qr15fix3">
     <script src="js/api.js" defer></script>
     <script src="js/auth.js" defer></script>
     <script src="js/qr-code.js" defer></script>
     <script src="js/checkout-api.js" defer></script>
-    <script src="js/orderconfirmation.js" defer></script>
+    <script src="js/jsQR.js" defer></script>
+    <script src="js/orderconfirmation.js?v=qr15fix3" defer></script>
 </head>
 <body>
 
@@ -172,6 +173,12 @@
                             </div>
 
                             <div id="qrBlock">
+                                <div id="qrChangeWarning" class="qr-change-warning" role="alert" hidden>
+                                    <strong>Mã QR thanh toán đã thay đổi!</strong>
+                                    <p>Admin vừa thay đổi mã QR. Vui lòng tải lại trang (F5) hoặc chờ 15 giây để trang tự động tải lại.</p>
+                                    <p>Tự động tải lại sau <strong id="qrReloadSeconds">15</strong> giây.</p>
+                                    <button type="button" id="qrReloadNow">Tải lại ngay (F5)</button>
+                                </div>
                                 <img id="qrImage" class="qr-image"
                                      alt="Simulated payment QR code"
                                      width="240" height="240">
@@ -215,10 +222,8 @@
                             <div id="paymentSteps" class="bank-guide">
                                 <strong>How to pay</strong>
                                 <ol>
-                                    <li>Scan the QR code with your banking app,
-                                        or transfer manually.</li>
-                                    <li>Enter the exact amount and the transfer
-                                        content shown above.</li>
+                                    <li>Review the amount and transfer content for this order.</li>
+                                    <li>Demo only. Do not scan with a banking app or send money.</li>
                                     <li>After the transfer, press
                                         <em>I have completed the payment</em>
                                         to confirm (demo only).</li>
