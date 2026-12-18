@@ -200,7 +200,7 @@ async function startAdmin() {
         $("workspace").hidden = false;
         document.querySelectorAll(".state-banner").forEach(el => el.setAttribute("role","status"));
         setChartType("bar");
-        switchSection("section-dashboard");
+        switchSection(sessionStorage.getItem("techgear_admin_qr_section") === "1" ? "section-qr-payment" : "section-dashboard");
         // Mount the existing coupon editor only after verifying the administrator.
         const script = document.createElement("script");
         script.src = "js/admin-coupons.js";

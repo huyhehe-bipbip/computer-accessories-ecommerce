@@ -295,14 +295,237 @@
         box.classList.toggle("error", Boolean(isError));
     }
 
+    // TechGear QR sync v1. Only the simulated order flow uses the store preview.
+    // Locate the QR locally. Never rebuild its payload or send it to a service.
+    let lastQrKey, lastCrop;
+    async function focusCode(image, file) {
+        if (!window.jsQR) return null;
+        const key = window.crypto?.subtle
+            ? new Uint8Array(await crypto.subtle.digest("SHA-256", await file.arrayBuffer())).join(".")
+            : null;
+        if (key && lastQrKey === key) return lastCrop;
+        const w = image.naturalWidth, h = image.naturalHeight;
+        const surface = document.createElement("canvas");
+        const ctx = surface.getContext("2d", {willReadFrequently:true});
+        const read = () => window.jsQR(ctx.getImageData(0,0,surface.width,surface.height).data,
+            surface.width,surface.height,{inversionAttempts:"dontInvert"});
+        for (const limit of new Set([1024, 680, 1450].map(n=>Math.min(n, Math.max(w,h))))) {
+            const ratio = limit / Math.max(w,h);
+            surface.width = Math.max(1,Math.round(w*ratio));
+            surface.height = Math.max(1,Math.round(h*ratio));
+            ctx.fillStyle = "white";
+            ctx.fillRect(0,0,surface.width,surface.height);
+            ctx.drawImage(image,0,0,surface.width,surface.height);
+            const code = read();
+            if (!code) continue;
+            const q = code.location;
+            const corners = [q.topLeftCorner,q.topRightCorner,q.bottomLeftCorner,q.bottomRightCorner];
+            const xs = corners.map(p=>p.x*w/surface.width);
+            const ys = corners.map(p=>p.y*h/surface.height);
+            const x = Math.min(...xs), y = Math.min(...ys);
+            const width = Math.max(...xs)-x, height = Math.max(...ys)-y;
+            const side = Math.max(width,height);
+            if (side < 30 || Math.min(width,height) < side*.88) continue;
+            const modules = 17 + 4*code.version;
+            const unit = Math.max(3,Math.floor(720/(modules+10)));
+            const size = (modules+1)*unit;
+            const span = side*(1+1/modules);
+            surface.width = surface.height = size+8*unit;
+            ctx.fillStyle = "white";
+            ctx.fillRect(0,0,surface.width,surface.height);
+            ctx.drawImage(image,x+(width-span)/2,y+(height-span)/2,span,span,4*unit,4*unit,size,size);
+            const verified = read();
+            if (verified && code.binaryData.length === verified.binaryData.length &&
+                code.binaryData.every((b,i)=>b === verified.binaryData[i])) {
+                lastQrKey = key;
+                lastCrop = surface.toDataURL("image/png");
+                return lastCrop;
+            }
+        }
+        return null;
+    }
+
+    let qrRequest, qrTimer, qrObjectUrl;
+    let displayedQr = null, reloadDeadline = 0, reloadTimer;
+
+    function sameQr(a, b) {
+        return a.kind === b.kind && a.bytes.length === b.bytes.length &&
+            a.bytes.every((value, i) => value === b.bytes[i]);
+    }
+
+    // Keep the last displayed QR across unexpected page reloads (e.g. Live Server).
+    function qrStateKey() { return "techgear.qr.watch.v3:" + order.order_id; }
+    function readQrState() {
+        try { return JSON.parse(sessionStorage.getItem(qrStateKey()) || "null"); }
+        catch { return null; }
+    }
+    function writeQrState(value) {
+        try { sessionStorage.setItem(qrStateKey(), JSON.stringify(value)); } catch {}
+    }
+    function qrFingerprint(identity) {
+        let a = 2166136261, b = 5381;
+        for (const byte of identity.bytes) {
+            a = Math.imul(a ^ byte, 16777619);
+            b = Math.imul(b, 33) ^ byte;
+        }
+        return `${identity.kind}:${identity.bytes.length}:${a >>> 0}:${b >>> 0}`;
+    }
+    function acceptQrAndReload() {
+        const state = readQrState();
+        if (state?.next) writeQrState({ current: state.next });
+        window.location.reload();
+    }
+    function warnQrChanged(next, deadline = Date.now() + 15000) {
+        if (reloadDeadline) return;
+        reloadDeadline = deadline;
+        writeQrState({ current: readQrState()?.current, next, deadline });
+        $("qrImage").removeAttribute("src");
+        $("qrImage").style.display = "none";
+        $("confirmPayment").disabled = true;
+        document.querySelector("#qrBlock .qr-caption").textContent = "";
+        $("qrChangeWarning").hidden = false;
+        const tick = () => {
+            const seconds = Math.max(0, Math.ceil((reloadDeadline - Date.now()) / 1000));
+            $("qrReloadSeconds").textContent = seconds;
+            if (!seconds) {
+                clearInterval(reloadTimer);
+                acceptQrAndReload();
+            }
+        };
+        tick();
+        reloadTimer = setInterval(tick, 200);
+    }
+
+    $("qrReloadNow").addEventListener("click", acceptQrAndReload);
+    window.addEventListener("keydown", event => {
+        if (reloadDeadline && (event.key === "F5" || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "r"))) {
+            event.preventDefault();
+            acceptQrAndReload();
+        }
+    });
+    function stopQr() {
+        clearTimeout(qrTimer);
+        clearInterval(reloadTimer);
+        reloadDeadline = 0;
+        displayedQr = null;
+        $("qrChangeWarning").hidden = true;
+        qrRequest?.abort();
+        qrRequest = null;
+        $("qrImage").removeAttribute("src");
+        if (qrObjectUrl) URL.revokeObjectURL(qrObjectUrl);
+        qrObjectUrl = null;
+    }
+
+    async function refreshQr() {
+        const info = paymentInfo;
+        if (!info || $("qrBlock").hidden || $("bankDetails").hidden ||
+            qrRequest || reloadDeadline || confirming || !info.simulated) return;
+
+        const request = new AbortController();
+        qrRequest = request;
+        clearTimeout(qrTimer);
+        const timer = setTimeout(() => request.abort(), 8000);
+        const caption = document.querySelector("#qrBlock .qr-caption");
+        const img = $("qrImage");
+        let next;
+        try {
+            const base = resolveImage("/api/payments/");
+            if (!base) throw new Error("Missing API URL");
+            const get = path => fetch(base + path, {
+                cache: "no-store", signal: request.signal, redirect: "error"
+            });
+            const settings = await get("options");
+            if (!settings.ok) throw new Error("Payment settings unavailable");
+            const options = await settings.json();
+            let src, text, upload, identity;
+            if (options.qr_uploaded === true) {
+                const response = await get("bank-transfer/qr");
+                if (!response.ok) throw new Error("QR unavailable");
+                const file = upload = await response.blob();
+                if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) throw new Error("Invalid image");
+                identity = {kind: "upload", bytes: new Uint8Array(await file.arrayBuffer())};
+                src = next = URL.createObjectURL(file);
+                text = "Demo only. Do not send money.";
+            } else if (options.qr_uploaded === false) {
+                identity = {kind: "simulated", bytes: new TextEncoder().encode(info.qr_payload)};
+                src = window.TechGearQR.toDataUrl(info.qr_payload, { level: "M", margin: 2 });
+                text = "Simulated QR for this order. Do not transfer money.";
+            } else throw new Error("Invalid settings");
+            if (request !== qrRequest || info !== paymentInfo) return;
+            const fingerprint = qrFingerprint(identity);
+            const previous = readQrState();
+            if (previous?.deadline && previous.deadline > Date.now()) {
+                warnQrChanged(fingerprint, previous.deadline);
+                return;
+            }
+            if (previous?.deadline && previous.deadline <= Date.now()) {
+                writeQrState({ current: fingerprint });
+            } else if ((previous?.current && previous.current !== fingerprint) ||
+                       (displayedQr && !sameQr(displayedQr, identity))) {
+                warnQrChanged(fingerprint);
+                return;
+            }
+            if (displayedQr && img.hasAttribute("src")) return;
+            const preview = new Image();
+            preview.src = src;
+            await preview.decode();
+            if (request !== qrRequest || info !== paymentInfo) return;
+            if (upload) {
+                const crop = await focusCode(preview, upload).catch(() => null);
+                if (request !== qrRequest || info !== paymentInfo) return;
+                if (crop) {
+                    src = crop;
+                    URL.revokeObjectURL(next);
+                    next = null;
+                } else {
+                    text = "Original image · QR could not be isolated. Demo only. Do not send money.";
+                }
+            }
+            displayedQr = identity;
+            writeQrState({ current: fingerprint });
+            if (img.src !== src) img.src = src;
+            img.style.objectFit = "contain";
+            img.style.display = "block";
+            caption.textContent = text;
+            if (qrObjectUrl) URL.revokeObjectURL(qrObjectUrl);
+            qrObjectUrl = next;
+            next = null;
+            $("confirmPayment").disabled = confirming;
+        } catch {
+            if (request !== qrRequest || confirming) return;
+            img.removeAttribute("src");
+            img.style.display = "none";
+            caption.textContent = "Cannot load the current QR image. Retrying automatically…";
+            $("confirmPayment").disabled = true;
+        } finally {
+            clearTimeout(timer);
+            if (next) URL.revokeObjectURL(next);
+            if (request === qrRequest) {
+                qrRequest = null;
+                if (!reloadDeadline) qrTimer = setTimeout(refreshQr, 1000);
+            }
+        }
+    }
+
+    window.addEventListener("focus", refreshQr);
+    document.addEventListener("visibilitychange", refreshQr);
+    window.addEventListener("pageshow", refreshQr);
+    window.addEventListener("pagehide", stopQr);
+
     function renderPaymentInfo() {
         const info = paymentInfo;
         const paid = String(info.payment_status).toLowerCase() === "paid";
 
-        $("qrImage").src = window.TechGearQR.toDataUrl(
-            info.qr_payload,
-            { level: "M", margin: 2 }
-        );
+        stopQr();
+        $("qrImage").style.display = "none";
+        $("confirmPayment").disabled = true;
+        document.querySelector("#qrBlock .qr-caption").textContent = "Loading QR image…";
+        if (!paid && !info.simulated) {
+            $("qrImage").src = window.TechGearQR.toDataUrl(info.qr_payload, { level: "M", margin: 2 });
+            $("qrImage").style.display = "block";
+            document.querySelector("#qrBlock .qr-caption").textContent = "Order QR";
+            $("confirmPayment").disabled = false;
+        }
 
         $("bankOrderCode").textContent = info.order_code;
         $("bankAmount").textContent = money(info.amount);
@@ -318,6 +541,7 @@
         $("confirmPayment").hidden = paid || !info.can_confirm;
 
         if (paid) {
+            try { sessionStorage.removeItem(qrStateKey()); } catch {}
             $("paymentPaidText").textContent =
                 `We received your payment of ${money(info.amount)} ` +
                 `for order ${info.order_code}.`;
@@ -326,7 +550,7 @@
         setBankMessage(
             !paid && !info.can_confirm
                 ? "Payment confirmation is handled by the store. " +
-                  "Please complete the transfer and wait for our confirmation."
+                  "Wait for the store to confirm this demo order. Do not send money."
                 : ""
         );
 
@@ -337,6 +561,7 @@
 
         renderPaymentStatus();
         showBankState("details");
+        if (!paid) refreshQr();
     }
 
     async function loadPaymentInfo({ silent = false } = {}) {
@@ -352,6 +577,7 @@
 
             renderPaymentInfo();
         } catch (error) {
+            stopQr();
             const permanent = [403, 404, 409].includes(error.status);
 
             $("bankErrorText").textContent = error.status === 404
@@ -364,13 +590,14 @@
     }
 
     async function confirmPayment() {
-        if (confirming || !paymentInfo) {
+        if (confirming || reloadDeadline || !paymentInfo || $("confirmPayment").disabled) {
             return;
         }
 
         const button = $("confirmPayment");
 
         confirming = true;
+        qrRequest?.abort();
         button.disabled = true;
         button.textContent = "Confirming payment...";
         setBankMessage("");
@@ -402,7 +629,8 @@
             );
         } finally {
             confirming = false;
-            button.disabled = false;
+            button.disabled = Boolean(reloadDeadline) || !$("qrImage").hasAttribute("src");
+            if (!reloadDeadline) refreshQr();
             button.textContent = "I have completed the payment";
         }
     }
